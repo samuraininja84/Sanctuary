@@ -1,0 +1,29 @@
+{
+    "name": "com.samuraininja84/sanctuary",
+    "displayName": "Sanctuary",
+    "author": {
+        "name": "samuraininja84",
+        "url": "https://github.com/samuraininja84"
+    },
+    "keywords": [
+        "save",
+        "save-system",
+        "persistence",
+        "serialization",
+        "performance",
+        "unitask",
+        "migration",
+        "compression",
+        "encryption"
+    ],
+    "version": "0.7.1",
+    "unity": "2022.3",
+    "documentationUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
+    "changelogUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
+    "licensesUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/LICENSE.md",
+    "description": "A Dynamic Save System For Unity.",
+    "dependencies": {
+        "com.unity.collections": "2.1.4",
+        "com.unity.burst": "1.8.0"
+    }
+}
