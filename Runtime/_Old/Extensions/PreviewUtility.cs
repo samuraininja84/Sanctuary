@@ -17,30 +17,18 @@ namespace Sanctuary.Utility
         /// </summary>
         /// <param name="previewImage"></param>
         /// <returns></returns>
-        public static string EncodePreview(Texture2D previewImage) 
-        {
-            // Encode the preview image to a JPG byte array
-            byte[] previewBytes = previewImage.EncodeToJPG();
-
-            // Convert the byte array to a base64 string
-            string previewBase64 = Convert.ToBase64String(previewBytes);
-
-            // Return the base64 string
-            return previewBase64;
-        }
+        public static byte[] EncodePreview(Texture2D previewImage) => previewImage.EncodeToJPG();
 
         /// <summary>
-        /// Decode a base64 string to a Texture2D object
+        /// Decodes a Base64-encoded image into a texture.
         /// </summary>
-        /// <param name="previewBase64"></param>
-        /// <returns></returns>
-        public static Texture2D DecodePreview(string previewBase64) 
+        /// <remarks>Throws a <see cref="FormatException"/> when the Base64 string is invalid.</remarks>
+        /// <param name="previewBytes">The byte array containing the image data.</param>
+        /// <returns>A texture containing the decoded image, or <see langword="null"/> if the image could not be loaded.</returns>
+        public static Texture2D DecodePreview(byte[] previewBytes) 
         {
-            // Convert the base64 string to a byte array
-            byte[] previewBytes = Convert.FromBase64String(previewBase64);
-
             // Create a new texture and load the image from the byte array
-            Texture2D previewImage = new Texture2D(0, 0);
+            Texture2D previewImage = new(0, 0);
 
             // Load the image data into the texture and return it if successful
             if (ImageConversion.LoadImage(previewImage, previewBytes)) return previewImage;
