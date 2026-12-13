@@ -18,10 +18,7 @@ namespace Saesentsessis.Persistence.Serialization
 
         private readonly bool _prettyPrint;
 
-        public UnityJsonSerializer(bool prettyPrint = false)
-        {
-            _prettyPrint = prettyPrint;
-        }
+        public UnityJsonSerializer(bool prettyPrint = false) => _prettyPrint = prettyPrint;
 
         // JsonUtility.ToJson/FromJson are thread-safe for plain serializable types
         // (no UnityEngine.Object access), which is the shard contract.
@@ -47,7 +44,6 @@ namespace Saesentsessis.Persistence.Serialization
         public void Serialize(object value, Type type, IBufferWriter<byte> writer)
         {
             var json = JsonUtility.ToJson(value, _prettyPrint);
-
             var byteCount = Utf8NoBom.GetByteCount(json);
             var span = writer.GetSpan(byteCount);
 

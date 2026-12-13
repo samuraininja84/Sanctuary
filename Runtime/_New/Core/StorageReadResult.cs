@@ -19,21 +19,19 @@ namespace Saesentsessis.Persistence.Core
 	{
 		public NativeArray<byte> Data;
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public StorageReadResult(NativeArray<byte> data)
-		{
-			Data = data;
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public StorageReadResult(NativeArray<byte> data) => Data = data;
 
-		public static StorageReadResult NotFound => default;
+        public static StorageReadResult NotFound => default;
 
 		public readonly bool Found => Data.IsCreated;
 
-		/// <summary>Safe on a not-found result, so callers can dispose unconditionally.</summary>
+		/// <summary>
+		/// Safe on a not-found result, so callers can dispose unconditionally.
+		/// </summary>
 		public void Dispose()
 		{
-			if (Data.IsCreated)
-				Data.Dispose();
+			if (Data.IsCreated) Data.Dispose();
 		}
 	}
 

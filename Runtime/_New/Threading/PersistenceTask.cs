@@ -80,23 +80,15 @@ namespace Saesentsessis.Persistence.Threading
 		/// </remarks>
 		internal static UniTask WaitAsync(SemaphoreSlim semaphore, CancellationToken cancellation)
 		{
-			// Checked first so a cancelled token never takes the gate, as SemaphoreSlim.WaitAsync
-			// itself guarantees.
-			if (cancellation.IsCancellationRequested)
-				return UniTask.FromCanceled(cancellation);
-
-			if (semaphore.Wait(0))
-				return UniTask.CompletedTask;
-
+			// Checked first so a cancelled token never takes the gate, as SemaphoreSlim.WaitAsync itself guarantees.
+			if (cancellation.IsCancellationRequested) return UniTask.FromCanceled(cancellation);
+			if (semaphore.Wait(0)) return UniTask.CompletedTask;
 			return WaitContendedAsync(semaphore, cancellation);
 		}
 
-		private static async UniTask WaitContendedAsync(SemaphoreSlim semaphore, CancellationToken cancellation)
-		{
-			await semaphore.WaitAsync(cancellation);
-		}
+		private static async UniTask WaitContendedAsync(SemaphoreSlim semaphore, CancellationToken cancellation) => await semaphore.WaitAsync(cancellation);
 #else
-		public static Task CompletedTask => Task.CompletedTask;
+        public static Task CompletedTask => Task.CompletedTask;
 
 		public static Task<T> FromResult<T>(T value) => Task.FromResult(value);
 
@@ -134,8 +126,7 @@ namespace Saesentsessis.Persistence.Threading
 		/// Takes <paramref name="semaphore"/>. A free semaphore already returns a completed task
 		/// here, so there is nothing to add; the method exists so callers need no backend switch.
 		/// </summary>
-		internal static Task WaitAsync(SemaphoreSlim semaphore, CancellationToken cancellation)
-			=> semaphore.WaitAsync(cancellation);
+		internal static Task WaitAsync(SemaphoreSlim semaphore, CancellationToken cancellation) => semaphore.WaitAsync(cancellation);
 #endif
 
 #if UNITY_WEBGL
@@ -153,14 +144,12 @@ namespace Saesentsessis.Persistence.Threading
 		private static TResult RunInline<TState, TResult>(Func<TState, TResult> func, TState state, CancellationToken cancellation)
 		{
 			cancellation.ThrowIfCancellationRequested();
-
 			return func(state);
 		}
 
 		private static void RunInline<TState>(Action<TState> action, TState state, CancellationToken cancellation)
 		{
 			cancellation.ThrowIfCancellationRequested();
-
 			action(state);
 		}
 #endif

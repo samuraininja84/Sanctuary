@@ -50,33 +50,25 @@ namespace Saesentsessis.Persistence.Utils
 			while (true)
 			{
 				var start = file.IndexOf(ElementPrefix);
-
-				if (start < 0)
-					return;
+				if (start < 0) return;
 
 				file = file[(start + ElementPrefix.Length)..];
 
 				var end = file.IndexOf(Quote);
-
-				if (end < 0)
-					return; // Truncated file: keep whatever was already collected.
+				if (end < 0) return; // Truncated file: keep whatever was already collected.
 
 				Accept(file[..end], encoded, postfix, ref destination);
 				file = file[(end + 1)..];
 			}
 		}
 
-		private static void Accept(ReadOnlySpan<byte> name, ReadOnlySpan<byte> postfixBytes, string postfix,
-			ref PrefsKeyBuffer destination)
+		private static void Accept(ReadOnlySpan<byte> name, ReadOnlySpan<byte> postfixBytes, string postfix, ref PrefsKeyBuffer destination)
 		{
 			// Fast path: no entity, so the bytes are the name and the comparison is a memcmp.
 			if (name.IndexOf(Ampersand) < 0)
 			{
 				var matched = PrefsKeyBuffer.MatchLength(name, postfixBytes);
-
-				if (matched > 0)
-					destination.Add(name[..matched]);
-
+				if (matched > 0) destination.Add(name[..matched]);
 				return;
 			}
 
@@ -89,9 +81,7 @@ namespace Saesentsessis.Persistence.Utils
 			{
 				var decoded = Encoding.UTF8.GetChars(name, chars);
 				var length = Unescape(new ReadOnlySpan<char>(chars, 0, decoded), chars);
-
-				if (PrefsKeyBuffer.TryMatch(new ReadOnlySpan<char>(chars, 0, length), postfix, out var key))
-					destination.Add(key);
+				if (PrefsKeyBuffer.TryMatch(new ReadOnlySpan<char>(chars, 0, length), postfix, out var key)) destination.Add(key);
 			}
 			finally
 			{
@@ -134,12 +124,9 @@ namespace Saesentsessis.Persistence.Utils
 			return written;
 		}
 
-		private static bool Consume(ReadOnlySpan<char> source, string entity, char replacement,
-			Span<char> destination, ref int written, ref int index)
+		private static bool Consume(ReadOnlySpan<char> source, string entity, char replacement, Span<char> destination, ref int written, ref int index)
 		{
-			if (source.StartsWith(entity.AsSpan(), StringComparison.Ordinal) == false)
-				return false;
-
+			if (source.StartsWith(entity.AsSpan(), StringComparison.Ordinal) == false) return false;
 			destination[written++] = replacement;
 			index += entity.Length;
 			return true;

@@ -13,18 +13,17 @@ namespace Saesentsessis.Persistence.Core
 		SerializableGuid Identifier { get; }
 
 		/// <summary>
-		/// Whether this shard has unsaved mutations. Defaults to true so that
-		/// shards without explicit tracking are always persisted.
+		/// Whether this shard has unsaved mutations. 
+		/// Defaults to true so that shards without explicit tracking are always persisted.
 		/// </summary>
 		bool IsDirty => true;
 
 		/// <summary>
-		/// Resets dirty state after a successful save. Called by SaveManager once
-		/// all shards have been written to storage.
+		/// Resets dirty state after a successful save. 
+		/// Called by SaveManager once all shards have been written to storage.
 		/// </summary>
 		void ClearDirty() { }
 
-		bool IEquatable<IDataShard>.Equals(IDataShard other)
-			=> other != null && Identifier.Equals(other.Identifier);
+		bool IEquatable<IDataShard>.Equals(IDataShard other) => other != null && Identifier.Equals(other.Identifier);
 	}
 }

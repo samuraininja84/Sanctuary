@@ -79,8 +79,7 @@ namespace Saesentsessis.Persistence.Import
 			// Main-thread importers exist because their mapping touches UnityEngine.Object state, and
 			// the pooled lists below are not thread-safe. A caller on a pool thread must not drag
 			// either off the main thread.
-			if (PersistenceTask.IsMainThread == false)
-				await PersistenceTask.SwitchToMainThread(cancellation);
+			if (PersistenceTask.IsMainThread == false) await PersistenceTask.SwitchToMainThread(cancellation);
 
 			// Sync steps share one sink (they run sequentially on this thread); only the genuinely
 			// concurrent background steps need private buffers. All are pooled and returned below.
@@ -108,8 +107,7 @@ namespace Saesentsessis.Persistence.Import
 				// anything else — failure included — so the cleanup below touches the pools on the
 				// main thread and the store is built there.
 				// Not cancellable: a cancelled hop would leave that cleanup on the pool thread.
-				if (PersistenceTask.IsMainThread == false)
-					await PersistenceTask.SwitchToMainThread();
+				if (PersistenceTask.IsMainThread == false) await PersistenceTask.SwitchToMainThread();
 
 				Rethrow(syncError, joinError);
 				cancellation.ThrowIfCancellationRequested();
@@ -131,9 +129,8 @@ namespace Saesentsessis.Persistence.Import
 
 				if (backgroundSinks != null)
 				{
-					for (var i = backgroundSinks.Length - 1; i >= 0; i--)
-						if (backgroundSinks[i] != null)
-							ListPool<IDataShard>.Release(backgroundSinks[i]);
+					for (var i = backgroundSinks.Length - 1; i >= 0; i--) 
+						if (backgroundSinks[i] != null) ListPool<IDataShard>.Release(backgroundSinks[i]);
 				}
 			}
 		}
@@ -156,16 +153,13 @@ namespace Saesentsessis.Persistence.Import
 		/// <see cref="SaveManager.SaveAsync"/>, all on the main thread whichever thread this was
 		/// called from. If the save fails, the store is disposed before the exception surfaces.
 		/// </remarks>
-		public async ImportResultTask ImportAsync(SaveManager manager, string slot, bool overwrite = false,
-			CancellationToken cancellation = default)
+		public async ImportResultTask ImportAsync(SaveManager manager, string slot, bool overwrite = false, CancellationToken cancellation = default)
 		{
 			// Never [Conditional]: caller input on a public entry point. Checked before anything runs,
 			// so a bad slot cannot cost a full conversion first when overwrite skips the exists check.
-			if (manager == null)
-				throw new ArgumentNullException(nameof(manager));
+			if (manager == null) throw new ArgumentNullException(nameof(manager));
 
-			if (string.IsNullOrEmpty(slot))
-				throw new ArgumentNullException(nameof(slot));
+			if (string.IsNullOrEmpty(slot)) throw new ArgumentNullException(nameof(slot));
 
 			cancellation.ThrowIfCancellationRequested();
 
@@ -197,42 +191,31 @@ namespace Saesentsessis.Persistence.Import
 		{
 			DisposeAll(syncSink);
 
-			if (backgroundSinks == null)
-				return;
+			if (backgroundSinks == null) return;
 
-			for (var i = 0; i < backgroundSinks.Length; i++)
-				if (backgroundSinks[i] != null)
-					DisposeAll(backgroundSinks[i]);
+			for (var i = 0; i < backgroundSinks.Length; i++) if (backgroundSinks[i] != null) DisposeAll(backgroundSinks[i]);
 		}
 
 		private static void DisposeAll(List<IDataShard> shards)
 		{
-			for (var i = 0; i < shards.Count; i++)
-				if (shards[i] is IDisposable disposable)
-					disposable.Dispose();
+			for (var i = 0; i < shards.Count; i++) if (shards[i] is IDisposable disposable) disposable.Dispose();
 		}
 
 		private static int[][] RentBoundaries(IImportStep[] steps)
 		{
-			if (steps.Length == 0)
-				return null;
+			if (steps.Length == 0) return null;
 
 			var boundaries = new int[steps.Length][];
-
-			for (var i = 0; i < steps.Length; i++)
-				boundaries[i] = ArrayPool<int>.Shared.Rent(Math.Max(1, steps[i].Count));
+			for (var i = 0; i < steps.Length; i++) boundaries[i] = ArrayPool<int>.Shared.Rent(Math.Max(1, steps[i].Count));
 
 			return boundaries;
 		}
 
 		private static void ReturnBoundaries(int[][] boundaries)
 		{
-			if (boundaries == null)
-				return;
+			if (boundaries == null) return;
 
-			for (var i = boundaries.Length - 1; i >= 0; i--)
-				if (boundaries[i] != null)
-					ArrayPool<int>.Shared.Return(boundaries[i]);
+			for (var i = boundaries.Length - 1; i >= 0; i--) if (boundaries[i] != null) ArrayPool<int>.Shared.Return(boundaries[i]);
 		}
 
 		/// <summary>
@@ -242,24 +225,21 @@ namespace Saesentsessis.Persistence.Import
 		private static int TotalCount(IImportStep[] steps)
 		{
 			var total = 0;
-
-			for (var i = steps.Length - 1; i >= 0; i--)
-				total += steps[i].Count;
-
+			for (var i = steps.Length - 1; i >= 0; i--) total += steps[i].Count;
 			return total;
 		}
 
 		private static void EnsureCapacity(List<IDataShard> list, int capacity)
 		{
-			if (capacity > list.Capacity)
-				list.Capacity = capacity;
+			if (capacity > list.Capacity) list.Capacity = capacity;
 		}
 
-		/// <summary>Dispatches every background step without awaiting, so the caller can proceed.</summary>
+		/// <summary>
+		/// Dispatches every background step without awaiting, so the caller can proceed.
+		/// </summary>
 		private TaskType[] ScheduleBackground(List<IDataShard>[] sinks, int[][] boundaries, CancellationToken cancellation)
 		{
-			if (_background.Length == 0)
-				return null;
+			if (_background.Length == 0) return null;
 
 			var pending = new TaskType[_background.Length];
 
@@ -314,20 +294,16 @@ namespace Saesentsessis.Persistence.Import
 			}
 		}
 
-		private static ExceptionTask JoinAsync(TaskType[] pending)
-			=> pending == null ? PersistenceTask.FromResult<Exception>(null) : JoinCore(pending);
+		private static ExceptionTask JoinAsync(TaskType[] pending) => pending == null ? PersistenceTask.FromResult<Exception>(null) : JoinCore(pending);
 
 		private static void Rethrow(Exception syncError, Exception joinError)
 		{
 			if (syncError != null && joinError != null)
-				throw new AggregateException(
-					"Import failed on both the main thread and the thread pool.", syncError, joinError);
+				throw new AggregateException("Import failed on both the main thread and the thread pool.", syncError, joinError);
 
-			if (syncError != null)
-				ExceptionDispatchInfo.Capture(syncError).Throw();
+			if (syncError != null) ExceptionDispatchInfo.Capture(syncError).Throw();
 
-			if (joinError != null)
-				ExceptionDispatchInfo.Capture(joinError).Throw();
+			if (joinError != null) ExceptionDispatchInfo.Capture(joinError).Throw();
 		}
 
 		/// <summary>
@@ -335,12 +311,9 @@ namespace Saesentsessis.Persistence.Import
 		/// order, then the main-thread steps. Duplicate ids throw, naming the importer and the payload
 		/// responsible — the same uniqueness rule the <see cref="ShardStore"/> list constructor enforces.
 		/// </summary>
-		private ShardStore Drain(List<IDataShard> syncSink, List<IDataShard>[] backgroundSinks,
-			int[][] syncBoundaries, int[] syncStarts, int[][] backgroundBoundaries)
+		private ShardStore Drain(List<IDataShard> syncSink, List<IDataShard>[] backgroundSinks, int[][] syncBoundaries, int[] syncStarts, int[][] backgroundBoundaries)
 		{
-			var capacity = _options.CapacityHint > 0
-				? _options.CapacityHint
-				: TotalCount(_background) + TotalCount(_sync);
+			var capacity = _options.CapacityHint > 0 ? _options.CapacityHint : TotalCount(_background) + TotalCount(_sync);
 
 			var store = capacity > 0 ? new ShardStore(capacity) : new ShardStore();
 
@@ -355,8 +328,7 @@ namespace Saesentsessis.Persistence.Import
 					{
 						var shard = sink[j];
 
-						if (store.Add(shard))
-							continue;
+						if (store.Add(shard)) continue;
 						
 						throw DuplicateShard(shard, step, PayloadIndex(backgroundBoundaries[i], step.Count, j));
 					}
@@ -367,8 +339,7 @@ namespace Saesentsessis.Persistence.Import
 			{
 				var shard = syncSink[i];
 
-				if (store.Add(shard))
-					continue;
+				if (store.Add(shard)) continue;
 				
 				var stepIndex = SyncStepAt(syncStarts, i);
 				var step = _sync[stepIndex];
@@ -382,10 +353,7 @@ namespace Saesentsessis.Persistence.Import
 		/// <summary>Maps an index in the shared sync sink back to the step that appended it.</summary>
 		private int SyncStepAt(int[] starts, int index)
 		{
-			for (var i = _sync.Length - 1; i >= 0; i--)
-				if (index >= starts[i])
-					return i;
-
+			for (var i = _sync.Length - 1; i >= 0; i--) if (index >= starts[i]) return i;
 			return 0;
 		}
 
@@ -395,10 +363,7 @@ namespace Saesentsessis.Persistence.Import
 		/// </summary>
 		private static int PayloadIndex(int[] boundaries, int count, int sinkIndex)
 		{
-			for (var i = 0; i < count; i++)
-				if (sinkIndex < boundaries[i])
-					return i;
-
+			for (var i = 0; i < count; i++) if (sinkIndex < boundaries[i]) return i;
 			return -1;
 		}
 
@@ -408,8 +373,7 @@ namespace Saesentsessis.Persistence.Import
 				? $"Importer '{step.Name}' produced shard id {shard.Identifier} at payload {payloadIndex} of {step.Count}"
 				: $"Importer '{step.Name}' produced shard id {shard.Identifier}";
 
-			return new ArgumentException(
-				$"{origin}, which another importer already added. Shard ids must be unique across all importers.");
+			return new ArgumentException($"{origin}, which another importer already added. Shard ids must be unique across all importers.");
 		}
 	}
 }

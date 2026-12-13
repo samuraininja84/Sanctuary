@@ -16,8 +16,8 @@ namespace Saesentsessis.Persistence.Core
 		[SerializeField] private ulong head;
 		[SerializeField] private ulong tail;
 		
-		public ulong Head => head;
-		public ulong Tail => tail;
+		public readonly ulong Head => head;
+		public readonly ulong Tail => tail;
 		
 		public SerializableGuid(ulong head, ulong tail)
 		{
@@ -25,60 +25,37 @@ namespace Saesentsessis.Persistence.Core
 			this.tail = tail;
 		}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Equals(SerializableGuid other)
-		{
-			return head == other.head && tail == other.tail;
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public readonly bool Equals(SerializableGuid other) => head == other.head && tail == other.tail;
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Equals(Guid other)
-		{
-			return UnsafeUtility.As<SerializableGuid, Guid>(ref this) == other;
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Equals(Guid other) => UnsafeUtility.As<SerializableGuid, Guid>(ref this) == other;
 
-		[BurstDiscard]
-		public override bool Equals(object obj)
-		{
-			return obj is SerializableGuid other && Equals(other);
-		}
+        [BurstDiscard]
+        public override readonly bool Equals(object obj) => obj is SerializableGuid other && Equals(other);
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public override int GetHashCode()
-		{
-			return UnsafeUtility.As<SerializableGuid, Guid>(ref this).GetHashCode();
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override int GetHashCode() => UnsafeUtility.As<SerializableGuid, Guid>(ref this).GetHashCode();
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static bool operator ==(SerializableGuid left, SerializableGuid right)
-		{
-			return left.Equals(right);
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool operator ==(SerializableGuid left, SerializableGuid right) => left.Equals(right);
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static bool operator !=(SerializableGuid left, SerializableGuid right)
-		{
-			return !left.Equals(right);
-		}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool operator !=(SerializableGuid left, SerializableGuid right) => !left.Equals(right);
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int CompareTo(SerializableGuid other)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public readonly int CompareTo(SerializableGuid other)
 		{
 			var headComparison = head.CompareTo(other.head);
-            
-			if (headComparison != 0)
-				return headComparison;
-            
+			if (headComparison != 0) return headComparison;
 			return tail.CompareTo(other.tail);
 		}
-        
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static implicit operator Guid(SerializableGuid self)
-			=> UnsafeUtility.As<SerializableGuid, Guid>(ref self);
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static implicit operator SerializableGuid(Guid other)
-			=> UnsafeUtility.As<Guid, SerializableGuid>(ref other);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static implicit operator Guid(SerializableGuid self) => UnsafeUtility.As<SerializableGuid, Guid>(ref self);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static implicit operator SerializableGuid(Guid other) => UnsafeUtility.As<Guid, SerializableGuid>(ref other);
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool TryParse(string value, out SerializableGuid guid)
@@ -108,17 +85,11 @@ namespace Saesentsessis.Persistence.Core
 			var raw = UnsafeUtility.As<SerializableGuid, Guid>(ref this);
 			return raw.TryFormat(destination, out charsWritten, "N");
 		}
-        
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public override string ToString()
-		{
-			return UnsafeUtility.As<SerializableGuid, Guid>(ref this).ToString("N");
-		}
 
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public string ToString(string format, IFormatProvider formatProvider)
-		{
-			return UnsafeUtility.As<SerializableGuid, Guid>(ref this).ToString(format, formatProvider);
-		}
-	}
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override string ToString() => UnsafeUtility.As<SerializableGuid, Guid>(ref this).ToString("N");
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string ToString(string format, IFormatProvider formatProvider) => UnsafeUtility.As<SerializableGuid, Guid>(ref this).ToString(format, formatProvider);
+    }
 }

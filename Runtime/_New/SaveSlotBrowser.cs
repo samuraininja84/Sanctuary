@@ -90,8 +90,7 @@ namespace Saesentsessis.Persistence
 		/// <exception cref="NotSupportedException">The storage cannot enumerate its keys.</exception>
 		public async IntTask PopulateAsync(IList<SaveSlotInfo> destination, CancellationToken cancellation = default)
 		{
-			if (destination == null)
-				throw new ArgumentNullException(nameof(destination));
+			if (destination == null) throw new ArgumentNullException(nameof(destination));
 
 			if (_storage is not IListableStorage listable)
 				throw new NotSupportedException(
@@ -134,8 +133,7 @@ namespace Saesentsessis.Persistence
 		/// asks the mapper instead of assuming anything about how keys collate.
 		/// </para>
 		/// </remarks>
-		private static int Group(List<StorageKeyInfo> keys, ISlotKeyMapper mapper,
-			IComparer<StorageKeyInfo> comparer, IList<SaveSlotInfo> destination)
+		private static int Group(List<StorageKeyInfo> keys, ISlotKeyMapper mapper, IComparer<StorageKeyInfo> comparer, IList<SaveSlotInfo> destination)
 		{
 			keys.Sort(comparer);
 
@@ -150,16 +148,13 @@ namespace Saesentsessis.Persistence
 			for (var i = 0; i < keys.Count; i++)
 			{
 				var info = keys[i];
-
-				if (info.Key == null)
-					continue;
+				if (info.Key == null) continue;
 
 				var key = info.Key.AsSpan();
 
 				// A key the layout does not recognise belongs to something else sharing this
 				// storage; skip rather than invent a slot for it.
-				if (mapper.TryGetSlot(key, out var slot) == false)
-					continue;
+				if (mapper.TryGetSlot(key, out var slot) == false) continue;
 
 				if (slotName == null || current.SequenceEqual(slot) == false)
 				{
@@ -184,12 +179,10 @@ namespace Saesentsessis.Persistence
 				totalBytes += info.Size;
 				keyCount++;
 
-				if (info.ModifiedUtcTicks > modifiedTicks)
-					modifiedTicks = info.ModifiedUtcTicks;
+				if (info.ModifiedUtcTicks > modifiedTicks) modifiedTicks = info.ModifiedUtcTicks;
 			}
 
-			if (slotName == null)
-				return added;
+			if (slotName == null) return added;
 
 			destination.Add(new SaveSlotInfo(slotName, totalBytes, modifiedTicks, keyCount));
 			return added + 1;
@@ -213,8 +206,7 @@ namespace Saesentsessis.Persistence
 		/// </returns>
 		public async SlotHeaderTask ReadHeaderAsync(string slot, CancellationToken cancellation = default)
 		{
-			if (string.IsNullOrEmpty(slot))
-				throw new ArgumentNullException(nameof(slot));
+			if (string.IsNullOrEmpty(slot)) throw new ArgumentNullException(nameof(slot));
 
 			var read = default(StorageReadResult);
 
@@ -261,8 +253,7 @@ namespace Saesentsessis.Persistence
 
 				var envelope = EnvelopeCodec.Read(span, out _);
 
-				return new SaveSlotHeader(SaveSlotStatus.Ok, envelope.FormatVersion, envelope.TimestampUtc,
-					envelope.TypeCount, envelope.RecordCount, envelope.Checksum);
+				return new SaveSlotHeader(SaveSlotStatus.Ok, envelope.FormatVersion, envelope.TimestampUtc, envelope.TypeCount, envelope.RecordCount, envelope.Checksum);
 			}
 			catch (SaveCorruptedException exception)
 			{
@@ -294,13 +285,10 @@ namespace Saesentsessis.Persistence
 				var leftMapped = _mapper.TryGetSlot(leftKey, out var leftSlot);
 				var rightMapped = _mapper.TryGetSlot(rightKey, out var rightSlot);
 
-				// Unmappable keys are dropped by the grouping pass anyway; park them at the end so
-				// they cannot land between two keys of the same slot.
-				if (leftMapped == false)
-					return rightMapped ? 1 : 0;
+				// Unmappable keys are dropped by the grouping pass anyway; park them at the end so they cannot land between two keys of the same slot.
+				if (leftMapped == false) return rightMapped ? 1 : 0;
 
-				if (rightMapped == false)
-					return -1;
+				if (rightMapped == false) return -1;
 
 				var bySlot = leftSlot.CompareTo(rightSlot, StringComparison.Ordinal);
 

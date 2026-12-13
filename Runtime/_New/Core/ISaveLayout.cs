@@ -94,8 +94,7 @@ namespace Saesentsessis.Persistence.Core
 		/// <see cref="HeaderReservation"/> and <see cref="BlobReservation"/>, and filling that space
 		/// is this method's job.
 		/// </remarks>
-		TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload,
-			NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default);
+		TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload, NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default);
 
 		/// <summary>
 		/// Reads and returns the envelope, payload arena and blob ranges. Caller owns the result.

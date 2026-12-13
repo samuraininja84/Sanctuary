@@ -27,10 +27,14 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		/// </summary>
 		public const int MaxReservation = 2 * 1024 * 1024;
 
-		/// <summary>Deflate's theoretical maximum expansion (RFC 1951 stored/fixed-Huffman bound).</summary>
+		/// <summary>
+		/// Deflate's theoretical maximum expansion (RFC 1951 stored/fixed-Huffman bound).
+		/// </summary>
 		public const int DeflateMaxRatio = 1032;
 
-		/// <summary>LZ4's theoretical maximum expansion for a raw block.</summary>
+		/// <summary>
+		/// LZ4's theoretical maximum expansion for a raw block.
+		/// </summary>
 		public const int LZ4MaxRatio = 255;
 
 		/// <summary>
@@ -72,9 +76,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		/// <summary>Caps a single reservation at <see cref="MaxReservation"/>, keeping at least one byte.</summary>
 		public static int ClampReservation(int remaining)
 		{
-			if (remaining < 1)
-				return 1;
-
+			if (remaining < 1) return 1;
 			return remaining > MaxReservation ? MaxReservation : remaining;
 		}
 	}

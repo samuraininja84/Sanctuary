@@ -31,8 +31,7 @@ namespace Saesentsessis.Persistence.Utils
 		{
 			get
 			{
-				if (_resolved)
-					return _shared;
+				if (_resolved) return _shared;
 
 				// Set first: a platform that throws on construction reports "unsupported" from then
 				// on rather than re-throwing on every refresh of a save browser.

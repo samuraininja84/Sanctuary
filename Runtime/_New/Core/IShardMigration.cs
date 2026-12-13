@@ -14,17 +14,27 @@ namespace Saesentsessis.Persistence.Core
 	/// </summary>
 	public interface IShardMigration
 	{
-		/// <summary>The stored (namespace-qualified) type name this migration accepts.</summary>
+		/// <summary>
+		/// The stored (namespace-qualified) type name this migration accepts.
+		/// </summary>
 		string FromTypeName { get; }
-		/// <summary>The schema version this migration accepts as input.</summary>
+		/// <summary>
+		/// The schema version this migration accepts as input.
+		/// </summary>
 		int FromVersion { get; }
 
-		/// <summary>The concrete type this migration emits blob bytes for.</summary>
+		/// <summary>
+		/// The concrete type this migration emits blob bytes for.
+		/// </summary>
 		Type ToType { get; }
-		/// <summary>The schema version produced after migration.</summary>
+		/// <summary>
+		/// The schema version produced after migration.
+		/// </summary>
 		int ToVersion { get; }
 
-		/// <summary>Transforms the raw blob from the From-state to the To-state.</summary>
+		/// <summary>
+		/// Transforms the raw blob from the From-state to the To-state.
+		/// </summary>
 		void Migrate(ReadOnlySpan<byte> src, IBufferWriter<byte> dst);
 	}
 }

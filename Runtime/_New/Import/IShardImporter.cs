@@ -18,19 +18,17 @@ namespace Saesentsessis.Persistence.Import
 	public interface IShardImporter<in TLegacy>
 	{
 		/// <summary>
-		/// True if <see cref="Import"/> may run off the main thread. Mirrors
-		/// <see cref="ISerializer.SupportsBackgroundSerialization"/>: return false when the mapping
-		/// touches <c>UnityEngine.Object</c> state, true for plain-data conversions so the pipeline
-		/// can move the work to the thread pool.
+		/// True if <see cref="Import"/> may run off the main thread. 
+		/// Mirrors <see cref="ISerializer.SupportsBackgroundSerialization"/>: 
+		/// return false when the mapping touches <c>UnityEngine.Object</c> state, 
+		/// true for plain-data conversions so the pipeline can move the work to the thread pool.
 		/// </summary>
 		bool SupportsBackgroundImport { get; }
 
 		/// <summary>
 		/// Converts <paramref name="legacy"/> into shards appended to <paramref name="sink"/>.
 		/// <para>
-		/// The sink is a pooled buffer BORROWED for the duration of this call — it is returned to
-		/// the pool once the pipeline drains it, so implementations must not retain or reuse it
-		/// afterwards.
+		/// The sink is a pooled buffer BORROWED for the duration of this call — it is returned to the pool once the pipeline drains it, so implementations must not retain or reuse it afterwards.
 		/// </para>
 		/// </summary>
 		void Import(TLegacy legacy, ICollection<IDataShard> sink);

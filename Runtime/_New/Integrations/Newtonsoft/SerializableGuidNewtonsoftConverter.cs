@@ -12,21 +12,14 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 	/// </summary>
 	public sealed class SerializableGuidNewtonsoftConverter : JsonConverter<SerializableGuid>
 	{
-		public override void WriteJson(JsonWriter writer, SerializableGuid value, JsonSerializer serializer)
-		{
-			writer.WriteValue(value.ToString());
-		}
+        public override void WriteJson(JsonWriter writer, SerializableGuid value, JsonSerializer serializer) => writer.WriteValue(value.ToString());
 
-		public override SerializableGuid ReadJson(JsonReader reader, Type objectType, SerializableGuid existingValue,
-			bool hasExistingValue, JsonSerializer serializer)
+        public override SerializableGuid ReadJson(JsonReader reader, Type objectType, SerializableGuid existingValue, bool hasExistingValue, JsonSerializer serializer)
 		{
-			if (reader.TokenType == JsonToken.Null)
-				return SerializableGuid.Empty;
+			if (reader.TokenType == JsonToken.Null) return SerializableGuid.Empty;
 
 			var text = (string)reader.Value;
-
-			if (!SerializableGuid.TryParse(text, out var guid))
-				throw new JsonSerializationException($"Cannot parse '{text}' as a SerializableGuid.");
+			if (!SerializableGuid.TryParse(text, out var guid)) throw new JsonSerializationException($"Cannot parse '{text}' as a SerializableGuid.");
 
 			return guid;
 		}

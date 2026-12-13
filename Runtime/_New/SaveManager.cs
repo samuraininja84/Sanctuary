@@ -108,8 +108,7 @@ namespace Saesentsessis.Persistence
 
 				// Inside the gate: the layout's view of what it holds is only stable while nothing
 				// else is committing to this slot.
-				var blobCount = CaptureBlobSet(slot, shards, snapshot,
-					_pipeline.RequiresFullSnapshot, _pipeline.Incremental);
+				var blobCount = CaptureBlobSet(slot, shards, snapshot, _pipeline.RequiresFullSnapshot, _pipeline.Incremental);
 
 				envelope = GetOrBuildEnvelope(slot, shards, out releaseEnvelope);
 				envelope.TimestampUtc = DateTime.UtcNow.Ticks;
@@ -117,20 +116,13 @@ namespace Saesentsessis.Persistence
 				await _pipeline.SaveAsync(slot, envelope, shards, snapshot, blobCount, cancellation);
 
 				// Success: clear dirty state only for shards that were actually captured.
-				for (var i = 0; i < count; i++)
-					if (snapshot.IsSet(i))
-						shards[i].ClearDirty();
+				for (var i = 0; i < count; i++) if (snapshot.IsSet(i)) shards[i].ClearDirty();
 			}
 			finally
 			{
-				if (snapshot.IsCreated)
-					snapshot.Dispose();
-
-				if (releaseEnvelope)
-					ReleaseEnvelope(envelope);
-
-				if (entered)
-					_slotGate.Exit(slot);
+				if (snapshot.IsCreated) snapshot.Dispose();
+				if (releaseEnvelope) ReleaseEnvelope(envelope);
+				if (entered) _slotGate.Exit(slot);
 
 				// Last: everything this save borrowed from the manager has been handed back.
 				LeaveOperation();
@@ -149,10 +141,7 @@ namespace Saesentsessis.Persistence
 				try
 				{
 					var shards = await _pipeline.LoadAsync(slot, _migrations, cancellation);
-
-					for (var i = shards.Length - 1; i >= 0; i--)
-						shards[i].ClearDirty();
-
+					for (var i = shards.Length - 1; i >= 0; i--) shards[i].ClearDirty();
 					return shards;
 				}
 				finally
@@ -194,9 +183,7 @@ namespace Saesentsessis.Persistence
 				try
 				{
 					// The slot's persisted state is gone; drop its cached envelope with it.
-					if (_envelopeCache.Remove(slot, out var stale))
-						ReleaseEnvelope(stale.Envelope);
-
+					if (_envelopeCache.Remove(slot, out var stale)) ReleaseEnvelope(stale.Envelope);
 					await _pipeline.DeleteAsync(slot, cancellation);
 				}
 				finally
@@ -227,19 +214,14 @@ namespace Saesentsessis.Persistence
 		/// <see cref="SaveAsync"/> calls it between the gate and the first await.
 		/// </para>
 		/// </remarks>
-		private static int CaptureBlobSet(string slot, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot,
-			bool fullSnapshot, IIncrementalSaveLayout incremental)
+		private static int CaptureBlobSet(string slot, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, bool fullSnapshot, IIncrementalSaveLayout incremental)
 		{
 			var count = shards.Count;
-
-			if (count == 0)
-				return 0;
+			if (count == 0) return 0;
 
 			if (fullSnapshot)
 			{
-				for (var i = 0; i < count; i++)
-					snapshot.Set(i, true);
-
+				for (var i = 0; i < count; i++) snapshot.Set(i, true);
 				return count;
 			}
 
@@ -252,34 +234,27 @@ namespace Saesentsessis.Persistence
 			// of every session, plus every save through a layout without the capability.
 			if (persisted.IsEmpty)
 			{
-				for (var i = 0; i < count; i++)
-					snapshot.Set(i, true);
-
+				for (var i = 0; i < count; i++) snapshot.Set(i, true);
 				return count;
 			}
 
 			// Cheap gate first, mirroring MultiFileSaveLayout's orphan diff: the same ids in the same
 			// order means every blob is already on storage, so dirtiness alone decides. This is the
 			// steady state — save the same store over and over — and it rents nothing.
-			if (persisted.Length == count && MatchesInOrder(persisted, shards))
-				return CaptureDirty(shards, snapshot);
+			if (persisted.Length == count && MatchesInOrder(persisted, shards)) return CaptureDirty(shards, snapshot);
 
 			var known = HashSetPool<SerializableGuid>.Get();
 
 			try
 			{
-				for (var i = 0; i < persisted.Length; i++)
-					known.Add(persisted[i]);
+				for (var i = 0; i < persisted.Length; i++) known.Add(persisted[i]);
 
 				var blobCount = 0;
 
 				for (var i = 0; i < count; i++)
 				{
 					var shard = shards[i];
-
-					if (!shard.IsDirty && known.Contains(shard.Identifier))
-						continue;
-
+					if (!shard.IsDirty && known.Contains(shard.Identifier)) continue;
 					snapshot.Set(i, true);
 					blobCount++;
 				}
@@ -299,9 +274,7 @@ namespace Saesentsessis.Persistence
 
 			for (var i = 0; i < count; i++)
 			{
-				if (!shards[i].IsDirty)
-					continue;
-
+				if (!shards[i].IsDirty) continue;
 				snapshot.Set(i, true);
 				blobCount++;
 			}
@@ -309,13 +282,12 @@ namespace Saesentsessis.Persistence
 			return blobCount;
 		}
 
-		/// <summary>Ordered comparison — record order is stable for an unchanged store.</summary>
+		/// <summary>
+		/// Ordered comparison — record order is stable for an unchanged store.
+		/// </summary>
 		private static bool MatchesInOrder(ReadOnlySpan<SerializableGuid> persisted, IReadOnlyList<IDataShard> shards)
 		{
-			for (var i = 0; i < persisted.Length; i++)
-				if (persisted[i].Equals(shards[i].Identifier) == false)
-					return false;
-
+			for (var i = 0; i < persisted.Length; i++) if (persisted[i].Equals(shards[i].Identifier) == false) return false;
 			return true;
 		}
 
@@ -327,8 +299,7 @@ namespace Saesentsessis.Persistence
 		[Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
 		private static void WarnIfIncrementalWithoutMembership(object layout, bool requiresFullSnapshot)
 		{
-			if (requiresFullSnapshot || layout is IIncrementalSaveLayout)
-				return;
+			if (requiresFullSnapshot || layout is IIncrementalSaveLayout) return;
 
 			UnityEngine.Debug.LogWarning(
 				$"{layout.GetType().Name} saves incrementally but does not implement IIncrementalSaveLayout, so " +
@@ -373,9 +344,7 @@ namespace Saesentsessis.Persistence
 					return entry.Envelope;
 
 				var envelope = BuildEnvelope(shards);
-
-				if (_envelopeCache.Remove(slot, out var stale))
-					ReleaseEnvelope(stale.Envelope);
+				if (_envelopeCache.Remove(slot, out var stale)) ReleaseEnvelope(stale.Envelope);
 
 				_envelopeCache[slot] = new EnvelopeCacheEntry(store, store.Generation, envelope);
 				return envelope;
@@ -414,10 +383,7 @@ namespace Saesentsessis.Persistence
 				}
 
 				var typeArray = ArrayPool<SerializedType>.Shared.Rent(types.Count);
-
-				for (var i = 0; i < types.Count; i++)
-					typeArray[i] = types[i];
-
+				for (var i = 0; i < types.Count; i++) typeArray[i] = types[i];
 				return SaveEnvelope.Create(types.Count, typeArray, count, records);
 			}
 			catch
@@ -434,12 +400,10 @@ namespace Saesentsessis.Persistence
 
 		private static void ReleaseEnvelope(in SaveEnvelope envelope)
 		{
-			if (envelope.RecordsArray != null)
-				ArrayPool<ShardRecord>.Shared.Return(envelope.RecordsArray);
+			if (envelope.RecordsArray != null) ArrayPool<ShardRecord>.Shared.Return(envelope.RecordsArray);
 
 			// SerializedType holds string references — clear so the pool doesn't pin them.
-			if (envelope.TypesArray != null)
-				ArrayPool<SerializedType>.Shared.Return(envelope.TypesArray, clearArray: true);
+			if (envelope.TypesArray != null) ArrayPool<SerializedType>.Shared.Return(envelope.TypesArray, clearArray: true);
 		}
 
 		#endregion
@@ -458,9 +422,8 @@ namespace Saesentsessis.Persistence
 		/// subtracting from its offset; a layout that writes offsets into a file where they are
 		/// payload-relative subtracts the header itself.
 		/// </remarks>
-		private static void SerializeBlobs(ISerializer serializer, IReadOnlyList<IDataShard> shards,
-			NativeBitArray snapshot, IArenaWriter arena, Span<ShardBlobRange> ranges,
-			int header, int blobPrefix, CancellationToken cancellation)
+		private static void SerializeBlobs(ISerializer serializer, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, IArenaWriter arena, 
+			Span<ShardBlobRange> ranges, int header, int blobPrefix, CancellationToken cancellation)
 		{
 			var index = 0;
 			var count = shards.Count;
@@ -469,8 +432,7 @@ namespace Saesentsessis.Persistence
 
 			for (var i = 0; i < count; i++)
 			{
-				if (!snapshot.IsSet(i))
-					continue;
+				if (!snapshot.IsSet(i)) continue;
 
 				cancellation.ThrowIfCancellationRequested();
 
@@ -483,11 +445,12 @@ namespace Saesentsessis.Persistence
 			}
 		}
 
-		/// <summary>Advances the arena over <paramref name="bytes"/> without writing them.</summary>
+		/// <summary>
+		/// Advances the arena over <paramref name="bytes"/> without writing them.
+		/// </summary>
 		private static void Reserve(IArenaWriter arena, int bytes)
 		{
-			if (bytes <= 0)
-				return;
+			if (bytes <= 0) return;
 
 			arena.GetSpan(bytes);
 			arena.Advance(bytes);
@@ -585,8 +548,7 @@ namespace Saesentsessis.Persistence
 		// nothing about the actual mistake. One null check per save is not a cost worth stripping.
 		private static void EnsureSlotIsValid(string slot)
 		{
-			if (string.IsNullOrEmpty(slot))
-				throw new ArgumentNullException(nameof(slot));
+			if (string.IsNullOrEmpty(slot)) throw new ArgumentNullException(nameof(slot));
 		}
 		
 		private interface IPipeline : IDisposable
@@ -632,8 +594,7 @@ namespace Saesentsessis.Persistence
 
 			public IIncrementalSaveLayout Incremental => _incremental;
 
-			public async TaskType SaveAsync(string slot, SaveEnvelope envelope, IReadOnlyList<IDataShard> shards,
-				NativeBitArray snapshot, int blobCount, CancellationToken cancellation)
+			public async TaskType SaveAsync(string slot, SaveEnvelope envelope, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, int blobCount, CancellationToken cancellation)
 			{
 				var background = _serializer.SupportsBackgroundSerialization && PersistenceTask.HasThreadPool;
 
@@ -652,14 +613,12 @@ namespace Saesentsessis.Persistence
 
 				try
 				{
-					if (background)
-						await PersistenceTask.SwitchToThreadPool();
+					if (background) await PersistenceTask.SwitchToThreadPool();
 
 					Serialize(_serializer, shards, snapshot, arena, ranges, header, blobPrefix, cancellation);
 
 					// Layouts/storages may touch Unity APIs — hand off from the main thread.
-					if (background)
-						await PersistenceTask.SwitchToMainThread(cancellation);
+					if (background) await PersistenceTask.SwitchToMainThread(cancellation);
 
 					_arenaSizeHints[slot] = arena.WrittenLength;
 
@@ -667,11 +626,9 @@ namespace Saesentsessis.Persistence
 				}
 				finally
 				{
-					// Exception-safe affinity restore: the caller must never resume on a
-					// pool thread, whatever the failure path was. No cancellation token —
-					// the restore has to run even when the save was cancelled.
-					if (background && !PersistenceTask.IsMainThread)
-						await PersistenceTask.SwitchToMainThread();
+					// Exception-safe affinity restore: the caller must never resume on a pool thread, whatever the failure path was.
+					// No cancellation token — the restore has to run even when the save was cancelled.
+					if (background && !PersistenceTask.IsMainThread) await PersistenceTask.SwitchToMainThread();
 
 					// `ranges` is owned by _rangeBuffers, not by this save.
 					arena.Dispose();
@@ -690,11 +647,8 @@ namespace Saesentsessis.Persistence
 			/// </remarks>
 			private NativeArray<ShardBlobRange> RentRanges(string slot, int blobCount)
 			{
-				if (_rangeBuffers.TryGetValue(slot, out var buffer) && buffer.Length >= blobCount)
-					return buffer.GetSubArray(0, blobCount);
-
-				if (buffer.IsCreated)
-					buffer.Dispose();
+				if (_rangeBuffers.TryGetValue(slot, out var buffer) && buffer.Length >= blobCount) return buffer.GetSubArray(0, blobCount);
+				if (buffer.IsCreated) buffer.Dispose();
 
 				buffer = new NativeArray<ShardBlobRange>(Math.Max(blobCount, 4), Allocator.Persistent);
 				_rangeBuffers[slot] = buffer;
@@ -704,8 +658,7 @@ namespace Saesentsessis.Persistence
 
 			private void ReleaseRanges(string slot)
 			{
-				if (_rangeBuffers.Remove(slot, out var buffer) && buffer.IsCreated)
-					buffer.Dispose();
+				if (_rangeBuffers.Remove(slot, out var buffer) && buffer.IsCreated) buffer.Dispose();
 			}
 
 			public async ShardArrayTask LoadAsync(string slot, MigrationRegistry migrations, CancellationToken cancellation)
@@ -719,16 +672,12 @@ namespace Saesentsessis.Persistence
 
 					try
 					{
-						if (background)
-							await PersistenceTask.SwitchToThreadPool();
-
+						if (background) await PersistenceTask.SwitchToThreadPool();
 						return Deserialize(_serializer, migrations, result, types, currentVersions, needsMigration, cancellation);
 					}
 					finally
 					{
-						if (background && !PersistenceTask.IsMainThread)
-							await PersistenceTask.SwitchToMainThread();
-
+						if (background && !PersistenceTask.IsMainThread) await PersistenceTask.SwitchToMainThread();
 						ReleaseResolved(types, currentVersions, needsMigration);
 					}
 				}
@@ -738,12 +687,9 @@ namespace Saesentsessis.Persistence
 				}
 			}
 
-			public BoolTask ExistsAsync(string slot, CancellationToken cancellation)
-			{
-				return _layout.ExistsAsync(slot, cancellation);
-			}
+            public BoolTask ExistsAsync(string slot, CancellationToken cancellation) => _layout.ExistsAsync(slot, cancellation);
 
-			public TaskType DeleteAsync(string slot, CancellationToken cancellation)
+            public TaskType DeleteAsync(string slot, CancellationToken cancellation)
 			{
 				_arenaSizeHints.Remove(slot);
 				ReleaseRanges(slot);
@@ -753,36 +699,27 @@ namespace Saesentsessis.Persistence
 
 			private int ArenaCapacity(string slot, int blobCount)
 			{
-				if (blobCount == 0)
-					return 1;
-
+				if (blobCount == 0) return 1;
 				return _arenaSizeHints.TryGetValue(slot, out var hint) ? Math.Max(hint, MinArenaCapacity) : MinArenaCapacity;
 			}
 
-			private static void Serialize(ISerializer serializer, IReadOnlyList<IDataShard> shards,
-				NativeBitArray snapshot, NativeListBufferWriter arena, NativeArray<ShardBlobRange> ranges,
-				int header, int blobPrefix, CancellationToken cancellation)
+			private static void Serialize(ISerializer serializer, IReadOnlyList<IDataShard> shards,NativeBitArray snapshot, NativeListBufferWriter arena, 
+				NativeArray<ShardBlobRange> ranges,int header, int blobPrefix, CancellationToken cancellation)
 			{
 				SerializeBlobs(serializer, shards, snapshot, arena, ranges.AsSpan(), header, blobPrefix, cancellation);
 			}
 
-			private static IDataShard[] Deserialize(ISerializer serializer, MigrationRegistry migrations,
-				in SaveLayoutResult result, Type[] types, int[] currentVersions, bool[] needsMigration, CancellationToken cancellation)
-			{
-				return DeserializeCore(serializer, migrations, result.Envelope,
-					result.Payload.AsReadOnlySpan(), result.Ranges.AsReadOnlySpan(),
-					types, currentVersions, needsMigration, cancellation);
-			}
+            private static IDataShard[] Deserialize(ISerializer serializer, MigrationRegistry migrations, in SaveLayoutResult result, Type[] types, 
+				int[] currentVersions, bool[] needsMigration, CancellationToken cancellation) => DeserializeCore(serializer, migrations, result.Envelope,
+                    result.Payload.AsReadOnlySpan(), result.Ranges.AsReadOnlySpan(),
+                    types, currentVersions, needsMigration, cancellation);
 
-			public void Dispose()
+            public void Dispose()
 			{
 				_arenaSizeHints.Clear();
 
 				// Unmanaged and reused across saves, so nothing else will collect them.
-				foreach (var buffer in _rangeBuffers.Values)
-					if (buffer.IsCreated)
-						buffer.Dispose();
-
+				foreach (var buffer in _rangeBuffers.Values) if (buffer.IsCreated) buffer.Dispose();
 				_rangeBuffers.Clear();
 				_layout.Dispose();
 			}
@@ -809,8 +746,7 @@ namespace Saesentsessis.Persistence
 
 			public IIncrementalSaveLayout Incremental => _incremental;
 
-			public async TaskType SaveAsync(string slot, SaveEnvelope envelope, IReadOnlyList<IDataShard> shards,
-				NativeBitArray snapshot, int blobCount, CancellationToken cancellation)
+			public async TaskType SaveAsync(string slot, SaveEnvelope envelope, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, int blobCount, CancellationToken cancellation)
 			{
 				var background = _serializer.SupportsBackgroundSerialization && PersistenceTask.HasThreadPool;
 				var capacity = ArenaCapacity(slot, blobCount);
@@ -820,23 +756,19 @@ namespace Saesentsessis.Persistence
 
 				try
 				{
-					if (background)
-						await PersistenceTask.SwitchToThreadPool();
+					if (background) await PersistenceTask.SwitchToThreadPool();
 
 					Serialize(_serializer, shards, snapshot, arena, ranges, blobCount, cancellation);
 
-					if (background)
-						await PersistenceTask.SwitchToMainThread(cancellation);
+					if (background) await PersistenceTask.SwitchToMainThread(cancellation);
 
 					_arenaSizeHints[slot] = arena.WrittenLength;
 
-					await _layout.WriteAsync(slot, envelope, arena.WrittenMemory,
-						ranges.AsMemory(0, blobCount), cancellation);
+					await _layout.WriteAsync(slot, envelope, arena.WrittenMemory, ranges.AsMemory(0, blobCount), cancellation);
 				}
 				finally
 				{
-					if (background && !PersistenceTask.IsMainThread)
-						await PersistenceTask.SwitchToMainThread();
+					if (background && !PersistenceTask.IsMainThread) await PersistenceTask.SwitchToMainThread();
 
 					arena.Dispose();
 					ArrayPool<ShardBlobRange>.Shared.Return(ranges);
@@ -854,16 +786,12 @@ namespace Saesentsessis.Persistence
 
 					try
 					{
-						if (background)
-							await PersistenceTask.SwitchToThreadPool();
-
+						if (background) await PersistenceTask.SwitchToThreadPool();
 						return Deserialize(_serializer, migrations, result, types, currentVersions, needsMigration, cancellation);
 					}
 					finally
 					{
-						if (background && !PersistenceTask.IsMainThread)
-							await PersistenceTask.SwitchToMainThread();
-
+						if (background && !PersistenceTask.IsMainThread) await PersistenceTask.SwitchToMainThread();
 						ReleaseResolved(types, currentVersions, needsMigration);
 					}
 				}
@@ -873,12 +801,9 @@ namespace Saesentsessis.Persistence
 				}
 			}
 
-			public BoolTask ExistsAsync(string slot, CancellationToken cancellation)
-			{
-				return _layout.ExistsAsync(slot, cancellation);
-			}
+            public BoolTask ExistsAsync(string slot, CancellationToken cancellation) => _layout.ExistsAsync(slot, cancellation);
 
-			public TaskType DeleteAsync(string slot, CancellationToken cancellation)
+            public TaskType DeleteAsync(string slot, CancellationToken cancellation)
 			{
 				_arenaSizeHints.Remove(slot);
 				return _layout.DeleteAsync(slot, cancellation);
@@ -886,23 +811,20 @@ namespace Saesentsessis.Persistence
 
 			private int ArenaCapacity(string slot, int blobCount)
 			{
-				if (blobCount == 0)
-					return 1;
-
+				if (blobCount == 0) return 1;
 				return _arenaSizeHints.TryGetValue(slot, out var hint) ? Math.Max(hint, MinArenaCapacity) : MinArenaCapacity;
 			}
 
-			private static void Serialize(ISerializer serializer, IReadOnlyList<IDataShard> shards,
-				NativeBitArray snapshot, PooledArrayBufferWriter arena, ShardBlobRange[] ranges, int blobCount, CancellationToken cancellation)
+			private static void Serialize(ISerializer serializer, IReadOnlyList<IDataShard> shards,NativeBitArray snapshot, PooledArrayBufferWriter arena, 
+				ShardBlobRange[] ranges, int blobCount, CancellationToken cancellation)
 			{
 				// IManagedSaveLayout has no reservation contract yet — no shipped implementation to
 				// need one — so the managed path serializes with no gaps.
-				SerializeBlobs(serializer, shards, snapshot, arena, ranges.AsSpan(0, blobCount),
-					header: 0, blobPrefix: 0, cancellation);
+				SerializeBlobs(serializer, shards, snapshot, arena, ranges.AsSpan(0, blobCount),header: 0, blobPrefix: 0, cancellation);
 			}
 
-			private static IDataShard[] Deserialize(ISerializer serializer, MigrationRegistry migrations,
-				in ManagedSaveLayoutResult result, Type[] types, int[] currentVersions, bool[] needsMigration, CancellationToken cancellation)
+			private static IDataShard[] Deserialize(ISerializer serializer, MigrationRegistry migrations,in ManagedSaveLayoutResult result, Type[] types, 
+				int[] currentVersions, bool[] needsMigration, CancellationToken cancellation)
 			{
 				return DeserializeCore(serializer, migrations, result.Envelope,
 					result.Payload.AsSpan(0, result.PayloadLength),
@@ -940,11 +862,8 @@ namespace Saesentsessis.Persistence
 		/// </remarks>
 		public void Dispose()
 		{
-			if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
-				return;
-
-			if (Volatile.Read(ref _operationsInFlight) == 0)
-				ReleaseResources();
+			if (Interlocked.Exchange(ref _isDisposed, 1) != 0) return;
+			if (Volatile.Read(ref _operationsInFlight) == 0) ReleaseResources();
 		}
 
 		// Counts first and checks second, so it cannot slip between Dispose's two steps: either
@@ -953,9 +872,7 @@ namespace Saesentsessis.Persistence
 		private void EnterOperation()
 		{
 			Interlocked.Increment(ref _operationsInFlight);
-
-			if (Volatile.Read(ref _isDisposed) == 0)
-				return;
+			if (Volatile.Read(ref _isDisposed) == 0)return;
 
 			LeaveOperation();
 			throw new ObjectDisposedException(nameof(SaveManager));
@@ -963,8 +880,7 @@ namespace Saesentsessis.Persistence
 
 		private void LeaveOperation()
 		{
-			if (Interlocked.Decrement(ref _operationsInFlight) == 0 && Volatile.Read(ref _isDisposed) != 0)
-				ReleaseDeferred();
+			if (Interlocked.Decrement(ref _operationsInFlight) == 0 && Volatile.Read(ref _isDisposed) != 0) ReleaseDeferred();
 		}
 
 		// The release a Dispose left to the last operation. That operation may finish on a pool
@@ -1008,29 +924,23 @@ namespace Saesentsessis.Persistence
 
 		private static void ThrowIfNull(ISerializer serializer, object layout)
 		{
-			if (serializer == null)
-				throw new ArgumentNullException(nameof(serializer));
-
-			if (layout == null)
-				throw new ArgumentNullException(nameof(layout));
+			if (serializer == null) throw new ArgumentNullException(nameof(serializer));
+			if (layout == null) throw new ArgumentNullException(nameof(layout));
 		}
 
 		// Never [Conditional]: a call on a disposed manager is caller input on a public entry point.
 		private void ThrowIfDisposed()
 		{
-			if (Volatile.Read(ref _isDisposed) != 0)
-				throw new ObjectDisposedException(nameof(SaveManager));
+			if (Volatile.Read(ref _isDisposed) != 0) throw new ObjectDisposedException(nameof(SaveManager));
 		}
 
 		// Reached from Dispose or from the last operation to leave, possibly both at once on
 		// different threads: the exchange lets exactly one of them through.
 		private void ReleaseResources()
 		{
-			if (Interlocked.Exchange(ref _isReleased, 1) != 0)
-				return;
+			if (Interlocked.Exchange(ref _isReleased, 1) != 0) return;
 
-			foreach (var entry in _envelopeCache.Values)
-				ReleaseEnvelope(entry.Envelope);
+			foreach (var entry in _envelopeCache.Values) ReleaseEnvelope(entry.Envelope);
 
 			_envelopeCache.Clear();
 			_slotGate.Dispose();

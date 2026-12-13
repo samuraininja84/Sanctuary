@@ -98,10 +98,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		private static bool IsZeroedOut(ReadOnlySpan<byte> src)
 		{
 			byte result = 0;
-			
-			for (var i = 0; i < src.Length; i++)
-				result |= src[i];
-
+			for (var i = 0; i < src.Length; i++) result |= src[i];
 			return result == 0;
 		}
 		
@@ -124,11 +121,9 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		}
 
 		[BurstCompile(DisableSafetyChecks = true)]
-		private static unsafe void ProcessInternal([NoAlias] byte* srcPtr, [NoAlias] byte* dstPtr, int length,
-			byte* patternPtr, int patternLength)
+		private static unsafe void ProcessInternal([NoAlias] byte* srcPtr, [NoAlias] byte* dstPtr, int length, byte* patternPtr, int patternLength)
 		{
-			if (patternLength <= 0 || length <= 0)
-				return;
+			if (patternLength <= 0 || length <= 0) return;
 			
 			switch (patternLength)
 			{
@@ -157,14 +152,15 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 			var fullPasses = length / patternLength;
 
 			for (var i = 0; i < fullPasses; i++)
+			{
 				for (var p = 0; p < patternLength; p++)
 				{
 					dstPtr[offset] = (byte)(srcPtr[offset] ^ patternPtr[p]);
 					offset++;
 				}
+			}
 
-			for (var p = 0; offset < length; p++, offset++)
-				dstPtr[offset] = (byte)(srcPtr[offset] ^ patternPtr[p]);
+			for (var p = 0; offset < length; p++, offset++) dstPtr[offset] = (byte)(srcPtr[offset] ^ patternPtr[p]);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -179,14 +175,12 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 			var mask = constantLength - 1;
 			var endPtr = dstPtr + length;
 
-			while (dstPtr < endPtr)
-				*dstPtr++ = (byte)(*srcPtr++ ^ patternPtr[++i & mask]);
+			while (dstPtr < endPtr) *dstPtr++ = (byte)(*srcPtr++ ^ patternPtr[++i & mask]);
 		}
 
 		public void Dispose()
 		{
-			if (_pattern.IsCreated)
-				_pattern.Dispose();
+			if (_pattern.IsCreated) _pattern.Dispose();
 		}
 	}
 }

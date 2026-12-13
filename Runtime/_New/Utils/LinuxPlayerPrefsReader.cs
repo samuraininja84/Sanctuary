@@ -32,22 +32,18 @@ namespace Saesentsessis.Persistence.Utils
 				config = string.IsNullOrEmpty(home) ? null : Path.Combine(home, ".config");
 			}
 
-			_path = config == null
-				? null
-				: Path.Combine(config, "unity3d", Application.companyName, Application.productName, "prefs");
+			_path = config == null ? null : Path.Combine(config, "unity3d", Application.companyName, Application.productName, "prefs");
 		}
 
 		public ReadOnlySpan<string> EnumerateKeys(string postfix)
 		{
 			_buffer.Reset(_buffer.Storage);
 
-			if (_path == null)
-				return ReadOnlySpan<string>.Empty;
+			if (_path == null) return ReadOnlySpan<string>.Empty;
 
 			var bytes = PrefsKeyBuffer.TryReadFile(_path, out var length);
 
-			if (bytes == null)
-				return ReadOnlySpan<string>.Empty;
+			if (bytes == null) return ReadOnlySpan<string>.Empty;
 
 			try
 			{
@@ -61,10 +57,7 @@ namespace Saesentsessis.Persistence.Utils
 			return _buffer.Keys;
 		}
 
-		public void Dispose()
-		{
-			_buffer.Reset(Array.Empty<string>());
-		}
+		public void Dispose() => _buffer.Reset(Array.Empty<string>());
 	}
 }
 #endif

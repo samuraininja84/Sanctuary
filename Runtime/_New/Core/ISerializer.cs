@@ -13,17 +13,19 @@ namespace Saesentsessis.Persistence.Core
     public interface ISerializer
     {
         /// <summary>
-        /// True if <see cref="Serialize"/>/<see cref="Deserialize"/> may be called
-        /// off the main thread. Serializers touching UnityEngine.Object state must
-        /// return false; plain-data serializers should return true so the pipeline
-        /// can move serialization to the thread pool.
+        /// True if <see cref="Serialize"/>/<see cref="Deserialize"/> may be called off the main thread. 
+        /// Serializers touching UnityEngine.Object state must return false; plain-data serializers should return true so the pipeline can move serialization to the thread pool.
         /// </summary>
         bool SupportsBackgroundSerialization { get; }
 
-        /// <summary>Serializes value by appending its bytes to <paramref name="writer"/>.</summary>
+        /// <summary>
+        /// Serializes value by appending its bytes to <paramref name="writer"/>.
+        /// </summary>
         void Serialize(object value, Type type, IBufferWriter<byte> writer);
 
-        /// <summary>Deserializes the given bytes back into an object of the specified type.</summary>
+        /// <summary>
+        /// Deserializes the given bytes back into an object of the specified type.
+        /// </summary>
         object Deserialize(ReadOnlySpan<byte> data, Type type);
     }
 }

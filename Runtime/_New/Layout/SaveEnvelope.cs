@@ -19,25 +19,28 @@ namespace Saesentsessis.Persistence.Layout
 	[StructLayout(LayoutKind.Sequential, Size = HeaderSize)]
 	internal struct SaveEnvelopeHeader
 	{
-		/// <summary>Wire size in bytes. Asserted against the runtime's own layout by the codec tests.</summary>
+		/// <summary>
+		/// Wire size in bytes. Asserted against the runtime's own layout by the codec tests.
+		/// </summary>
 		internal const int HeaderSize = 32;
 
 		/// <summary>
-		/// File-format marker, spelling <c>SHRD</c> in a little-endian hex dump. Validated before
-		/// the version, so a file that is not ours at all is rejected as such instead of being
-		/// reported as an unsupported version.
+		/// File-format marker, spelling <c>SHRD</c> in a little-endian hex dump. 
+		/// Validated before the version, so a file that is not ours at all is rejected as such instead of being reported as an unsupported version.
 		/// </summary>
 		internal const uint ExpectedMagic = 0x44524853;
 
 		/// <summary>
-		/// xxHash3-64 over everything that follows this field, including any payload the layout
-		/// appends. Patched in by the layout once the full buffer is assembled; zero in memory.
+		/// xxHash3-64 over everything that follows this field, including any payload the layout appends. 
+		/// Patched in by the layout once the full buffer is assembled; zero in memory.
 		/// </summary>
 		public ulong Checksum;
 
 		public int FormatVersion;
 
-		/// <summary><see cref="ExpectedMagic"/>. Inside the hashed region, so corruption is caught twice.</summary>
+		/// <summary>
+		/// <see cref="ExpectedMagic"/>. Inside the hashed region, so corruption is caught twice.
+		/// </summary>
 		public uint Magic;
 
 		public long TimestampUtc;
@@ -46,8 +49,7 @@ namespace Saesentsessis.Persistence.Layout
 
 		/// <summary>
 		/// Builds a header for a new save. <see cref="TimestampUtc"/> is deliberately left at zero —
-		/// the pipeline stamps it at the moment of writing, which is the only correct time given
-		/// envelopes are cached and reused across saves.
+		/// the pipeline stamps it at the moment of writing, which is the only correct time given envelopes are cached and reused across saves.
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static SaveEnvelopeHeader Create(int typeCount, int recordCount)
@@ -145,8 +147,8 @@ namespace Saesentsessis.Persistence.Layout
 			get => header;
 		}
 
-		internal SerializedType[] TypesArray => types;
-		internal ShardRecord[] RecordsArray => records;
+		internal readonly SerializedType[] TypesArray => types;
+		internal readonly ShardRecord[] RecordsArray => records;
 
 		public readonly ulong Checksum
 		{

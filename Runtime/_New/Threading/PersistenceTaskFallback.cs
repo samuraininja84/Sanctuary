@@ -46,8 +46,7 @@ namespace Saesentsessis.Persistence.Threading
 
 		private static void CaptureMainThread()
 		{
-			if (_mainThreadId == -1)
-				_mainThreadId = Thread.CurrentThread.ManagedThreadId;
+			if (_mainThreadId == -1) _mainThreadId = Thread.CurrentThread.ManagedThreadId;
 		}
 
 		private static void InstallPlayerLoop()
@@ -72,12 +71,13 @@ namespace Saesentsessis.Persistence.Threading
 			// Snapshot the count so a continuation that re-posts cannot spin this loop forever.
 			var count = Continuations.Count;
 
-			while (count-- > 0 && Continuations.TryDequeue(out var continuation))
-				continuation();
+			while (count-- > 0 && Continuations.TryDequeue(out var continuation)) continuation();
 		}
 	}
 
-	/// <summary>Awaitable that resumes its continuation on a thread-pool thread.</summary>
+	/// <summary>
+	/// Awaitable that resumes its continuation on a thread-pool thread.
+	/// </summary>
 	public readonly struct SwitchToThreadPoolAwaitable
 	{
 		public Awaiter GetAwaiter() => default;
@@ -92,7 +92,9 @@ namespace Saesentsessis.Persistence.Threading
 		}
 	}
 
-	/// <summary>Awaitable that resumes its continuation on the Unity main thread via the dispatcher.</summary>
+	/// <summary>
+	/// Awaitable that resumes its continuation on the Unity main thread via the dispatcher.
+	/// </summary>
 	public readonly struct SwitchToMainThreadAwaitable
 	{
 		private readonly CancellationToken _cancellation;

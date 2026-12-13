@@ -13,16 +13,19 @@ namespace Saesentsessis.Persistence
 	/// </remarks>
 	public readonly struct SaveSlotInfo
 	{
-		/// <summary>Slot name, as <see cref="SaveManager"/> accepts it.</summary>
+		/// <summary>
+		/// Slot name, as <see cref="SaveManager"/> accepts it.
+		/// </summary>
 		public readonly string Slot;
 
 		/// <summary>
-		/// Bytes the slot occupies across every key it owns, as stored — so still compressed and
-		/// encrypted if a transform chain is in play.
+		/// Bytes the slot occupies across every key it owns, as stored — so still compressed and encrypted if a transform chain is in play.
 		/// </summary>
 		public readonly long TotalBytes;
 
-		/// <summary>Most recent write time across the slot's keys, in UTC ticks. <c>0</c> if unknown.</summary>
+		/// <summary>
+		/// Most recent write time across the slot's keys, in UTC ticks. <c>0</c> if unknown.
+		/// </summary>
 		public readonly long ModifiedUtcTicks;
 
 		/// <summary>
@@ -39,29 +42,45 @@ namespace Saesentsessis.Persistence
 			KeyCount = keyCount;
 		}
 
-		/// <summary>True when at least one of the slot's keys reported a usable write time.</summary>
+		/// <summary>
+		/// True when at least one of the slot's keys reported a usable write time.
+		/// </summary>
 		public bool HasModifiedTime => UtcTicks.IsValid(ModifiedUtcTicks);
 
-		/// <summary><see cref="ModifiedUtcTicks"/> as a <see cref="DateTime"/>, computed on demand.</summary>
+		/// <summary>
+		/// <see cref="ModifiedUtcTicks"/> as a <see cref="DateTime"/>, computed on demand.
+		/// </summary>
 		public DateTime ModifiedUtc => UtcTicks.ToDateTime(ModifiedUtcTicks);
 	}
 
-	/// <summary>Outcome of decoding a slot's envelope header.</summary>
+	/// <summary>
+	/// Outcome of decoding a slot's envelope header.
+	/// </summary>
 	public enum SaveSlotStatus
 	{
-		/// <summary>Header decoded and its checksum verified.</summary>
+		/// <summary>
+		/// Header decoded and its checksum verified.
+		/// </summary>
 		Ok = 0,
 
-		/// <summary>No data under the slot key.</summary>
+		/// <summary>
+		/// No data under the slot key.
+		/// </summary>
 		Missing,
 
-		/// <summary>Checksum failed, the data was truncated, or the counts were implausible.</summary>
+		/// <summary>
+		/// Checksum failed, the data was truncated, or the counts were implausible.
+		/// </summary>
 		Corrupted,
 
-		/// <summary>Not written by this package — the format marker is absent.</summary>
+		/// <summary>
+		/// Not written by this package — the format marker is absent.
+		/// </summary>
 		Foreign,
 
-		/// <summary>A Data Shards save, but from a format version this build cannot read.</summary>
+		/// <summary>
+		/// A Data Shards save, but from a format version this build cannot read.
+		/// </summary>
 		UnsupportedVersion,
 
 		/// <summary>
@@ -83,26 +102,37 @@ namespace Saesentsessis.Persistence
 	/// </remarks>
 	public readonly struct SaveSlotHeader
 	{
-		/// <summary>Why the read succeeded or failed. Check this before anything else.</summary>
+		/// <summary>
+		/// Why the read succeeded or failed. Check this before anything else.
+		/// </summary>
 		public readonly SaveSlotStatus Status;
 
-		/// <summary>Envelope format version the save was written with.</summary>
+		/// <summary>
+		/// Envelope format version the save was written with.
+		/// </summary>
 		public readonly int FormatVersion;
 
-		/// <summary>When the save was written, in UTC ticks, as recorded inside the envelope.</summary>
+		/// <summary>
+		/// When the save was written, in UTC ticks, as recorded inside the envelope.
+		/// </summary>
 		public readonly long TimestampUtc;
 
-		/// <summary>Distinct shard types in the save.</summary>
+		/// <summary>
+		/// Distinct shard types in the save.
+		/// </summary>
 		public readonly int TypeCount;
 
-		/// <summary>Shards in the save.</summary>
+		/// <summary>
+		/// Shards in the save.
+		/// </summary>
 		public readonly int RecordCount;
 
-		/// <summary>The envelope's xxHash3-64 checksum, as stored.</summary>
+		/// <summary>
+		/// The envelope's xxHash3-64 checksum, as stored.
+		/// </summary>
 		public readonly ulong Checksum;
 
-		public SaveSlotHeader(SaveSlotStatus status, int formatVersion = 0, long timestampUtc = 0,
-			int typeCount = 0, int recordCount = 0, ulong checksum = 0)
+		public SaveSlotHeader(SaveSlotStatus status, int formatVersion = 0, long timestampUtc = 0, int typeCount = 0, int recordCount = 0, ulong checksum = 0)
 		{
 			Status = status;
 			FormatVersion = formatVersion;
@@ -112,7 +142,9 @@ namespace Saesentsessis.Persistence
 			Checksum = checksum;
 		}
 
-		/// <summary>True when the envelope carried a timestamp that can be read as a date.</summary>
+		/// <summary>
+		/// True when the envelope carried a timestamp that can be read as a date.
+		/// </summary>
 		/// <remarks>
 		/// False for a save written before the field was stamped — and for one whose eight-byte
 		/// timestamp holds something no date could, which a damaged or edited file is free to do.

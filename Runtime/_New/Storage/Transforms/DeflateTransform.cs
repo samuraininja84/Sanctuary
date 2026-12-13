@@ -41,18 +41,14 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		// operation at a time per instance, so a single adapter is enough.
 		private readonly BufferWriterStream _adapter = new(null);
 
-		public DeflateTransform(CompressionLevel level = CompressionLevel.Optimal)
-		{
-			_level = level;
-		}
+        public DeflateTransform(CompressionLevel level = CompressionLevel.Optimal) => _level = level;
 
-		public void Apply(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
+        public void Apply(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
 		{
 			BinaryPrimitives.WriteInt32LittleEndian(dst.GetSpan(LengthPrefixSize), src.Length);
 			dst.Advance(LengthPrefixSize);
 
-			if (src.Length == 0)
-				return;
+			if (src.Length == 0) return;
 
 			_adapter.Reset(dst);
 
@@ -74,8 +70,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 
 			TransformLimits.ValidateDeclaredLength(originalLength, body.Length, TransformLimits.DeflateMaxRatio, "Deflate");
 
-			if (originalLength == 0)
-				return;
+			if (originalLength == 0) return;
 
 			var written = 0;
 
@@ -93,8 +88,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 					var target = dst.GetSpan(TransformLimits.ClampReservation(originalLength - written));
 					var read = deflate.Read(target);
 
-					if (read == 0)
-						break;
+					if (read == 0) break;
 
 					written += read;
 

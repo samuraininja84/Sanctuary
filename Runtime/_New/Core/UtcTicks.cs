@@ -24,10 +24,8 @@ namespace Saesentsessis.Persistence.Core
 		public static bool IsValid(long ticks) => ticks > 0 && ticks <= DateTime.MaxValue.Ticks;
 
 		/// <summary>
-		/// <paramref name="ticks"/> as a UTC <see cref="DateTime"/>, or <see cref="DateTime.MinValue"/>
-		/// when it is zero (meaning "not reported") or out of range (meaning corrupt).
+		/// <paramref name="ticks"/> as a UTC <see cref="DateTime"/>, or <see cref="DateTime.MinValue"/> when it is zero (meaning "not reported") or out of range (meaning corrupt).
 		/// </summary>
-		public static DateTime ToDateTime(long ticks)
-			=> IsValid(ticks) ? new DateTime(ticks, DateTimeKind.Utc) : DateTime.MinValue;
+		public static DateTime ToDateTime(long ticks) => IsValid(ticks) ? new DateTime(ticks, DateTimeKind.Utc) : DateTime.MinValue;
 	}
 }

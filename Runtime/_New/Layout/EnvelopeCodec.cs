@@ -40,7 +40,9 @@ namespace Saesentsessis.Persistence.Layout
 	/// </summary>
 	public static class EnvelopeCodec
 	{
-		/// <summary>Start of the checksummed region: everything past the 8-byte checksum field.</summary>
+		/// <summary>
+		/// Start of the checksummed region: everything past the 8-byte checksum field.
+		/// </summary>
 		internal const int HashedRegionOffset = 8;
 
 		// Sanity caps: corrupted counts must fail fast instead of allocating gigabytes.
@@ -70,8 +72,7 @@ namespace Saesentsessis.Persistence.Layout
 		/// </remarks>
 		public static int ExactEncodedSize(in SaveEnvelope envelope)
 		{
-			long size = UnsafeUtility.SizeOf<SaveEnvelopeHeader>()
-				+ (long)envelope.RecordCount * UnsafeUtility.SizeOf<ShardRecord>();
+			long size = UnsafeUtility.SizeOf<SaveEnvelopeHeader>() + (long)envelope.RecordCount * UnsafeUtility.SizeOf<ShardRecord>();
 
 			for (var i = 0; i < envelope.TypeCount; i++)
 			{
@@ -81,9 +82,7 @@ namespace Saesentsessis.Persistence.Layout
 				size += MinTypeEntryBytes + Utf8.GetByteCount(type.TypeName) + Utf8.GetByteCount(type.AssemblyName);
 			}
 
-			if (size > int.MaxValue)
-				throw new InvalidOperationException(
-					$"Envelope encodes to {size} bytes, past the {int.MaxValue}-byte buffer limit.");
+			if (size > int.MaxValue) throw new InvalidOperationException($"Envelope encodes to {size} bytes, past the {int.MaxValue}-byte buffer limit.");
 
 			return (int)size;
 		}
@@ -103,8 +102,7 @@ namespace Saesentsessis.Persistence.Layout
 		/// </remarks>
 		public static int MaxEncodedSize(in SaveEnvelope envelope)
 		{
-			long size = UnsafeUtility.SizeOf<SaveEnvelopeHeader>()
-				+ (long)envelope.RecordCount * UnsafeUtility.SizeOf<ShardRecord>();
+			long size = UnsafeUtility.SizeOf<SaveEnvelopeHeader>() + (long)envelope.RecordCount * UnsafeUtility.SizeOf<ShardRecord>();
 
 			for (var i = 0; i < envelope.TypeCount; i++)
 			{
@@ -114,9 +112,7 @@ namespace Saesentsessis.Persistence.Layout
 				size += MinTypeEntryBytes + 3L * type.TypeName.Length + 3L * type.AssemblyName.Length;
 			}
 
-			if (size > int.MaxValue)
-				throw new InvalidOperationException(
-					$"Envelope needs up to {size} bytes to encode, past the {int.MaxValue}-byte buffer limit.");
+			if (size > int.MaxValue) throw new InvalidOperationException($"Envelope needs up to {size} bytes to encode, past the {int.MaxValue}-byte buffer limit.");
 
 			return (int)size;
 		}
@@ -148,8 +144,7 @@ namespace Saesentsessis.Persistence.Layout
 				WriteInt(writer, type.SchemaVersion);
 			}
 
-			if (envelope.RecordCount == 0)
-				return;
+			if (envelope.RecordCount == 0) return;
 
 			// Records are fixed-size unmanaged structs: one reservation and one memcpy for the whole
 			// block. Records is already sliced to RecordCount, so a pooled tail can never leak out.
@@ -161,11 +156,11 @@ namespace Saesentsessis.Persistence.Layout
 		}
 
 		/// <summary>
-		/// Decodes an envelope. The magic and version are checked first, then every count is
+		/// Decodes an envelope. 
+		/// The magic and version are checked first, then every count is
 		/// sanity-capped and weighed against the bytes actually remaining, so truncated or corrupted
-		/// data throws <see cref="SaveCorruptedException"/> instead of reading wild or allocating on
-		/// a hostile count. <paramref name="bytesConsumed"/> is where appended data (ranges/payload)
-		/// begins for single-file layouts.
+		/// data throws <see cref="SaveCorruptedException"/> instead of reading wild or allocating on a hostile count. 
+		/// <paramref name="bytesConsumed"/> is where appended data (ranges/payload) begins for single-file layouts.
 		/// </summary>
 		public static SaveEnvelope Read(ReadOnlySpan<byte> data, out int bytesConsumed)
 		{
@@ -176,7 +171,7 @@ namespace Saesentsessis.Persistence.Layout
 			// Cheapest rejection first: is this one of ours at all?
 			if (header.Magic != SaveEnvelopeHeader.ExpectedMagic)
 				throw new SaveCorruptedException(
-					$"Envelope magic {header.Magic:x8} does not match {SaveEnvelopeHeader.ExpectedMagic:x8} — this data was not written by Unity Data Shards.",
+					$"Envelope magic {header.Magic:x8} does not match {SaveEnvelopeHeader.ExpectedMagic:x8} — this data was not written by Unity Data Shards.", 
 					SaveCorruptedExceptionReason.InvalidMagic);
 
 			if (header.FormatVersion != SaveEnvelope.CurrentFormatVersion)
@@ -242,7 +237,9 @@ namespace Saesentsessis.Persistence.Layout
 			return SaveEnvelope.Create(header, types, records);
 		}
 
-		/// <summary>xxHash3-64 over the hashed region: everything past the checksum field.</summary>
+		/// <summary>
+		/// xxHash3-64 over the hashed region: everything past the checksum field.
+		/// </summary>
 		public static unsafe ulong ComputeChecksum(ReadOnlySpan<byte> encoded)
 		{
 			if (encoded.Length < HashedRegionOffset)
@@ -258,7 +255,9 @@ namespace Saesentsessis.Persistence.Layout
 			}
 		}
 
-		/// <summary>Computes the checksum of the assembled buffer and writes it into the checksum slot.</summary>
+		/// <summary>
+		/// Computes the checksum of the assembled buffer and writes it into the checksum slot.
+		/// </summary>
 		public static void PatchChecksum(Span<byte> encoded)
 		{
 			var checksum = ComputeChecksum(encoded);
@@ -266,9 +265,9 @@ namespace Saesentsessis.Persistence.Layout
 		}
 
 		/// <summary>
-		/// Verifies the stored checksum against the buffer content. Layouts call this
-		/// BEFORE <see cref="Read"/> parses anything — the checksum is the primary
-		/// corruption gate; Read's bounds checks are defense in depth.
+		/// Verifies the stored checksum against the buffer content. 
+		/// Layouts call this before <see cref="Read"/> parses anything — the checksum is the primary corruption gate; 
+		/// Read's bounds checks are defense in depth.
 		/// </summary>
 		public static void ValidateChecksum(ReadOnlySpan<byte> encoded)
 		{

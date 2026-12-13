@@ -63,15 +63,11 @@ namespace Saesentsessis.Persistence.Storage
 			// normally absolute (persistentDataPath is). GetFullPath also applies the platform's own
 			// canonicalisation — separator flavour, "..", Windows' trailing-dot stripping — so the
 			// confinement test in BuildPath compares two strings the OS already agrees on.
-			var root = Path.GetFullPath(string.IsNullOrEmpty(rootDirectory)
-				? Application.persistentDataPath
-				: rootDirectory);
+			var root = Path.GetFullPath(string.IsNullOrEmpty(rootDirectory) ? Application.persistentDataPath : rootDirectory);
 
 			// The trailing separator turns the prefix test into a directory-boundary test. Without
 			// it a root of "<...>/saves" would also accept everything under "<...>/saves2".
-			_rootDirectory = root[^1] == Path.DirectorySeparatorChar
-				? root
-				: root + Path.DirectorySeparatorChar;
+			_rootDirectory = root[^1] == Path.DirectorySeparatorChar ? root : root + Path.DirectorySeparatorChar;
 		}
 
 		/// <summary>
@@ -161,8 +157,7 @@ namespace Saesentsessis.Persistence.Storage
 					command.Dispose();
 				}
 
-				if (status == ReadStatus.Complete && !cancellation.IsCancellationRequested)
-					return new StorageReadResult(result);
+				if (status == ReadStatus.Complete && !cancellation.IsCancellationRequested) return new StorageReadResult(result);
 
 				result.Dispose();
 				cancellation.ThrowIfCancellationRequested();
@@ -237,8 +232,7 @@ namespace Saesentsessis.Persistence.Storage
 		}
 
 		/// <summary>Pointer extraction split out: a raw pointer cannot live across an await.</summary>
-		private static unsafe void WriteInPlace(string path, NativeArray<byte> data)
-			=> WriteSync(path, (IntPtr)data.GetUnsafeReadOnlyPtr(), data.Length);
+		private static unsafe void WriteInPlace(string path, NativeArray<byte> data) => WriteSync(path, (IntPtr)data.GetUnsafeReadOnlyPtr(), data.Length);
 #endif
 
 		public BoolTask ExistsAsync(string key, CancellationToken cancellation = default)
@@ -283,7 +277,7 @@ namespace Saesentsessis.Persistence.Storage
 			// is the nastier half of the race, since the delete can remove the .bak the writer is
 			// about to move the live file into.
 			return PersistenceTask.RunOnThreadPool(static p =>
-				{
+			{
 					var gate = StorageGate.Get(p);
 					gate.Enter();
 
@@ -350,10 +344,7 @@ namespace Saesentsessis.Persistence.Storage
 		private static async ReadStatusTask AwaitCompletion(ReadHandle handle)
 		{
 			ReadStatus status;
-
-			while ((status = handle.Status) == ReadStatus.InProgress)
-				await PersistenceTask.Yield();
-
+			while ((status = handle.Status) == ReadStatus.InProgress) await PersistenceTask.Yield();
 			return status;
 		}
 
@@ -368,9 +359,7 @@ namespace Saesentsessis.Persistence.Storage
 		private static long PrepareRead(string path)
 		{
 			var bakPath = path + ".bak";
-
-			if (File.Exists(path) == false && File.Exists(bakPath))
-				File.Move(bakPath, path);
+			if (File.Exists(path) == false && File.Exists(bakPath)) File.Move(bakPath, path);
 
 			var info = new FileInfo(path);
 			return info.Exists ? info.Length : -1L;
@@ -394,8 +383,7 @@ namespace Saesentsessis.Persistence.Storage
 		{
 			var directory = Path.GetDirectoryName(path);
 
-			if (!Directory.Exists(directory))
-				Directory.CreateDirectory(directory!);
+			if (!Directory.Exists(directory)) Directory.CreateDirectory(directory!);
 			
 			var tmpPath = path + ".tmp";
 			var bakPath = path + ".bak";
@@ -544,11 +532,8 @@ namespace Saesentsessis.Persistence.Storage
 		private string ResolvePath(string key)
 		{
 			// Dictionary throws System.ArgumentNullException on null/empty string.
-			if (string.IsNullOrEmpty(key))
-				throw new InvalidPathException("Key is null or empty. Unable to build path.");
-			
-			if (_pathCache.TryGetValue(key, out var cached))
-				return cached;
+			if (string.IsNullOrEmpty(key)) throw new InvalidPathException("Key is null or empty. Unable to build path.");
+			if (_pathCache.TryGetValue(key, out var cached)) return cached;
 			
 			var path = BuildPath(key);
 			_pathCache[key] = path;
@@ -610,13 +595,10 @@ namespace Saesentsessis.Persistence.Storage
 			return fullPath;
 		}
 
-		/// <remarks>
-		/// The path lock is deliberately not released here: it is process-wide and shared with any
-		/// other storage over the same files, so one instance closing must not disturb it.
-		/// </remarks>
-		public void Dispose()
-		{
-			_pathCache.Clear();
-		}
-	}
+        /// <remarks>
+        /// The path lock is deliberately not released here: it is process-wide and shared with any
+        /// other storage over the same files, so one instance closing must not disturb it.
+        /// </remarks>
+        public void Dispose() => _pathCache.Clear();
+    }
 }

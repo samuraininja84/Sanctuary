@@ -20,19 +20,21 @@ namespace Saesentsessis.Persistence.Core
 	/// </remarks>
 	public readonly struct StorageKeyInfo
 	{
-		/// <summary>Storage key in the form <see cref="IStorage"/> accepts — never a filesystem path.</summary>
+		/// <summary>
+		/// Storage key in the form <see cref="IStorage"/> accepts — never a filesystem path.
+		/// </summary>
 		public readonly string Key;
 
-		/// <summary>Stored size in bytes, as the backend holds it — before any transform is reversed.</summary>
+		/// <summary>
+		/// Stored size in bytes, as the backend holds it — before any transform is reversed.
+		/// </summary>
 		public readonly long Size;
 
 		/// <summary>
-		/// Last write time in UTC ticks, or <c>0</c> where the backend has no such concept —
-		/// PlayerPrefs, for one.
+		/// Last write time in UTC ticks, or <c>0</c> where the backend has no such concept — PlayerPrefs, for one.
 		/// </summary>
 		/// <remarks>
-		/// Raw ticks rather than a <see cref="DateTime"/>, so listing several hundred keys does not
-		/// construct one per entry for a column that may never be shown.
+		/// Raw ticks rather than a <see cref="DateTime"/>, so listing several hundred keys does not construct one per entry for a column that may never be shown.
 		/// </remarks>
 		public readonly long ModifiedUtcTicks;
 
@@ -43,13 +45,14 @@ namespace Saesentsessis.Persistence.Core
 			ModifiedUtcTicks = modifiedUtcTicks;
 		}
 
-		/// <summary>True when the backend supplied a write time this can be read as a date.</summary>
+		/// <summary>
+		/// True when the backend supplied a write time this can be read as a date.
+		/// </summary>
 		public bool HasModifiedTime => UtcTicks.IsValid(ModifiedUtcTicks);
 
 		/// <summary>
 		/// <see cref="ModifiedUtcTicks"/> as a <see cref="DateTime"/>, computed on demand.
-		/// <see cref="DateTime.MinValue"/> when the backend reported nothing — or reported something
-		/// no date could hold, which a custom backend is free to do.
+		/// <see cref="DateTime.MinValue"/> when the backend reported nothing — or reported something no date could hold, which a custom backend is free to do.
 		/// </summary>
 		public DateTime ModifiedUtc => UtcTicks.ToDateTime(ModifiedUtcTicks);
 	}

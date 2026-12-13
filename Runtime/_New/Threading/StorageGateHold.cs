@@ -21,14 +21,10 @@ namespace Saesentsessis.Persistence.Threading
 	{
 		private readonly SemaphoreSlim _semaphore;
 
-		internal StorageGateHold(SemaphoreSlim semaphore)
-		{
-			_semaphore = semaphore;
-		}
+        internal StorageGateHold(SemaphoreSlim semaphore) => _semaphore = semaphore;
 
-		/// <summary>Claims the resource, awaiting whoever holds it. A free gate is entered synchronously.</summary>
-		public TaskType EnterAsync(CancellationToken cancellation = default)
-			=> _semaphore == null ? PersistenceTask.CompletedTask : PersistenceTask.WaitAsync(_semaphore, cancellation);
+        /// <summary>Claims the resource, awaiting whoever holds it. A free gate is entered synchronously.</summary>
+        public TaskType EnterAsync(CancellationToken cancellation = default) => _semaphore == null ? PersistenceTask.CompletedTask : PersistenceTask.WaitAsync(_semaphore, cancellation);
 
 		/// <summary>
 		/// Blocking counterpart, for a critical section already off the caller thread that contains
@@ -37,8 +33,7 @@ namespace Saesentsessis.Persistence.Threading
 		public void Enter() => _semaphore?.Wait();
 
 		/// <summary>
-		/// Releases the resource. Pair with every successful <see cref="Enter"/> or
-		/// <see cref="EnterAsync"/>, and with nothing else.
+		/// Releases the resource. Pair with every successful <see cref="Enter"/> or <see cref="EnterAsync"/>, and with nothing else.
 		/// </summary>
 		/// <remarks>
 		/// <see cref="SemaphoreSlim"/> is not thread-affine, so releasing on a different thread from

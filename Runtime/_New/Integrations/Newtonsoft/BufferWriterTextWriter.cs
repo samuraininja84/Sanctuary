@@ -36,7 +36,9 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 
 		public override Encoding Encoding { get; } = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
-		/// <summary>Points the adapter at a new destination and clears any pending surrogate.</summary>
+		/// <summary>
+		/// Points the adapter at a new destination and clears any pending surrogate.
+		/// </summary>
 		public void Reset(IBufferWriter<byte> writer)
 		{
 			_writer = writer;
@@ -50,24 +52,23 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 			Encode(single, flush: false);
 		}
 
-		public override void Write(char[] buffer, int index, int count)
-			=> Encode(buffer.AsSpan(index, count), flush: false);
+		public override void Write(char[] buffer, int index, int count) => Encode(buffer.AsSpan(index, count), flush: false);
 
 		public override void Write(string value)
 		{
-			if (string.IsNullOrEmpty(value) == false)
-				Encode(value.AsSpan(), flush: false);
+			if (string.IsNullOrEmpty(value) == false) Encode(value.AsSpan(), flush: false);
 		}
 
 		public override void Write(ReadOnlySpan<char> buffer) => Encode(buffer, flush: false);
 
-		/// <summary>Emits any character the encoder is still holding. Must run before the arena is read.</summary>
+		/// <summary>
+		/// Emits any character the encoder is still holding. Must run before the arena is read.
+		/// </summary>
 		public override void Flush() => Encode(ReadOnlySpan<char>.Empty, flush: true);
 
 		private void Encode(ReadOnlySpan<char> chars, bool flush)
 		{
-			if (_writer == null)
-				throw new InvalidOperationException("[BufferWriterTextWriter] used before Reset.");
+			if (_writer == null) throw new InvalidOperationException("[BufferWriterTextWriter] used before Reset.");
 
 			while (true)
 			{
@@ -78,14 +79,11 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 
 				chars = chars[consumed..];
 
-				if (chars.IsEmpty && (flush == false || completed))
-					return;
+				if (chars.IsEmpty && (flush == false || completed)) return;
 
 				// Convert reports progress or the loop would spin; the arena always offers at least
 				// MinimumSpan, which is more than any one code point needs.
-				if (consumed == 0 && written == 0)
-					throw new InvalidOperationException(
-						"[BufferWriterTextWriter] encoder made no progress — the destination refused a span.");
+				if (consumed == 0 && written == 0) throw new InvalidOperationException("[BufferWriterTextWriter] encoder made no progress — the destination refused a span.");
 			}
 		}
 

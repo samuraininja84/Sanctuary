@@ -20,24 +20,27 @@ namespace Saesentsessis.Persistence.Core
     public interface IStorage : IDisposable
     {
         /// <summary>
-        /// Reads raw bytes for the key. Returns <c>Found == false</c> when the key has
-        /// no persisted data. When found, the caller owns the returned NativeArray.
+        /// Reads raw bytes for the key. Returns <c>Found == false</c> when the key has no persisted data. 
+        /// When found, the caller owns the returned NativeArray.
         /// </summary>
         StorageReadTask TryReadAsync(string key, Allocator allocator, CancellationToken cancellation = default);
 
         /// <summary>Persists raw bytes under the key.</summary>
         /// <remarks>
-        /// OWNERSHIP CONTRACT: the storage does NOT copy <paramref name="data"/>. The
-        /// caller guarantees the buffer stays valid and unmodified until the returned
-        /// task completes. This makes large writes zero-copy; violating it is a
-        /// use-after-free on a background thread.
+        /// OWNERSHIP CONTRACT: the storage does NOT copy <paramref name="data"/>. 
+        /// The caller guarantees the buffer stays valid and unmodified until the returned task completes. 
+        /// This makes large writes zero-copy; violating it is a use-after-free on a background thread.
         /// </remarks>
         TaskType WriteAsync(string key, NativeArray<byte> data, CancellationToken cancellation = default);
 
-        /// <summary>Returns true if the key has persisted data.</summary>
+        /// <summary>
+        /// Returns true if the key has persisted data.
+        /// </summary>
         BoolTask ExistsAsync(string key, CancellationToken cancellation = default);
 
-        /// <summary>Removes persisted data for the key. No-op if key does not exist.</summary>
+        /// <summary>
+        /// Removes persisted data for the key. No-op if key does not exist.
+        /// </summary>
         TaskType DeleteAsync(string key, CancellationToken cancellation = default);
     }
 }

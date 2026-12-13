@@ -23,7 +23,9 @@ namespace Saesentsessis.Persistence.Import
 	/// </summary>
 	public sealed class ShardImportPipelineBuilder
 	{
-		/// <summary>An importer plus the statically-typed factory that turns payloads into a step.</summary>
+		/// <summary>
+		/// An importer plus the statically-typed factory that turns payloads into a step.
+		/// </summary>
 		private sealed class ImporterEntry
 		{
 			public string Name;
@@ -36,20 +38,18 @@ namespace Saesentsessis.Persistence.Import
 		// Value is a List<TLegacy> boxed as object; only the generic registration methods ever cast it.
 		private readonly Dictionary<Type, object> _payloads = new();
 
-		// Dictionary iteration order is unspecified, so first-registration order is tracked
-		// explicitly to keep step order deterministic across builds.
+		// Dictionary iteration order is unspecified, so first-registration order is tracked explicitly to keep step order deterministic across builds.
 		private readonly List<Type> _payloadOrder = new();
 
 		private ImportOptions _options;
 
 		/// <summary>
-		/// Registers an importer for a legacy type. Several importers may be registered for the same
-		/// type; each becomes its own step over the same payloads.
+		/// Registers an importer for a legacy type. 
+		/// Several importers may be registered for the same type; each becomes its own step over the same payloads.
 		/// </summary>
 		public ShardImportPipelineBuilder AddImporter<TLegacy>(IShardImporter<TLegacy> importer)
 		{
-			if (importer == null)
-				throw new ArgumentNullException(nameof(importer));
+			if (importer == null) throw new ArgumentNullException(nameof(importer));
 
 			var type = typeof(TLegacy);
 
@@ -91,13 +91,10 @@ namespace Saesentsessis.Persistence.Import
 		/// </summary>
 		public ShardImportPipelineBuilder AddDataRange<TLegacy>(IReadOnlyList<TLegacy> payloads)
 		{
-			if (payloads == null)
-				throw new ArgumentNullException(nameof(payloads));
+			if (payloads == null) throw new ArgumentNullException(nameof(payloads));
 
 			var list = PayloadList<TLegacy>();
-
-			for (var i = 0; i < payloads.Count; i++)
-				list.Add(payloads[i]);
+			for (var i = 0; i < payloads.Count; i++) list.Add(payloads[i]);
 
 			return this;
 		}
@@ -112,8 +109,7 @@ namespace Saesentsessis.Persistence.Import
 		{
 			var type = typeof(TLegacy);
 
-			if (_payloads.TryGetValue(type, out var boxed))
-				return (List<TLegacy>)boxed;
+			if (_payloads.TryGetValue(type, out var boxed)) return (List<TLegacy>)boxed;
 
 			var list = new List<TLegacy>();
 			_payloads[type] = list;
@@ -129,8 +125,7 @@ namespace Saesentsessis.Persistence.Import
 		/// </summary>
 		public ShardImportPipeline Build()
 		{
-			if (_payloadOrder.Count == 0)
-				throw new InvalidOperationException("An import pipeline needs at least one payload; call AddData before Build.");
+			if (_payloadOrder.Count == 0) throw new InvalidOperationException("An import pipeline needs at least one payload; call AddData before Build.");
 
 			ThrowIfPayloadsUnmatched();
 			WarnOnUnusedImporters();
@@ -143,10 +138,8 @@ namespace Saesentsessis.Persistence.Import
 
 				foreach (var entry in entries)
 				{
-					if (entry.Background)
-						backgroundCount++;
-					else
-						syncCount++;
+					if (entry.Background) backgroundCount++;
+					else syncCount++;
 				}
 			}
 
@@ -162,11 +155,8 @@ namespace Saesentsessis.Persistence.Import
 				foreach (var entry in entries)
 				{
 					var step = entry.CreateStep(boxed);
-
-					if (entry.Background)
-						background[backgroundIndex++] = step;
-					else
-						sync[syncIndex++] = step;
+					if (entry.Background) background[backgroundIndex++] = step;
+					else sync[syncIndex++] = step;
 				}
 			}
 
@@ -180,20 +170,15 @@ namespace Saesentsessis.Persistence.Import
 
 			foreach (var type in _payloadOrder)
 			{
-				if (_importers.ContainsKey(type))
-					continue;
-
+				if (_importers.ContainsKey(type)) continue;
 				unmatched ??= new StringBuilder();
 
-				if (unmatched.Length > 0)
-					unmatched.Append(", ");
-
+				if (unmatched.Length > 0) unmatched.Append(", ");
 				unmatched.Append(type.FullName);
 			}
 
 			if (unmatched != null)
-				throw new InvalidOperationException(
-					$"No importer registered for payload type(s): {unmatched}. Call AddImporter for each legacy type passed to AddData.");
+				throw new InvalidOperationException($"No importer registered for payload type(s): {unmatched}. Call AddImporter for each legacy type passed to AddData.");
 		}
 
 		/// <summary>
@@ -204,14 +189,12 @@ namespace Saesentsessis.Persistence.Import
 		{
 			foreach (var pair in _importers)
 			{
-				if (_payloads.ContainsKey(pair.Key))
-					continue;
+				if (_payloads.ContainsKey(pair.Key)) continue;
 
 				var entries = pair.Value;
 
 				foreach (var entry in entries)
-					Debug.LogWarning(
-						$"Importer '{entry.Name}' is registered for {pair.Key.FullName} but no payload of that type was added; it will not run.");
+					Debug.LogWarning($"Importer '{entry.Name}' is registered for {pair.Key.FullName} but no payload of that type was added; it will not run.");
 			}
 		}
 	}

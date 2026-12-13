@@ -14,34 +14,27 @@ namespace Saesentsessis.Persistence.Utils
 		public static unsafe void Write(string dst, string src, int offset = 0)
 		{
 			CheckSufficientCapacity(dst.Length - offset, src.Length);
-			
-			fixed (char* dstPtr = dst, srcPtr = src)
-				UnsafeUtility.MemCpy(dstPtr + offset, srcPtr, (long)src.Length * sizeof(char));
+			fixed (char* dstPtr = dst, srcPtr = src) UnsafeUtility.MemCpy(dstPtr + offset, srcPtr, (long)src.Length * sizeof(char));
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static unsafe void Write(string dst, char src, int offset = 0)
 		{
 			CheckSufficientCapacity(dst.Length - offset, 1);
-			
-			fixed (char* dstPtr = dst)
-				*(dstPtr + offset) = src;
+			fixed (char* dstPtr = dst) *(dstPtr + offset) = src;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static unsafe void Write(string dst, SerializableGuid guid, int offset = 0)
 		{
 			CheckSufficientCapacity(dst.Length - offset, 32);
-			
-			fixed (char* dstPtr = dst)
-				WriteInternal((ushort*)dstPtr + offset, in guid);
+			fixed (char* dstPtr = dst) WriteInternal((ushort*)dstPtr + offset, in guid);
 		}
 		
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static unsafe void Write(Span<char> dst, SerializableGuid guid, int offset)
 		{
-			fixed (char* dstPtr = dst)
-				WriteInternal((ushort*)dstPtr + offset, guid);
+			fixed (char* dstPtr = dst) WriteInternal((ushort*)dstPtr + offset, guid);
 		}
 		
 		[BurstCompile(DisableSafetyChecks = true)]
@@ -72,8 +65,7 @@ namespace Saesentsessis.Persistence.Utils
 		[Conditional("ENABLE_PERSISTENCE_INTEGRITY_CHECKS")]
 		private static void CheckSufficientCapacity(int capacity, int length)
 		{
-			if (capacity < length)
-				throw new InvalidOperationException($"Length {length} exceeds Capacity {capacity}.");
+			if (capacity < length) throw new InvalidOperationException($"Length {length} exceeds Capacity {capacity}.");
 		}
 	}
 }

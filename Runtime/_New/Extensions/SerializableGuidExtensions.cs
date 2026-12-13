@@ -13,8 +13,7 @@ namespace Saesentsessis.Persistence
 		/// </summary>
 		/// <param name="key">Input string.</param>
 		/// <returns>Deterministic Guid.</returns>
-		public static SerializableGuid Compute(string key)
-			=> Compute((ReadOnlySpan<char>)key);
+		public static SerializableGuid Compute(string key) => Compute((ReadOnlySpan<char>)key);
 
 		/// <summary>
 		/// Deterministic way of generating Guid. The same span outputs the same Guid.

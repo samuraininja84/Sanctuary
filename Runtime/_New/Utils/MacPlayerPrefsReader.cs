@@ -57,8 +57,7 @@ namespace Saesentsessis.Persistence.Utils
 			{
 				var bytes = PrefsKeyBuffer.TryReadFile(_candidates[i], out var length);
 
-				if (bytes == null)
-					continue;
+				if (bytes == null) continue;
 
 				try
 				{
@@ -75,10 +74,7 @@ namespace Saesentsessis.Persistence.Utils
 			return ReadOnlySpan<string>.Empty;
 		}
 
-		public void Dispose()
-		{
-			_buffer.Reset(Array.Empty<string>());
-		}
+		public void Dispose() => _buffer.Reset(Array.Empty<string>());
 	}
 }
 #endif

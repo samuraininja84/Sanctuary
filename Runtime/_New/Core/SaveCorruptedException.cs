@@ -12,11 +12,8 @@ namespace Saesentsessis.Persistence.Core
 	{
 		public readonly SaveCorruptedExceptionReason Reason;
 
-		public SaveCorruptedException(string message, SaveCorruptedExceptionReason reason = SaveCorruptedExceptionReason.Unknown) : base(message)
-		{
-			Reason = reason;
-		}
-	}
+        public SaveCorruptedException(string message, SaveCorruptedExceptionReason reason = SaveCorruptedExceptionReason.Unknown) : base(message) => Reason = reason;
+    }
 
 	public enum SaveCorruptedExceptionReason
 	{

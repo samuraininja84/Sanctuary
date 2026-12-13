@@ -18,11 +18,8 @@ namespace Saesentsessis.Persistence.Utils
 		/// </returns>
 		public static RangeInt RangeOfKeyword(string symbols, string keyword)
 		{
-			if (symbols.Length == 0 || keyword.Length > symbols.Length)
-				return new RangeInt(-1, 0);
-
-			if (symbols.Equals(keyword, StringComparison.Ordinal))
-				return new RangeInt(0, symbols.Length);
+			if (symbols.Length == 0 || keyword.Length > symbols.Length) return new RangeInt(-1, 0);
+			if (symbols.Equals(keyword, StringComparison.Ordinal)) return new RangeInt(0, symbols.Length);
 			
 			var lastSymbol = symbols.Length - keyword.Length;
 			var keywordSpan = keyword.AsSpan();
@@ -30,23 +27,18 @@ namespace Saesentsessis.Persistence.Utils
 			{
 				var symbolsSpan = symbols.AsSpan(index);
 
-				if (symbolsSpan.StartsWith(keywordSpan, StringComparison.Ordinal) == false)
-					continue;
+				if (symbolsSpan.StartsWith(keywordSpan, StringComparison.Ordinal) == false) continue;
 
 				// Reject partial matches on the left (e.g., matching "B" inside "AB")
-				if (index > 0 && symbols[index - 1] != ';')
-					continue;
+				if (index > 0 && symbols[index - 1] != ';') continue;
 
 				var length = keyword.Length;
 				
 				if (index + length < symbols.Length)
 				{
-					if (symbolsSpan[length] == ';')
-						// Consume the trailing semicolon (e.g., matching "AB" inside "AB;")
-						length++;
-					else
-						// Reject partial matches on the right (e.g., matching "A" inside "AB")
-						continue;
+
+					if (symbolsSpan[length] == ';') length++; // Consume the trailing semicolon (e.g., matching "AB" inside "AB;")
+					else continue; // Reject partial matches on the right (e.g., matching "A" inside "AB")
 				}
 				else if (index > 0 && symbols[index - 1] == ';')
 				{
@@ -64,11 +56,8 @@ namespace Saesentsessis.Persistence.Utils
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static string Join(string part1, string part2)
 		{
-			if (part1.Length == 0)
-				return part2;
-			
-			if (part2.Length == 0)
-				return part1;
+			if (part1.Length == 0) return part2;
+			if (part2.Length == 0) return part1;
 
 			return string.Create(part1.Length + part2.Length + 1, (part1, part2), static (span, state) =>
 			{
@@ -82,11 +71,8 @@ namespace Saesentsessis.Persistence.Utils
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static string Remove(string str, RangeInt range)
 		{
-			if (range.start < 0 || str.Length < range.end)
-				throw new ArgumentOutOfRangeException(nameof(range));
-			
-			if (range.start == 0 && str.Length == range.length)
-				return string.Empty;
+			if (range.start < 0 || str.Length < range.end) throw new ArgumentOutOfRangeException(nameof(range));
+			if (range.start == 0 && str.Length == range.length) return string.Empty;
 
 			return string.Create(str.Length - range.length, (str, range), static (span, state) =>
 			{

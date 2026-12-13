@@ -25,16 +25,16 @@ namespace Saesentsessis.Persistence.Core
 		/// </summary>
 		/// <param name="storageKey">Key as returned by <see cref="IListableStorage"/>.</param>
 		/// <param name="slot">
-		/// A <b>slice of <paramref name="storageKey"/></b>, so attributing a shard to its slot
-		/// allocates nothing. Empty when this returns false.
+		/// A <b>slice of <paramref name="storageKey"/></b>, so attributing a shard to its slot allocates nothing. 
+		/// Empty when this returns false.
 		/// </param>
-		/// <returns>False when the key does not belong to this layout at all — malformed, or shaped
-		/// in a way the layout never writes.</returns>
+		/// <returns>
+		/// False when the key does not belong to this layout at all — malformed, or shaped in a way the layout never writes.
+		/// </returns>
 		/// <remarks>
-		/// <b>The envelope rule:</b> <c>slot.Length == storageKey.Length</c> means this key is the
-		/// slot's own key and therefore holds the envelope; anything shorter means the key is one of
-		/// the slot's satellites. One comparison answers both questions, so the interface needs no
-		/// second member and implementations cannot let the two answers disagree.
+		/// <b>The envelope rule:</b> <c>slot.Length == storageKey.Length</c> means this key is the slot's own key and therefore holds the envelope; 
+		/// anything shorter means the key is one of the slot's satellites. 
+		/// One comparison answers both questions, so the interface needs no second member and implementations cannot let the two answers disagree.
 		/// </remarks>
 		bool TryGetSlot(ReadOnlySpan<char> storageKey, out ReadOnlySpan<char> slot);
 	}

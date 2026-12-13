@@ -46,8 +46,7 @@ namespace Saesentsessis.Persistence
 
 			// If the serializer is already known (registry reached a SaveManager before this
 			// late registration), bind it now; otherwise BindSerializer will pick it up later.
-			if (_serializer != null && migration is ISerializerAware aware)
-				aware.BindSerializer(_serializer);
+			if (_serializer != null && migration is ISerializerAware aware) aware.BindSerializer(_serializer);
 		}
 
 		/// <summary>
@@ -62,14 +61,14 @@ namespace Saesentsessis.Persistence
 
 			foreach (var migration in _migrations.Values)
 			{
-				if (migration is ISerializerAware aware)
-					aware.BindSerializer(serializer);
+				if (migration is ISerializerAware aware) aware.BindSerializer(serializer);
 			}
 		}
 
-		/// <summary>True if a migration chain starts at the given stored state.</summary>
-		public bool HasMigration(string typeName, int version)
-			=> _migrations.ContainsKey(new SchemaState(typeName, version));
+		/// <summary>
+		/// True if a migration chain starts at the given stored state.
+		/// </summary>
+		public bool HasMigration(string typeName, int version) => _migrations.ContainsKey(new SchemaState(typeName, version));
 
 		/// <summary>
 		/// Runs the migration chain on raw blob bytes, ping-ponging between two pooled
@@ -107,16 +106,11 @@ namespace Saesentsessis.Persistence
 					(frontBuffer, backBuffer) = (backBuffer, frontBuffer);
 				}
 
-				if (finalType == null)
-					throw new InvalidOperationException($"No migration registered for {typeName} v{storedVersion}.");
+				if (finalType == null) throw new InvalidOperationException($"No migration registered for {typeName} v{storedVersion}.");
 
 				var targetVersion = ShardSchemaHelper.GetVersion(finalType);
-
-				if (version < targetVersion)
-					throw new InvalidOperationException($"Migration chain is broken. Reached {finalType.Name} v{version}, but schema requires v{targetVersion}.");
-
-				if (version > targetVersion)
-					throw new InvalidOperationException($"Data version ({version}) exceeds schema version ({targetVersion}) for {finalType.Name}.");
+				if (version < targetVersion) throw new InvalidOperationException($"Migration chain is broken. Reached {finalType.Name} v{version}, but schema requires v{targetVersion}.");
+				if (version > targetVersion) throw new InvalidOperationException($"Data version ({version}) exceeds schema version ({targetVersion}) for {finalType.Name}.");
 
 				// After the final swap the result lives in 'back'; 'front' is scratch.
 				frontBuffer?.Dispose();

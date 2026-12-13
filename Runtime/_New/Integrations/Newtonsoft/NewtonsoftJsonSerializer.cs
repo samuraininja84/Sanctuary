@@ -34,14 +34,15 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 			// Register the id converter unless the caller already supplied one.
 			var hasGuidConverter = false;
 			foreach (var converter in settings.Converters)
+			{
 				if (converter is SerializableGuidNewtonsoftConverter)
 				{
 					hasGuidConverter = true;
 					break;
 				}
+			}
 
-			if (!hasGuidConverter)
-				settings.Converters.Add(new SerializableGuidNewtonsoftConverter());
+			if (!hasGuidConverter) settings.Converters.Add(new SerializableGuidNewtonsoftConverter());
 
 			_serializer = JsonSerializer.Create(settings);
 		}
@@ -69,8 +70,7 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 
 			// CloseOutput: the adapter wraps the pipeline's arena, and disposing the JSON writer
 			// must not be able to end the save.
-			using (var jsonWriter = new JsonTextWriter(text) { CloseOutput = false })
-				_serializer.Serialize(jsonWriter, value, type);
+			using (var jsonWriter = new JsonTextWriter(text) { CloseOutput = false }) _serializer.Serialize(jsonWriter, value, type);
 
 			// Settles any surrogate half the encoder is still carrying.
 			text.Flush();
@@ -79,7 +79,6 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 		public object Deserialize(ReadOnlySpan<byte> data, Type type)
 		{
 			var json = Utf8NoBom.GetString(data);
-
 			using var reader = new JsonTextReader(new System.IO.StringReader(json));
 			return _serializer.Deserialize(reader, type);
 		}

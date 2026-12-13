@@ -18,8 +18,7 @@ namespace Saesentsessis.Persistence.Core
 	/// </summary>
 	/// <typeparam name="TOld">The shape the stored blob deserializes into.</typeparam>
 	/// <typeparam name="TNew">The shard type this step produces.</typeparam>
-	public abstract class TypedShardMigration<TOld, TNew> : IShardMigration, ISerializerAware
-		where TNew : class, IDataShard
+	public abstract class TypedShardMigration<TOld, TNew> : IShardMigration, ISerializerAware where TNew : class, IDataShard
 	{
 		private ISerializer _serializer;
 
@@ -49,8 +48,7 @@ namespace Saesentsessis.Persistence.Core
 
 		public void Migrate(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
 		{
-			if (_serializer == null)
-				throw new InvalidOperationException(
+			if (_serializer == null) throw new InvalidOperationException(
 					$"{GetType().Name} requires a serializer. Register it in a MigrationRegistry passed to a SaveManager (or built via SaveManagerBuilder) so the serializer can be bound.");
 
 			var old = (TOld)_serializer.Deserialize(src, typeof(TOld));

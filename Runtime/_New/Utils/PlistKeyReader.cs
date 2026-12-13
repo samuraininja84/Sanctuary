@@ -37,10 +37,8 @@ namespace Saesentsessis.Persistence.Utils
 			{
 				// "bplist00". An XML plist starts with '<' or a BOM, so the magic is the only test
 				// needed to tell the two apart.
-				if (file.Length > HeaderSize && file[0] == (byte)'b' && file[1] == (byte)'p' && file[2] == (byte)'l')
-					ReadBinary(file, postfix, ref destination);
-				else
-					ReadXml(file, postfix, ref destination);
+				if (file.Length > HeaderSize && file[0] == (byte)'b' && file[1] == (byte)'p' && file[2] == (byte)'l') ReadBinary(file, postfix, ref destination);
+				else ReadXml(file, postfix, ref destination);
 			}
 			catch (Exception)
 			{
@@ -53,8 +51,7 @@ namespace Saesentsessis.Persistence.Utils
 
 		private static void ReadBinary(ReadOnlySpan<byte> file, string postfix, ref PrefsKeyBuffer destination)
 		{
-			if (file.Length < HeaderSize + TrailerSize)
-				return;
+			if (file.Length < HeaderSize + TrailerSize) return;
 
 			var trailer = file[^TrailerSize..];
 
@@ -66,30 +63,24 @@ namespace Saesentsessis.Persistence.Utils
 			var rootIndex = (long)ReadBigEndian(trailer[16..], 8);
 			var offsetTable = (long)ReadBigEndian(trailer[24..], 8);
 
-			if (offsetSize is < 1 or > 8 || refSize is < 1 or > 8)
-				return;
+			if (offsetSize is < 1 or > 8 || refSize is < 1 or > 8) return;
 
-			if (objectCount <= 0 || rootIndex >= objectCount || offsetTable < HeaderSize)
-				return;
+			if (objectCount <= 0 || rootIndex >= objectCount || offsetTable < HeaderSize) return;
 
-			if (offsetTable + objectCount * offsetSize > file.Length)
-				return;
+			if (offsetTable + objectCount * offsetSize > file.Length) return;
 
 			var root = ObjectOffset(file, offsetTable, offsetSize, rootIndex);
 
-			if (root < 0 || root >= file.Length)
-				return;
+			if (root < 0 || root >= file.Length) return;
 
 			// A defaults file's root is a dictionary: marker 0xDn, then n key references followed
 			// by n value references. Only the first half is walked.
-			if ((file[(int)root] & 0xF0) != 0xD0)
-				return;
+			if ((file[(int)root] & 0xF0) != 0xD0) return;
 
 			var cursor = root;
 			var count = ReadCount(file, ref cursor);
 
-			if (count < 0 || cursor + count * 2L * refSize > file.Length)
-				return;
+			if (count < 0 || cursor + count * 2L * refSize > file.Length) return;
 
 			Span<byte> postfixBytes = stackalloc byte[Math.Max(postfix.Length * 3, 1)];
 			var encoded = PrefsKeyBuffer.EncodePostfix(postfix, postfixBytes);
@@ -103,29 +94,23 @@ namespace Saesentsessis.Persistence.Utils
 				for (long i = 0; i < count; i++)
 				{
 					var reference = (long)ReadBigEndian(file[(int)(cursor + i * refSize)..], refSize);
-
-					if (reference >= objectCount)
-						continue;
+					if (reference >= objectCount) continue;
 
 					var offset = ObjectOffset(file, offsetTable, offsetSize, reference);
-
-					if (offset < 0 || offset >= file.Length)
-						continue;
+					if (offset < 0 || offset >= file.Length) continue;
 
 					ReadKey(file, offset, encoded, postfix, ref scratch, ref destination);
 				}
 			}
 			finally
 			{
-				if (scratch != null)
-					ArrayPool<char>.Shared.Return(scratch);
+				if (scratch != null) ArrayPool<char>.Shared.Return(scratch);
 			}
 		}
 
 		private static long ObjectOffset(ReadOnlySpan<byte> file, long offsetTable, int offsetSize, long index)
 		{
 			var at = offsetTable + index * offsetSize;
-
 			return at + offsetSize > file.Length ? -1 : (long)ReadBigEndian(file[(int)at..], offsetSize);
 		}
 
@@ -137,18 +122,14 @@ namespace Saesentsessis.Persistence.Utils
 		{
 			var marker = file[(int)cursor++];
 			var low = marker & 0x0F;
+			if (low != 0x0F) return low;
 
-			if (low != 0x0F)
-				return low;
-
-			if (cursor >= file.Length || (file[(int)cursor] & 0xF0) != 0x10)
-				return -1;
+			if (cursor >= file.Length || (file[(int)cursor] & 0xF0) != 0x10) return -1;
 
 			var width = 1 << (file[(int)cursor] & 0x0F);
 			cursor++;
 
-			if (cursor + width > file.Length)
-				return -1;
+			if (cursor + width > file.Length) return -1;
 
 			var value = (long)ReadBigEndian(file[(int)cursor..], width);
 			cursor += width;
@@ -166,35 +147,28 @@ namespace Saesentsessis.Persistence.Utils
 		/// pays for a scratch buffer; it is also the rare case, since defaults keys are ASCII
 		/// almost without exception.
 		/// </remarks>
-		private static void ReadKey(ReadOnlySpan<byte> file, long offset, ReadOnlySpan<byte> postfixBytes,
-			string postfix, ref char[] scratch, ref PrefsKeyBuffer destination)
+		private static void ReadKey(ReadOnlySpan<byte> file, long offset, ReadOnlySpan<byte> postfixBytes, string postfix, ref char[] scratch, ref PrefsKeyBuffer destination)
 		{
 			var kind = file[(int)offset] & 0xF0;
 
-			if (kind != 0x50 && kind != 0x60)
-				return;
+			if (kind != 0x50 && kind != 0x60) return;
 
 			var cursor = offset;
 			var count = ReadCount(file, ref cursor);
 
-			if (count < 0)
-				return;
+			if (count < 0) return;
 
 			// A UTF-16 count is in code units, so its byte length doubles.
 			var bytes = kind == 0x50 ? count : count * 2;
 
-			if (cursor + bytes > file.Length)
-				return;
+			if (cursor + bytes > file.Length) return;
 
 			var source = file.Slice((int)cursor, (int)bytes);
 
 			if (kind == 0x50)
 			{
 				var matched = PrefsKeyBuffer.MatchLength(source, postfixBytes);
-
-				if (matched > 0)
-					destination.Add(source[..matched]);
-
+				if (matched > 0) destination.Add(source[..matched]);
 				return;
 			}
 
@@ -206,22 +180,15 @@ namespace Saesentsessis.Persistence.Utils
 				scratch = ArrayPool<char>.Shared.Rent((int)count);
 			}
 
-			// UTF-16 **big-endian**, so every unit is byte-swapped on a little-endian host — which
-			// is all of them.
-			for (var i = 0; i < count; i++)
-				scratch[i] = (char)((source[i * 2] << 8) | source[i * 2 + 1]);
-
-			if (PrefsKeyBuffer.TryMatch(new ReadOnlySpan<char>(scratch, 0, (int)count), postfix, out var key))
-				destination.Add(key);
+			// UTF-16 **big-endian**, so every unit is byte-swapped on a little-endian host — which is all of them.
+			for (var i = 0; i < count; i++) scratch[i] = (char)((source[i * 2] << 8) | source[i * 2 + 1]);
+			if (PrefsKeyBuffer.TryMatch(new ReadOnlySpan<char>(scratch, 0, (int)count), postfix, out var key)) destination.Add(key);
 		}
 
 		private static ulong ReadBigEndian(ReadOnlySpan<byte> source, int width)
 		{
 			ulong value = 0;
-
-			for (var i = 0; i < width; i++)
-				value = (value << 8) | source[i];
-
+			for (var i = 0; i < width; i++) value = (value << 8) | source[i];
 			return value;
 		}
 
@@ -242,20 +209,15 @@ namespace Saesentsessis.Persistence.Utils
 			while (true)
 			{
 				var start = file.IndexOf(KeyOpen);
-
-				if (start < 0)
-					return;
+				if (start < 0) return;
 
 				file = file[(start + KeyOpen.Length)..];
-				var end = file.IndexOf(KeyClose);
 
-				if (end < 0)
-					return;
+				var end = file.IndexOf(KeyClose);
+				if (end < 0) return;
 
 				var matched = PrefsKeyBuffer.MatchLength(file[..end], encoded);
-
-				if (matched > 0)
-					destination.Add(file[..matched]);
+				if (matched > 0) destination.Add(file[..matched]);
 
 				file = file[(end + KeyClose.Length)..];
 			}
@@ -263,7 +225,6 @@ namespace Saesentsessis.Persistence.Utils
 
 		private static ReadOnlySpan<byte> KeyOpen => new[] { (byte)'<', (byte)'k', (byte)'e', (byte)'y', (byte)'>' };
 
-		private static ReadOnlySpan<byte> KeyClose =>
-			new[] { (byte)'<', (byte)'/', (byte)'k', (byte)'e', (byte)'y', (byte)'>' };
+		private static ReadOnlySpan<byte> KeyClose => new[] { (byte)'<', (byte)'/', (byte)'k', (byte)'e', (byte)'y', (byte)'>' };
 	}
 }

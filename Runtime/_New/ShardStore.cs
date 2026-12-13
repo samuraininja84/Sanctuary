@@ -47,22 +47,23 @@ namespace Saesentsessis.Persistence
 			shards = new List<IDataShard>(count);
 			_index = new Dictionary<SerializableGuid, IDataShard>(count);
 
-			for (var i = 0; i < count; i++)
-				if (Add(source[i]) == false)
-					throw new ArgumentException($"Duplicate shard id {source[i].Identifier} in source list.", nameof(source));
+			for (var i = 0; i < count; i++) if (Add(source[i]) == false)
+				throw new ArgumentException($"Duplicate shard id {source[i].Identifier} in source list.", nameof(source));
 		}
 
 		public int Count => shards.Count;
 
 		public IDataShard this[int index] => shards[index];
 
-		/// <summary>Adds a shard. Returns false if a shard with the same id is already present.</summary>
+		/// <summary>
+		/// Adds a shard. 
+		/// Returns false if a shard with the same id is already present.
+		/// </summary>
 		public bool Add(IDataShard shard)
 		{
 			ThrowIfValueType(shard);
 
-			if (_index.ContainsKey(shard.Identifier))
-				return false;
+			if (_index.ContainsKey(shard.Identifier)) return false;
 
 			shards.Add(shard);
 			_index[shard.Identifier] = shard;
@@ -70,37 +71,36 @@ namespace Saesentsessis.Persistence
 			return true;
 		}
 
-		/// <summary>Removes a shard by id. Returns false if not found.</summary>
+		/// <summary>
+		/// Removes a shard by id. Returns false if not found.
+		/// </summary>
 		public bool Remove(SerializableGuid id)
 		{
-			if (!_index.Remove(id, out var shard))
-				return false;
-
+			if (!_index.Remove(id, out var shard)) return false;
 			shards.RemoveAtSwapBack(shards.IndexOf(shard));
 			Generation++;
 			return true;
 		}
 
-		/// <summary>Removes a shard by reference. Returns false if not found.</summary>
-		public bool Remove(IDataShard shard)
-		{
-			return shard != null && Remove(shard.Identifier);
-		}
+        /// <summary>
+		/// Removes a shard by reference. Returns false if not found.
+		/// </summary>
+        public bool Remove(IDataShard shard) => shard != null && Remove(shard.Identifier);
 
-		/// <summary>Returns true if a shard with the given id is present.</summary>
-		public bool Contains(SerializableGuid id)
-		{
-			return _index.ContainsKey(id);
-		}
+        /// <summary>
+		/// Returns true if a shard with the given id is present.
+		/// </summary>
+        public bool Contains(SerializableGuid id) => _index.ContainsKey(id);
 
-		/// <summary>Retrieves a shard by id. Returns false if not found.</summary>
-		public bool TryGet(SerializableGuid id, out IDataShard shard)
-		{
-			return _index.TryGetValue(id, out shard);
-		}
+        /// <summary>
+		/// Retrieves a shard by id. Returns false if not found.
+		/// </summary>
+        public bool TryGet(SerializableGuid id, out IDataShard shard) => _index.TryGetValue(id, out shard);
 
-		/// <summary>Retrieves a typed shard by id. Returns false if not found or the wrong type.</summary>
-		public bool TryGet<T>(SerializableGuid id, out T shard) where T : class, IDataShard
+        /// <summary>
+		/// Retrieves a typed shard by id. Returns false if not found or the wrong type.
+		/// </summary>
+        public bool TryGet<T>(SerializableGuid id, out T shard) where T : class, IDataShard
 		{
 			if (_index.TryGetValue(id, out var raw) && raw is T typed)
 			{
@@ -112,7 +112,9 @@ namespace Saesentsessis.Persistence
 			return false;
 		}
 
-		/// <summary>Removes every shard.</summary>
+		/// <summary>
+		/// Removes every shard.
+		/// </summary>
 		public void Clear()
 		{
 			shards.Clear();
@@ -132,24 +134,19 @@ namespace Saesentsessis.Persistence
 
 		private void RebuildIndex()
 		{
-			if (_index == null)
-				_index = new Dictionary<SerializableGuid, IDataShard>(shards.Count);
-			else
-				_index.Clear();
+			if (_index == null) _index = new Dictionary<SerializableGuid, IDataShard>(shards.Count);
+			else _index.Clear();
 
 			var present = 0;
 
 			foreach (var shard in shards)
 			{
-				if (shard == null)
-					continue;
-
+				if (shard == null) continue;
 				_index[shard.Identifier] = shard;
 				present++;
 			}
 
 			WarnOnDuplicateIdentifiers(present);
-
 			Generation++;
 		}
 
@@ -167,8 +164,7 @@ namespace Saesentsessis.Persistence
 		/// </summary>
 		private void WarnOnDuplicateIdentifiers(int present)
 		{
-			if (_index.Count == present)
-				return;
+			if (_index.Count == present) return;
 
 			var seen = new HashSet<SerializableGuid>();
 
@@ -184,17 +180,14 @@ namespace Saesentsessis.Persistence
 		[Conditional("ENABLE_PERSISTENCE_INTEGRITY_CHECKS")]
 		private static void ThrowIfValueType(IDataShard shard)
 		{
-			if (shard.GetType().IsValueType)
-				throw new ArgumentException(
-					$"IDataShard implementations must be classes. '{shard.GetType().Name}' is a value type.",
-					nameof(shard));
+			if (shard.GetType().IsValueType) throw new ArgumentException(
+				$"IDataShard implementations must be classes. '{shard.GetType().Name}' is a value type.",
+				nameof(shard));
 		}
 
 		public void Dispose()
 		{
-			foreach (var shard in shards)
-				if (shard is IDisposable disposableShard)
-					disposableShard.Dispose();
+			foreach (var shard in shards) if (shard is IDisposable disposableShard) disposableShard.Dispose();
 		}
 	}
 }

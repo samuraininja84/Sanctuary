@@ -104,14 +104,10 @@ namespace Saesentsessis.Persistence.Storage
 		public StorageReadTask TryReadAsync(string key, Allocator allocator, CancellationToken cancellation = default)
 		{
 			var resolvedKey = ResolveKey(key);
-
-			if (PlayerPrefs.HasKey(resolvedKey) == false)
-				return PersistenceTask.FromResult(StorageReadResult.NotFound);
+			if (PlayerPrefs.HasKey(resolvedKey) == false) return PersistenceTask.FromResult(StorageReadResult.NotFound);
 			
 			var base64 = PlayerPrefs.GetString(ResolveKey(key));
-
-			if (string.IsNullOrEmpty(base64))
-				return PersistenceTask.FromResult(StorageReadResult.NotFound);
+			if (string.IsNullOrEmpty(base64)) return PersistenceTask.FromResult(StorageReadResult.NotFound);
 
 			unsafe
 			{
@@ -154,8 +150,7 @@ namespace Saesentsessis.Persistence.Storage
 
 			PlayerPrefs.SetString(ResolveKey(key), base64);
 
-			if ((_options & Options.FlushOnWrite) != 0)
-				PlayerPrefs.Save();
+			if ((_options & Options.FlushOnWrite) != 0) PlayerPrefs.Save();
 
 			return PersistenceTask.CompletedTask;
 		}
@@ -173,8 +168,7 @@ namespace Saesentsessis.Persistence.Storage
 		[Conditional("UNITY_IOS"), Conditional("UNITY_TVOS")]
 		private static void EnsureWithinPlatformLimit(string key, int encodedLength, int payloadLength)
 		{
-			if (encodedLength <= HardValueChars)
-				return;
+			if (encodedLength <= HardValueChars) return;
 
 			throw new IOException(
 				$"[PlayerPrefsStorage] Save for key '{key}' is {payloadLength} bytes, which base64 expands to " +
@@ -209,12 +203,9 @@ namespace Saesentsessis.Persistence.Storage
 #endif
 		}
 
-		public BoolTask ExistsAsync(string key, CancellationToken cancellation = default)
-		{
-			return PersistenceTask.FromResult(PlayerPrefs.HasKey(ResolveKey(key)));
-		}
+        public BoolTask ExistsAsync(string key, CancellationToken cancellation = default) => PersistenceTask.FromResult(PlayerPrefs.HasKey(ResolveKey(key)));
 
-		public TaskType DeleteAsync(string key, CancellationToken cancellation = default)
+        public TaskType DeleteAsync(string key, CancellationToken cancellation = default)
 		{
 			PlayerPrefs.DeleteKey(ResolveKey(key));
 			return PersistenceTask.CompletedTask;
@@ -244,24 +235,21 @@ namespace Saesentsessis.Persistence.Storage
 		/// </remarks>
 		public IntTask PopulateAsync(IList<StorageKeyInfo> destination, CancellationToken cancellation = default)
 		{
-			if (destination == null)
-				throw new ArgumentNullException(nameof(destination));
+			if (destination == null) throw new ArgumentNullException(nameof(destination));
 
-			if (_postfix.Length == 0)
-				throw new InvalidOperationException(
-					"[PlayerPrefsStorage] Listing requires a non-empty postfix. PlayerPrefs is a shared " +
-					"namespace: without a postfix nothing separates this storage's saves from Unity's own " +
-					"entries and every other setting the game has written, so every key would list as a slot.");
+			if (_postfix.Length == 0) throw new InvalidOperationException(
+				"[PlayerPrefsStorage] Listing requires a non-empty postfix. PlayerPrefs is a shared " +
+				"namespace: without a postfix nothing separates this storage's saves from Unity's own " +
+				"entries and every other setting the game has written, so every key would list as a slot.");
 
 			// Process-wide and NOT owned here: the prefs store is one resource however many storages
 			// address it, so Dispose must leave it alone. Same rule as the storage gate.
 			var reader = PlayerPrefsUtils.Shared;
 
-			if (reader == null)
-				throw new NotSupportedException(
-					$"[PlayerPrefsStorage] Listing PlayerPrefs keys is not implemented for {Application.platform}. " +
-					"Windows, macOS and Linux (players and editor) and Android are supported; use FileStorage where a slot browser " +
-					"is required on other platforms.");
+			if (reader == null) throw new NotSupportedException(
+				$"[PlayerPrefsStorage] Listing PlayerPrefs keys is not implemented for {Application.platform}. " +
+				"Windows, macOS and Linux (players and editor) and Android are supported; use FileStorage where a slot browser " +
+				"is required on other platforms.");
 
 			// The span aliases the reader's reused buffer, so it is consumed before this method
 			// yields — and it never does yield, which is what keeps a second storage sharing the
@@ -288,30 +276,24 @@ namespace Saesentsessis.Persistence.Storage
 		public bool TryGetSlot(ReadOnlySpan<char> storageKey, out ReadOnlySpan<char> slot)
 		{
 			slot = storageKey;
-
 			return storageKey.IsEmpty == false;
 		}
 
 		private string ResolveKey(string key)
 		{
-			if (_keyCache == null)
-				return key;
+			if (_keyCache == null) return key;
 
-			if (_keyCache.TryGetValue(key, out var cached))
-				return cached;
+			if (_keyCache.TryGetValue(key, out var cached)) return cached;
 
 			var resolved = BuildKey(key);
 			_keyCache[key] = resolved;
 			return resolved;
 		}
 
-		// Runs once per key ever (see _keyCache) — plain concat is the right tool.
-		private string BuildKey(string key)
-		{
-			return key + _postfix;
-		}
+        // Runs once per key ever (see _keyCache) — plain concat is the right tool.
+        private string BuildKey(string key) => key + _postfix;
 
-		public void Dispose()
+        public void Dispose()
 		{
 			_keyCache?.Clear();
 

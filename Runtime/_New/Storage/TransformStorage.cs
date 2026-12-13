@@ -87,10 +87,7 @@ namespace Saesentsessis.Persistence.Storage
 		/// <summary>Disposes an owned chain. Tolerates nulls: it runs on the failure path.</summary>
 		private static void ReleaseChain(IStorage inner, IStorageTransform[] transforms)
 		{
-			foreach (var transform in transforms)
-				if (transform is IDisposable disposable)
-					disposable.Dispose();
-
+			foreach (var transform in transforms) if (transform is IDisposable disposable) disposable.Dispose();
 			inner?.Dispose();
 		}
 
@@ -155,19 +152,16 @@ namespace Saesentsessis.Persistence.Storage
 		/// </exception>
 		public IntTask PopulateAsync(IList<StorageKeyInfo> destination, CancellationToken cancellation = default)
 		{
-			if (_inner is IListableStorage listable)
-				return listable.PopulateAsync(destination, cancellation);
+			if (_inner is IListableStorage listable) return listable.PopulateAsync(destination, cancellation);
 
 			throw new NotSupportedException(
 				$"[TransformStorage] The wrapped {_inner.GetType().Name} does not implement IListableStorage, " +
 				"so this chain cannot enumerate its keys.");
 		}
 
-		public BoolTask ExistsAsync(string key, CancellationToken cancellation = default)
-			=> _inner.ExistsAsync(key, cancellation);
+		public BoolTask ExistsAsync(string key, CancellationToken cancellation = default) => _inner.ExistsAsync(key, cancellation);
 
-		public TaskType DeleteAsync(string key, CancellationToken cancellation = default)
-			=> _inner.DeleteAsync(key, cancellation);
+		public TaskType DeleteAsync(string key, CancellationToken cancellation = default) => _inner.DeleteAsync(key, cancellation);
 
 		public void Dispose()
 		{
@@ -175,15 +169,12 @@ namespace Saesentsessis.Persistence.Storage
 			{
 				_isDisposed = true;
 
-				while (_pairs.Count > 0)
-					_pairs.Pop().Dispose();
+				while (_pairs.Count > 0) _pairs.Pop().Dispose();
 			}
 
 			// The chain belongs to this storage, so it goes with it. Prohibiting a shared transform
 			// is what makes ownership unambiguous — there is only ever one owner to dispose it.
-			foreach (var transform in _transforms)
-				if (transform is IDisposable disposable)
-					disposable.Dispose();
+			foreach (var transform in _transforms) if (transform is IDisposable disposable) disposable.Dispose();
 
 			// Same reasoning one level down: the inner storage is wrapped, not shared, and the
 			// package's layout -> storage disposal chain assumes each link releases the next.
@@ -196,8 +187,7 @@ namespace Saesentsessis.Persistence.Storage
 		{
 			get
 			{
-				lock (_pairs)
-					return _pairs.Count;
+				lock (_pairs) return _pairs.Count;
 			}
 		}
 
@@ -205,11 +195,8 @@ namespace Saesentsessis.Persistence.Storage
 		{
 			lock (_pairs)
 			{
-				if (_isDisposed)
-					throw new ObjectDisposedException(nameof(TransformStorage));
-
-				if (_pairs.Count > 0)
-					return _pairs.Pop();
+				if (_isDisposed) throw new ObjectDisposedException(nameof(TransformStorage));
+				if (_pairs.Count > 0) return _pairs.Pop();
 			}
 
 			return new BufferPair();
@@ -279,12 +266,8 @@ namespace Saesentsessis.Persistence.Storage
 
 			public NativeListBufferWriter Alternate(NativeListBufferWriter previous, int capacityHint)
 			{
-				if (previous == null)
-					return _front ??= new NativeListBufferWriter(Math.Max(capacityHint, 4096), Allocator.Persistent);
-
-				if (ReferenceEquals(previous, _front))
-					return _back ??= new NativeListBufferWriter(Math.Max(capacityHint, 4096), Allocator.Persistent);
-
+				if (previous == null) return _front ??= new NativeListBufferWriter(Math.Max(capacityHint, 4096), Allocator.Persistent);
+				if (ReferenceEquals(previous, _front)) return _back ??= new NativeListBufferWriter(Math.Max(capacityHint, 4096), Allocator.Persistent);
 				return _front;
 			}
 

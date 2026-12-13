@@ -132,8 +132,7 @@ namespace Saesentsessis.Persistence.Threading
 
 		private static void OnPlayModeStateChanged(UnityEditor.PlayModeStateChange state)
 		{
-			if (state == UnityEditor.PlayModeStateChange.ExitingPlayMode)
-				Reset();
+			if (state == UnityEditor.PlayModeStateChange.ExitingPlayMode) Reset();
 		}
 #endif // PERSISTENCE_LIFECYCLE_ATTRIBUTES
 #endif // UNITY_EDITOR

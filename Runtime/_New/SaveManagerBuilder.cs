@@ -59,20 +59,14 @@ namespace Saesentsessis.Persistence
 		/// </summary>
 		public SaveManager Build()
 		{
-			if (_serializer == null)
-				throw new InvalidOperationException("A serializer is required; call WithSerializer before Build.");
+			if (_serializer == null) throw new InvalidOperationException("A serializer is required; call WithSerializer before Build.");
 
-			if (_layout == null && _managedLayout == null)
-				throw new InvalidOperationException("A layout is required; call WithLayout before Build.");
+			if (_layout == null && _managedLayout == null) throw new InvalidOperationException("A layout is required; call WithLayout before Build.");
 
-			if (_layout != null && _managedLayout != null)
-				throw new InvalidOperationException("Configure exactly one layout kind (ISaveLayout or IManagedSaveLayout), not both.");
+			if (_layout != null && _managedLayout != null) throw new InvalidOperationException("Configure exactly one layout kind (ISaveLayout or IManagedSaveLayout), not both.");
 
 			var migrations = _registryBuilder?.Build() ?? _registry;
-
-			return _layout != null
-				? new SaveManager(_serializer, _layout, migrations)
-				: new SaveManager(_serializer, _managedLayout, migrations);
+			return _layout != null ? new SaveManager(_serializer, _layout, migrations) : new SaveManager(_serializer, _managedLayout, migrations);
 		}
 	}
 }

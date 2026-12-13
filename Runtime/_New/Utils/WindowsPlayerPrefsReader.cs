@@ -43,14 +43,13 @@ namespace Saesentsessis.Persistence.Utils
 
 		private readonly string _subKey;
 
-		// Reused across calls: the returned span points into this, which is why the contract
-		// forbids storing it.
+		// Reused across calls: the returned span points into this, which is why the contract forbids storing it.
 		private string[] _keys = Array.Empty<string>();
 
 		public WindowsPlayerPrefsReader()
 		{
-			// Built once. The editor writes to a different branch than a player does — a
-			// long-standing source of "my keys are missing" confusion.
+			// Built once.
+			// The editor writes to a different branch than a player does — a long-standing source of "my keys are missing" confusion.
 #if UNITY_EDITOR_WIN
 			_subKey = $@"Software\Unity\UnityEditor\{Application.companyName}\{Application.productName}";
 #else
@@ -60,8 +59,8 @@ namespace Saesentsessis.Persistence.Utils
 
 		public ReadOnlySpan<string> EnumerateKeys(string postfix)
 		{
-			if (RegOpenKeyExW(HkeyCurrentUser, _subKey, 0, KeyRead, out var handle) != ErrorSuccess)
-				return ReadOnlySpan<string>.Empty; // No key yet: nothing has been saved on this machine.
+            // No key yet: nothing has been saved on this machine.
+			if (RegOpenKeyExW(HkeyCurrentUser, _subKey, 0, KeyRead, out var handle) != ErrorSuccess) return ReadOnlySpan<string>.Empty; 
 
 			var buffer = ArrayPool<char>.Shared.Rent(InitialNameChars);
 			var count = 0;
@@ -70,12 +69,8 @@ namespace Saesentsessis.Persistence.Utils
 			{
 				for (var index = 0; ; index++)
 				{
-					if (TryReadName(handle, index, ref buffer, out var name) == false)
-						break;
-
-					if (TryExtractKey(name, postfix, out var key) == false)
-						continue;
-
+					if (TryReadName(handle, index, ref buffer, out var name) == false) break;
+					if (TryExtractKey(name, postfix, out var key) == false) continue;
 					Append(ref count, new string(key));
 				}
 			}
@@ -101,9 +96,7 @@ namespace Saesentsessis.Persistence.Utils
 				var length = buffer.Length;
 				int status;
 
-				fixed (char* pointer = buffer)
-					status = RegEnumValueW(handle, index, pointer, ref length,
-						IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+				fixed (char* pointer = buffer) status = RegEnumValueW(handle, index, pointer, ref length, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
 
 				if (status == ErrorSuccess)
 				{
@@ -136,23 +129,15 @@ namespace Saesentsessis.Persistence.Utils
 			key = default;
 
 			var separator = valueName.LastIndexOf("_h".AsSpan());
-
-			if (separator < 0)
-				return false;
+			if (separator < 0) return false;
 
 			var hash = valueName[(separator + 2)..];
+			if (hash.IsEmpty) return false;
 
-			if (hash.IsEmpty)
-				return false;
-
-			foreach (var c in hash)
-				if ((ushort)(c - '0') > 9)
-					return false;
+			foreach (var c in hash) if ((ushort)(c - '0') > 9) return false;
 
 			var candidate = valueName[..separator];
-
-			if (candidate.EndsWith(postfix.AsSpan(), StringComparison.Ordinal) == false)
-				return false;
+			if (candidate.EndsWith(postfix.AsSpan(), StringComparison.Ordinal) == false) return false;
 
 			key = candidate[..^postfix.Length];
 
@@ -163,9 +148,7 @@ namespace Saesentsessis.Persistence.Utils
 
 		private void Append(ref int count, string key)
 		{
-			if (count == _keys.Length)
-				Array.Resize(ref _keys, count == 0 ? 8 : count * 2);
-
+			if (count == _keys.Length) Array.Resize(ref _keys, count == 0 ? 8 : count * 2);
 			_keys[count++] = key;
 		}
 
@@ -184,8 +167,7 @@ namespace Saesentsessis.Persistence.Utils
 		private static extern int RegCloseKey(IntPtr key);
 
 		[DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-		private static extern unsafe int RegEnumValueW(IntPtr key, int index, char* name, ref int nameLength,
-			IntPtr reserved, IntPtr type, IntPtr data, IntPtr dataLength);
+		private static extern unsafe int RegEnumValueW(IntPtr key, int index, char* name, ref int nameLength, IntPtr reserved, IntPtr type, IntPtr data, IntPtr dataLength);
 	}
 }
 #endif

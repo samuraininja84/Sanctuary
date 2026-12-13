@@ -43,35 +43,27 @@ namespace Saesentsessis.Persistence.Layout
 		// One per layout, re-pointed at each save's reserved header. Never per-save garbage.
 		private readonly FixedBufferWriter _headerWriter = new();
 
-		public SingleFileSaveLayout(IStorage storage)
-		{
-			_storage = storage ?? throw new ArgumentNullException(nameof(storage));
-		}
+        public SingleFileSaveLayout(IStorage storage) => _storage = storage ?? throw new ArgumentNullException(nameof(storage));
 
-		// Single-file packing rewrites the whole payload, so every shard is needed.
-		public bool RequiresFullSnapshot => true;
+        // Single-file packing rewrites the whole payload, so every shard is needed.
+        public bool RequiresFullSnapshot => true;
 
 		/// <inheritdoc />
 		/// <remarks>
 		/// Everything this layout puts in the file precedes the payload, and all of it is known
-		/// before a shard is serialized — the envelope is built by <c>SaveManager</c> first, and the
-		/// range block is a multiplication. So the whole header is reserved up front and the shards
-		/// land behind it.
+		/// before a shard is serialized — the envelope is built by <c>SaveManager</c> first, and the range block is a multiplication. 
+		/// So the whole header is reserved up front and the shards land behind it.
 		/// </remarks>
-		public int HeaderReservation(in SaveEnvelope envelope, int blobCount)
-			=> EnvelopeCodec.ExactEncodedSize(envelope) + 4 + blobCount * RangeSize + 4;
+		public int HeaderReservation(in SaveEnvelope envelope, int blobCount) => EnvelopeCodec.ExactEncodedSize(envelope) + 4 + blobCount * RangeSize + 4;
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// The arena arrives with the header space already reserved, so this fills it in place and
-		/// hands the same memory to storage. There is no second buffer and no payload copy: the
-		/// arena <i>is</i> the file.
+		/// The arena arrives with the header space already reserved, so this fills it in place and hands the same memory to storage. 
+		/// There is no second buffer and no payload copy: the arena <i>is</i> the file.
 		/// </remarks>
-		public TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload,
-			NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default)
+		public TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload, NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default)
 		{
 			PackHeader(envelope, payload, ranges);
-
 			return _storage.WriteAsync(slot, payload, cancellation);
 		}
 
@@ -79,8 +71,7 @@ namespace Saesentsessis.Persistence.Layout
 		{
 			var read = await _storage.TryReadAsync(slot, Allocator.Persistent, cancellation);
 
-			if (!read.Found)
-				throw new InvalidOperationException($"No save found for slot '{slot}'.");
+			if (!read.Found) throw new InvalidOperationException($"No save found for slot '{slot}'.");
 
 			try
 			{
@@ -92,21 +83,17 @@ namespace Saesentsessis.Persistence.Layout
 			}
 		}
 
-		public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default)
-			=> _storage.ExistsAsync(slot, cancellation);
+		public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default) => _storage.ExistsAsync(slot, cancellation);
 
-		public TaskType DeleteAsync(string slot, CancellationToken cancellation = default)
-			=> _storage.DeleteAsync(slot, cancellation);
+		public TaskType DeleteAsync(string slot, CancellationToken cancellation = default) => _storage.DeleteAsync(slot, cancellation);
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// A slot is exactly one key here, so the key <i>is</i> the slot and every key holds an
-		/// envelope — the lengths always match.
+		/// A slot is exactly one key here, so the key <i>is</i> the slot and every key holds an envelope — the lengths always match.
 		/// </remarks>
 		public bool TryGetSlot(ReadOnlySpan<char> storageKey, out ReadOnlySpan<char> slot)
 		{
 			slot = storageKey;
-
 			return storageKey.IsEmpty == false;
 		}
 
@@ -234,9 +221,6 @@ namespace Saesentsessis.Persistence.Layout
 			return value;
 		}
 
-		public void Dispose()
-		{
-			_storage?.Dispose();
-		}
-	}
+        public void Dispose() => _storage?.Dispose();
+    }
 }

@@ -9,7 +9,9 @@ namespace Saesentsessis.Persistence.Core
 	/// </summary>
 	public interface ISerializerAware
 	{
-		/// <summary>Supplies the serializer the pipeline will use for this migration.</summary>
+		/// <summary>
+		/// Supplies the serializer the pipeline will use for this migration.
+		/// </summary>
 		void BindSerializer(ISerializer serializer);
 	}
 }

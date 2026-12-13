@@ -70,24 +70,20 @@ namespace Saesentsessis.Persistence.Layout
 		// it orphaned without an extra read of the previous envelope on every save.
 		private readonly Dictionary<string, SerializableGuid[]> _membership = new();
 
-		public MultiFileSaveLayout(IStorage storage)
-		{
-			_storage = storage ?? throw new ArgumentNullException(nameof(storage));
-		}
+        public MultiFileSaveLayout(IStorage storage) => _storage = storage ?? throw new ArgumentNullException(nameof(storage));
 
-		// Incremental by design: SaveManager passes only dirty blobs.
-		public bool RequiresFullSnapshot => false;
+        // Incremental by design: SaveManager passes only dirty blobs.
+        public bool RequiresFullSnapshot => false;
 
 		/// <inheritdoc />
 		/// <remarks>
-		/// Eight bytes before every blob, for the per-file checksum. Reserving them inside the arena
-		/// is what lets a shard file be written without a copy: the hash goes into the gap and the
-		/// gap plus its blob are already contiguous.
+		/// Eight bytes before every blob, for the per-file checksum. 
+		/// Reserving them inside the arena is what lets a shard file be written without a copy: 
+		/// the hash goes into the gap and the gap plus its blob are already contiguous.
 		/// </remarks>
 		public int BlobReservation => HashPrefixSize;
 
-		public async TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload,
-			NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default)
+		public async TaskType WriteAsync(string slot, SaveEnvelope envelope, NativeArray<byte> payload, NativeArray<ShardBlobRange> ranges, CancellationToken cancellation = default)
 		{
 			ThrowIfSlotLooksLikeShardKey(slot);
 
@@ -99,8 +95,7 @@ namespace Saesentsessis.Persistence.Layout
 
 			// The envelope is the only thing this layout materialises; every shard file is a view
 			// into the arena the shards were serialized into.
-			var envelopeBuffer = new NativeListBufferWriter(
-				EnvelopeCodec.MaxEncodedSize(envelope), Allocator.Persistent);
+			var envelopeBuffer = new NativeListBufferWriter(EnvelopeCodec.MaxEncodedSize(envelope), Allocator.Persistent);
 
 			try
 			{
@@ -129,8 +124,7 @@ namespace Saesentsessis.Persistence.Layout
 		{
 			var envelopeRead = await _storage.TryReadAsync(slot, Allocator.Persistent, cancellation);
 
-			if (!envelopeRead.Found)
-				throw new InvalidOperationException($"No save found for slot '{slot}'.");
+			if (!envelopeRead.Found) throw new InvalidOperationException($"No save found for slot '{slot}'.");
 
 			SaveEnvelope envelope;
 
@@ -185,14 +179,11 @@ namespace Saesentsessis.Persistence.Layout
 			}
 			finally
 			{
-				for (var i = 0; i < count; i++)
-					if (files[i].IsCreated)
-						files[i].Dispose();
+				for (var i = 0; i < count; i++) if (files[i].IsCreated) files[i].Dispose();
 			}
 		}
 
-		public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default)
-			=> _storage.ExistsAsync(slot, cancellation);
+		public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default) => _storage.ExistsAsync(slot, cancellation);
 
 		public async TaskType DeleteAsync(string slot, CancellationToken cancellation = default)
 		{
@@ -201,7 +192,6 @@ namespace Saesentsessis.Persistence.Layout
 			var swept = await DeleteListedShardFilesAsync(slot, cancellation);
 
 			var envelopeRead = await _storage.TryReadAsync(slot, Allocator.Persistent, cancellation);
-
 			if (!envelopeRead.Found)
 			{
 				_membership.Remove(slot);
@@ -245,8 +235,7 @@ namespace Saesentsessis.Persistence.Layout
 		/// know what is on disk until it has looked, and guessing "everything is there" is what
 		/// produces an envelope pointing at files that were never written.
 		/// </remarks>
-		public ReadOnlySpan<SerializableGuid> GetPersistedIds(string slot)
-			=> _membership.GetValueOrDefault(slot);
+		public ReadOnlySpan<SerializableGuid> GetPersistedIds(string slot) => _membership.GetValueOrDefault(slot);
 
 		/// <summary>
 		/// Records the membership of the envelope already stored for <paramref name="slot"/>, if
@@ -256,8 +245,7 @@ namespace Saesentsessis.Persistence.Layout
 		{
 			var read = await _storage.TryReadAsync(slot, Allocator.Persistent, cancellation);
 
-			if (read.Found == false)
-				return;
+			if (read.Found == false) return;
 
 			try
 			{
@@ -279,8 +267,7 @@ namespace Saesentsessis.Persistence.Layout
 		/// </summary>
 		private async BoolTask DeleteListedShardFilesAsync(string slot, CancellationToken cancellation)
 		{
-			if ((_storage is IListableStorage listable) == false)
-				return false;
+			if ((_storage is IListableStorage listable) == false) return false;
 
 			var keys = ListPool<StorageKeyInfo>.Get();
 
@@ -297,9 +284,7 @@ namespace Saesentsessis.Persistence.Layout
 					return false;
 				}
 
-				foreach (var info in keys)
-					if (IsShardKeyOf(info.Key, slot))
-						await _storage.DeleteAsync(info.Key, cancellation);
+				foreach (var info in keys) if (IsShardKeyOf(info.Key, slot)) await _storage.DeleteAsync(info.Key, cancellation);
 
 				return true;
 			}
@@ -319,8 +304,7 @@ namespace Saesentsessis.Persistence.Layout
 			// which is the overwhelmingly common case and rents nothing.
 			var orphans = CollectOrphans(slot, envelope);
 
-			if (orphans == null)
-				return;
+			if (orphans == null) return;
 
 			try
 			{
@@ -339,30 +323,25 @@ namespace Saesentsessis.Persistence.Layout
 		/// </summary>
 		private List<SerializableGuid> CollectOrphans(string slot, in SaveEnvelope envelope)
 		{
-			if (_membership.TryGetValue(slot, out var previous) == false || previous.Length == 0)
-				return null;
+			if (_membership.TryGetValue(slot, out var previous) == false || previous.Length == 0) return null;
 
 			var records = envelope.Records;
 
 			// Cheap gate first. Membership can change without the count changing — swap one shard
 			// for another — so an equal count still needs the element check, but an unchanged save
 			// is settled by a length test plus one ordered pass, renting nothing at all.
-			if (previous.Length == records.Length && MembershipUnchanged(previous, records))
-				return null;
+			if (previous.Length == records.Length && MembershipUnchanged(previous, records)) return null;
 
 			var survivors = HashSetPool<SerializableGuid>.Get();
 			List<SerializableGuid> orphans = null;
 
 			try
 			{
-				for (var i = 0; i < records.Length; i++)
-					survivors.Add(records[i].Id);
+				for (var i = 0; i < records.Length; i++) survivors.Add(records[i].Id);
 
 				for (var i = 0; i < previous.Length; i++)
 				{
-					if (survivors.Contains(previous[i]))
-						continue;
-
+					if (survivors.Contains(previous[i])) continue;
 					orphans ??= ListPool<SerializableGuid>.Get();
 					orphans.Add(previous[i]);
 				}
@@ -375,12 +354,12 @@ namespace Saesentsessis.Persistence.Layout
 			return orphans;
 		}
 
-		/// <summary>Ordered comparison — record order is stable for an unchanged store.</summary>
+		/// <summary>
+		/// Ordered comparison — record order is stable for an unchanged store.
+		/// </summary>
 		private static bool MembershipUnchanged(SerializableGuid[] previous, ReadOnlySpan<ShardRecord> records)
 		{
-			for (var i = 0; i < records.Length; i++)
-				if (previous[i].Equals(records[i].Id) == false)
-					return false;
+			for (var i = 0; i < records.Length; i++) if (previous[i].Equals(records[i].Id) == false) return false;
 
 			return true;
 		}
@@ -402,15 +381,13 @@ namespace Saesentsessis.Persistence.Layout
 		}
 
 		/// <summary>
-		/// Writes the blob's checksum into the eight bytes reserved before it and returns the
-		/// <c>[hash][blob]</c> file as a view over the arena.
+		/// Writes the blob's checksum into the eight bytes reserved before it and returns the <c>[hash][blob]</c> file as a view over the arena.
 		/// </summary>
 		/// <remarks>
 		/// No copy: the reservation put the gap and the blob next to each other while the shard was
 		/// being serialized, so the file already exists in the arena and only the hash is missing.
 		/// <see cref="NativeArray{T}.GetSubArray"/> aliases that memory rather than duplicating it,
-		/// and the arena outlives the awaited write, which is the same lifetime rule
-		/// <see cref="IStorage.WriteAsync"/> already states.
+		/// and the arena outlives the awaited write, which is the same lifetime rule <see cref="IStorage.WriteAsync"/> already states.
 		/// </remarks>
 		private static NativeArray<byte> FrameShardFile(NativeArray<byte> payload, in ShardBlobRange range)
 		{
@@ -443,8 +420,7 @@ namespace Saesentsessis.Persistence.Layout
 			EnvelopeCodec.ValidateChecksum(span);
 			var envelope = EnvelopeCodec.Read(span, out var consumed);
 
-			if (consumed == span.Length)
-				return envelope;
+			if (consumed == span.Length) return envelope;
 			
 			throw new SaveCorruptedException($"Envelope file has {span.Length - consumed} unexpected trailing bytes.",
 					SaveCorruptedExceptionReason.EnvelopeIsTooLarge);
@@ -502,11 +478,7 @@ namespace Saesentsessis.Persistence.Layout
 			}
 
 			var separator = storageKey.LastIndexOf('/');
-
-			slot = separator > 0 && IsGuidHex(storageKey[(separator + 1)..])
-				? storageKey[..separator]
-				: storageKey;
-
+			slot = separator > 0 && IsGuidHex(storageKey[(separator + 1)..]) ? storageKey[..separator] : storageKey;
 			return true;
 		}
 
@@ -520,11 +492,9 @@ namespace Saesentsessis.Persistence.Layout
 		/// <summary>32 hex digits, either case: the last segment of every shard key.</summary>
 		private static bool IsGuidHex(ReadOnlySpan<char> segment)
 		{
-			if (segment.Length != 32)
-				return false;
+			if (segment.Length != 32) return false;
 
-			foreach (var c in segment)
-				if ((c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') == false)
+			foreach (var c in segment) if ((c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') == false)
 					return false;
 
 			return true;
@@ -542,21 +512,18 @@ namespace Saesentsessis.Persistence.Layout
 					"shard file's key looks like. Rename the slot's last segment.", nameof(slot));
 		}
 
-		/// <summary>
-		/// Builds <c>slot/&lt;32-char-guid-hex&gt;</c>. Always a fresh string instance.
-		/// </summary>
-		private static string BuildShardKey(string slot, in SerializableGuid id)
-		{
-			return string.Create(slot.Length + 33, (slot, id), static (span, state) =>
-			{
-				state.slot.AsSpan().CopyTo(span);
-				var offset = state.slot.Length - 1;
-				span[++offset] = '/';
-				UnsafeStringUtils.Write(span, state.id, ++offset);
-			});
-		}
+        /// <summary>
+        /// Builds <c>slot/&lt;32-char-guid-hex&gt;</c>. Always a fresh string instance.
+        /// </summary>
+        private static string BuildShardKey(string slot, in SerializableGuid id) => string.Create(slot.Length + 33, (slot, id), static (span, state) =>
+        {
+            state.slot.AsSpan().CopyTo(span);
+            var offset = state.slot.Length - 1;
+            span[++offset] = '/';
+            UnsafeStringUtils.Write(span, state.id, ++offset);
+        });
 
-		private static unsafe ulong Hash(ReadOnlySpan<byte> data)
+        private static unsafe ulong Hash(ReadOnlySpan<byte> data)
 		{
 			// `fixed` yields a null pointer for empty spans; hash a valid dummy address
 			// with length 0 to get the canonical empty-input hash instead.

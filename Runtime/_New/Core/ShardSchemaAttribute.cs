@@ -9,31 +9,21 @@ namespace Saesentsessis.Persistence.Core
 	{
 		public int Version { get; }
 
-		public ShardSchemaAttribute(int version)
-		{
-			Version = version;
-		}
-	}
+        public ShardSchemaAttribute(int version) => Version = version;
+    }
 
 	public static class ShardSchemaHelper
 	{
-		// Concurrent: read from the thread pool during background loads while the
-		// main thread may be populating it for a concurrent save.
+		// Concurrent: read from the thread pool during background loads while the main thread may be populating it for a concurrent save.
 		private static readonly ConcurrentDictionary<Type, int> Cache = new();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static int GetVersion(Type shardType)
 		{
-			if (Cache.TryGetValue(shardType, out var version))
-				return version;
-
+			if (Cache.TryGetValue(shardType, out var version)) return version;
 			return CacheMiss(shardType);
 		}
 
-		private static int CacheMiss(Type shardType)
-		{
-			return Cache.GetOrAdd(shardType, static type =>
-				((ShardSchemaAttribute)Attribute.GetCustomAttribute(type, typeof(ShardSchemaAttribute)))?.Version ?? 0);
-		}
-	}
+        private static int CacheMiss(Type shardType) => Cache.GetOrAdd(shardType, static type => ((ShardSchemaAttribute)Attribute.GetCustomAttribute(type, typeof(ShardSchemaAttribute)))?.Version ?? 0);
+    }
 }

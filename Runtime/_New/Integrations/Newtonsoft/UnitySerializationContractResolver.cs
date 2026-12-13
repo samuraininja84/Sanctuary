@@ -25,17 +25,11 @@ namespace Saesentsessis.Persistence.Serialization.Newtonsoft
 
 			for (var type = objectType; type != null && type != typeof(object); type = type.BaseType)
 			{
-				foreach (var field in type.GetFields(
-					BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+				foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
 				{
-					if (field.IsDefined(typeof(NonSerializedAttribute), inherit: false))
-						continue;
-
-					if (field.IsDefined(typeof(JsonIgnoreAttribute), inherit: false))
-						continue;
-
-					if (field.IsPublic || field.IsDefined(typeof(SerializeField), inherit: false))
-						members.Add(field);
+					if (field.IsDefined(typeof(NonSerializedAttribute), inherit: false)) continue;
+					if (field.IsDefined(typeof(JsonIgnoreAttribute), inherit: false)) continue;
+					if (field.IsPublic || field.IsDefined(typeof(SerializeField), inherit: false)) members.Add(field);
 				}
 			}
 

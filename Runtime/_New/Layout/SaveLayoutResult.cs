@@ -27,11 +27,8 @@ namespace Saesentsessis.Persistence.Layout
 
 		public void Dispose()
 		{
-			if (Payload.IsCreated)
-				Payload.Dispose();
-
-			if (Ranges.IsCreated)
-				Ranges.Dispose();
+			if (Payload.IsCreated) Payload.Dispose();
+			if (Ranges.IsCreated) Ranges.Dispose();
 		}
 	}
 }

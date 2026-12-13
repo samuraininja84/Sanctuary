@@ -40,8 +40,12 @@ namespace Saesentsessis.Persistence.Core
 		/// </remarks>
 		void Apply(ReadOnlySpan<byte> src, IBufferWriter<byte> dst);
 
-		/// <summary>Load direction: undoes <see cref="Apply"/>, appending the result to dst.</summary>
-		/// <remarks>Subject to the same write obligation as <see cref="Apply"/>.</remarks>
+		/// <summary>
+		/// Load direction: undoes <see cref="Apply"/>, appending the result to dst.
+		/// </summary>
+		/// <remarks>
+		/// Subject to the same write obligation as <see cref="Apply"/>.
+		/// </remarks>
 		void Reverse(ReadOnlySpan<byte> src, IBufferWriter<byte> dst);
 	}
 }

@@ -116,21 +116,16 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		/// <param name="salt">Application-specific salt; must be identical on save and load.</param>
 		/// <param name="iterations">PBKDF2 work factor.</param>
 		/// <param name="options">Transform's behaviour flags.</param>
-		public AesCbcHmacTransform(string passphrase, byte[] salt, int iterations = 100_000, Options options = DefaultOptions)
-			: this(DerivePassphraseKey(passphrase, salt, iterations), options) { }
+		public AesCbcHmacTransform(string passphrase, byte[] salt, int iterations = 100_000, Options options = DefaultOptions) : this(DerivePassphraseKey(passphrase, salt, iterations), options) { }
 
-		/// <summary>
-		/// Private step in the passphrase path. A <c>: this(...)</c> chain runs the target constructor
-		/// first and this body second, which is the only place the PBKDF2 output can be wiped — the
-		/// span overload never learns it was handed a heap array it is allowed to destroy.
-		/// </summary>
-		private AesCbcHmacTransform(byte[] derivedKey, Options options)
-			: this((ReadOnlySpan<byte>)derivedKey, options)
-		{
-			Array.Clear(derivedKey, 0, derivedKey.Length);
-		}
+        /// <summary>
+        /// Private step in the passphrase path. A <c>: this(...)</c> chain runs the target constructor
+        /// first and this body second, which is the only place the PBKDF2 output can be wiped — the
+        /// span overload never learns it was handed a heap array it is allowed to destroy.
+        /// </summary>
+        private AesCbcHmacTransform(byte[] derivedKey, Options options) : this((ReadOnlySpan<byte>)derivedKey, options) => Array.Clear(derivedKey, 0, derivedKey.Length);
 
-		public void Apply(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
+        public void Apply(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
 		{
 			_scratch.Clear();
 
@@ -212,8 +207,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 
 			// Nothing here is reachable afterwards, but the arrays outlive the object until the GC
 			// gets to them, so the key and the last IV are zeroed rather than merely dropped.
-			if (_encryptionKey != null)
-				Array.Clear(_encryptionKey, 0, _encryptionKey.Length);
+			if (_encryptionKey != null) Array.Clear(_encryptionKey, 0, _encryptionKey.Length);
 
 			Array.Clear(_iv, 0, _iv.Length);
 

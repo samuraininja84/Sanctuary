@@ -12,30 +12,29 @@ namespace Saesentsessis.Persistence.Import
 	{
 		bool Background { get; }
 
-		/// <summary>Importer type name, used to attribute errors to the right importer.</summary>
+		/// <summary>
+		/// Importer type name, used to attribute errors to the right importer.
+		/// </summary>
 		string Name { get; }
 
 		/// <summary>
-		/// Number of payloads this step will convert. Used to pre-size sinks — note this counts
-		/// payloads, not shards, so an importer emitting several shards per payload still grows the
-		/// sink.
+		/// Number of payloads this step will convert.
+		/// Used to pre-size sinks — note this counts payloads, not shards, so an importer emitting several shards per payload still grows the sink.
 		/// </summary>
 		int Count { get; }
 
 		/// <summary>
 		/// Converts every payload into <paramref name="sink"/>, recording into
-		/// <paramref name="boundaries"/> the sink count after each payload so a duplicate id can be
-		/// traced back to the payload that produced it. <paramref name="boundaries"/> must hold at
-		/// least <see cref="Count"/> entries.
+		/// <paramref name="boundaries"/> the sink count after each payload so a duplicate id can be traced back to the payload that produced it. 
+		/// <paramref name="boundaries"/> must hold at least <see cref="Count"/> entries.
 		/// </summary>
 		void Run(ICollection<IDataShard> sink, int[] boundaries);
 	}
 
 	/// <summary>
 	/// Runs one importer over every payload of its legacy type. Batching is a step-level concern:
-	/// <see cref="IShardImporter{TLegacy}"/> still maps exactly one object, and the loop stays a
-	/// private detail here. Grouping same-type payloads into a single step is what keeps a
-	/// background import at one scheduled task per type instead of one per payload.
+	/// <see cref="IShardImporter{TLegacy}"/> still maps exactly one object, and the loop stays a private detail here. 
+	/// Grouping same-type payloads into a single step is what keeps a background import at one scheduled task per type instead of one per payload.
 	/// </summary>
 	internal sealed class BatchedImportStep<TLegacy> : IImportStep
 	{

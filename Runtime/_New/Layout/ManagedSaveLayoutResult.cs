@@ -19,9 +19,10 @@ namespace Saesentsessis.Persistence.Layout
 		public int PayloadLength;
 		private uint _rangeCount;
 		
+		private readonly bool IsPooled => _rangeCount >> 31 > 0;
+
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public ManagedSaveLayoutResult(in SaveEnvelope envelope, byte[] payload, int payloadLength,
-			ShardBlobRange[] ranges, int rangeCount, bool pooled)
+		public ManagedSaveLayoutResult(in SaveEnvelope envelope, byte[] payload, int payloadLength, ShardBlobRange[] ranges, int rangeCount, bool pooled)
 		{
 			Envelope = envelope;
 			Payload = payload;
@@ -29,41 +30,31 @@ namespace Saesentsessis.Persistence.Layout
 			Ranges = ranges;
 			_rangeCount = (uint)rangeCount;
 			
-			if (pooled)
-				_rangeCount |= 0x80000000;
-			else
-				_rangeCount &= 0x7FFFFFFF;
+			if (pooled) _rangeCount |= 0x80000000;
+			else _rangeCount &= 0x7FFFFFFF;
 		}
 		
 		public int RangeCount
 		{
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			get => (int)_rangeCount & 0x7FFFFFFF;
+            readonly get => (int)_rangeCount & 0x7FFFFFFF;
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
 			set
 			{
 				var pooled = IsPooled;
 				_rangeCount = (uint)value;
 				
-				if (pooled)
-					_rangeCount |= 0x80000000;
-				else
-					_rangeCount &= 0x7FFFFFFF;
+				if (pooled) _rangeCount |= 0x80000000;
+				else _rangeCount &= 0x7FFFFFFF;
 			}
 		}
 
-		private bool IsPooled => _rangeCount >> 31 > 0;
-
 		public void Dispose()
 		{
-			if (!IsPooled)
-				return;
+			if (!IsPooled) return;
 
-			if (Payload != null)
-				ArrayPool<byte>.Shared.Return(Payload);
-
-			if (Ranges != null)
-				ArrayPool<ShardBlobRange>.Shared.Return(Ranges);
+			if (Payload != null) ArrayPool<byte>.Shared.Return(Payload);
+			if (Ranges != null) ArrayPool<ShardBlobRange>.Shared.Return(Ranges);
 
 			Payload = null;
 			Ranges = null;

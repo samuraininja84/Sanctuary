@@ -18,13 +18,12 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		private IBufferWriter<byte> _writer;
 		private long _written;
 
-		public BufferWriterStream(IBufferWriter<byte> writer)
-		{
-			_writer = writer;
-		}
+        public BufferWriterStream(IBufferWriter<byte> writer) => _writer = writer;
 
-		/// <summary>Re-points the adapter at another writer so one instance can serve many calls.</summary>
-		public void Reset(IBufferWriter<byte> writer)
+        /// <summary>
+		/// Re-points the adapter at another writer so one instance can serve many calls.
+		/// </summary>
+        public void Reset(IBufferWriter<byte> writer)
 		{
 			_writer = writer;
 			_written = 0;
@@ -34,7 +33,9 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 		public override bool CanSeek => false;
 		public override bool CanWrite => true;
 
-		/// <summary>Bytes written since the last <see cref="Reset"/>.</summary>
+		/// <summary>
+		/// Bytes written since the last <see cref="Reset"/>.
+		/// </summary>
 		public override long Length => _written;
 
 		public override long Position
@@ -43,8 +44,7 @@ namespace Saesentsessis.Persistence.Storage.Transforms
 			set => throw new NotSupportedException();
 		}
 
-		public override void Write(byte[] buffer, int offset, int count)
-			=> Write(new ReadOnlySpan<byte>(buffer, offset, count));
+		public override void Write(byte[] buffer, int offset, int count) => Write(new ReadOnlySpan<byte>(buffer, offset, count));
 
 		public override void Write(ReadOnlySpan<byte> buffer)
 		{

@@ -49,8 +49,7 @@ namespace Saesentsessis.Persistence.Utils
 
 		private void Grow()
 		{
-			if (_count == _keys.Length)
-				Array.Resize(ref _keys, _count == 0 ? 8 : _count * 2);
+			if (_count == _keys.Length) Array.Resize(ref _keys, _count == 0 ? 8 : _count * 2);
 		}
 
 		public readonly string[] Storage => _keys;
@@ -65,18 +64,15 @@ namespace Saesentsessis.Persistence.Utils
 
 			try
 			{
-				if (File.Exists(path) == false)
-					return null;
+				if (File.Exists(path) == false) return null;
 
 				// bufferSize 1 disables FileStream's own 4 KB staging buffer: the whole file goes
 				// into the pooled array in one read, so an intermediate copy would be pure waste.
-				using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite,
-					bufferSize: 1, FileOptions.SequentialScan);
+				using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize: 1, FileOptions.SequentialScan);
 
 				var size = stream.Length;
 
-				if (size is 0 or > int.MaxValue)
-					return null;
+				if (size is 0 or > int.MaxValue) return null;
 
 				var buffer = ArrayPool<byte>.Shared.Rent((int)size);
 				var total = 0;
@@ -84,10 +80,7 @@ namespace Saesentsessis.Persistence.Utils
 				while (total < size)
 				{
 					var read = stream.Read(buffer, total, (int)size - total);
-
-					if (read <= 0)
-						break;
-
+					if (read <= 0) break;
 					total += read;
 				}
 
@@ -104,14 +97,14 @@ namespace Saesentsessis.Persistence.Utils
 			}
 		}
 
-		/// <summary>The user's home directory, or null when the environment does not name one.</summary>
+		/// <summary>
+		/// The user's home directory, or null when the environment does not name one.
+		/// </summary>
 		public static string HomeDirectory()
 		{
 			var home = Environment.GetEnvironmentVariable("HOME");
 
-			return string.IsNullOrEmpty(home)
-				? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
-				: home;
+			return string.IsNullOrEmpty(home) ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) : home;
 		}
 
 		/// <summary>
@@ -120,12 +113,9 @@ namespace Saesentsessis.Persistence.Utils
 		public static bool TryMatch(ReadOnlySpan<char> candidate, string postfix, out ReadOnlySpan<char> key)
 		{
 			key = default;
-
-			if (candidate.EndsWith(postfix.AsSpan(), StringComparison.Ordinal) == false)
-				return false;
+			if (candidate.EndsWith(postfix.AsSpan(), StringComparison.Ordinal) == false) return false;
 
 			key = candidate[..^postfix.Length];
-
 			return key.IsEmpty == false;
 		}
 
@@ -149,14 +139,13 @@ namespace Saesentsessis.Persistence.Utils
 		/// </remarks>
 		public static int MatchLength(ReadOnlySpan<byte> candidate, ReadOnlySpan<byte> postfix)
 		{
-			if (candidate.Length <= postfix.Length || candidate.EndsWith(postfix) == false)
-				return -1;
-
+			if (candidate.Length <= postfix.Length || candidate.EndsWith(postfix) == false) return -1;
 			return candidate.Length - postfix.Length;
 		}
 
-		/// <summary>Encodes the postfix once per enumeration, into caller-provided (stack) space.</summary>
-		public static ReadOnlySpan<byte> EncodePostfix(string postfix, Span<byte> destination)
-			=> destination[..Encoding.UTF8.GetBytes(postfix.AsSpan(), destination)];
+		/// <summary>
+		/// Encodes the postfix once per enumeration, into caller-provided (stack) space.
+		/// </summary>
+		public static ReadOnlySpan<byte> EncodePostfix(string postfix, Span<byte> destination) => destination[..Encoding.UTF8.GetBytes(postfix.AsSpan(), destination)];
 	}
 }
