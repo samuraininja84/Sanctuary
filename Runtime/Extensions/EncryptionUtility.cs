@@ -24,7 +24,6 @@ namespace Sanctuary.Utility
         /// </remarks>
         private const string EncryptionMarker = "EncryptionUtility:";
 
-#if UNITY_EDITOR
         /// <summary>
         /// A constant encryption key used for demonstration purposes. 
         /// Encryption keys must be a string of sufficient length and complexity to ensure security. 
@@ -32,6 +31,7 @@ namespace Sanctuary.Utility
         /// <remarks>This key is intended for use in development and testing scenarios only. Do not use this key in production environments.</remarks>
         public const string DemonstrationEncryptionKey = "ySEB0oP4MMNkfp0uMzvXNSyv63YzjfAhdPgUJJa1HjQ=";
 
+#if UNITY_EDITOR
         /// <summary>
         /// Copies a randomly generated encryption key to the system clipboard. Editor-only functionality for convenience during development.
         /// </summary>
