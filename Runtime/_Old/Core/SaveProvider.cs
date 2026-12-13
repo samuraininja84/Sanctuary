@@ -11,7 +11,6 @@ namespace Sanctuary
     {
         private const string k_absoluteSaveProviderName = "SaveProvider [Absolute]";
         private const string k_globalSaveProviderName = "SaveProvider [Global]";
-        private const string k_TemporarySaveProviderName = "SaveProvider [Temporary]";
 
         /// <summary>
         /// A flag indicating whether to automatically save before the save provider is destroyed.
@@ -27,11 +26,6 @@ namespace Sanctuary
         /// The global SaveProvider instance.
         /// </summary>
         private static ISaveController global;
-
-        /// <summary>
-        /// The temporary SaveProvider instance.
-        /// </summary>
-        private static ISaveController temporary;
         
         /// <summary>
         /// Retrieves the <see cref="AbsoluteSaveProvider"/>'s <see cref="SaveControllerBase"/> instance, creating one if it does not already exist.
@@ -119,7 +113,6 @@ namespace Sanctuary
                 // Get the SaveController for the specified scope
                 SaveScope.Absolute => Absolute,
                 SaveScope.Global => Global,
-                SaveScope.Temporary => temporary,
 
                 // Should never happen due to enum constraints but throw an exception if an unsupported scope is provided
                 _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
@@ -141,9 +134,6 @@ namespace Sanctuary
                     return ConfigureAsAbsolute(source);
                 case SaveScope.Global:
                     ConfigureAsGlobal(source);
-                    return true;
-                case SaveScope.Temporary:
-                    ConfigureAsTemporary(source);
                     return true;
                 default:
                     Debug.LogWarning($"[Sanctuary]: SaveProvider.SetByScope: Unsupported Save Scope: {scope}");
@@ -234,46 +224,6 @@ namespace Sanctuary
         }
 
         /// <summary>
-        /// Sets up this SaveProvider as the temporary instance by marking as temporary and optionally making persistent across scene loads.
-        /// </summary>
-        /// <param name="dontDestroyOnLoad">The GameObject will persist across scene loads if true. Default is false.</param>
-        private static bool ConfigureAsTemporary(ISaveController source)
-        {
-            // Check if already configured as temporary
-            if (temporary == source)
-            {
-                // Already configured as temporary
-                Debug.LogWarning("[Sanctuary]: SaveProvider.ConfigureAsTemporary: Already configured as temporary");
-
-                // Return false to indicate that the configuration was not successful
-                return false;
-            }
-            else if (temporary != null)
-            {
-                // Another temporary container already exists
-                Debug.LogWarning("[Sanctuary]: SaveProvider.ConfigureAsTemporary: Another SaveProvider is already configured as temporary");
-
-                // Return false to indicate that the configuration was not successful
-                return false;
-            }
-            else
-            {
-                // Configure as temporary
-                temporary = source;
-
-#if UNITY_EDITOR
-
-                // Register the controller in the editor for debugging purposes
-                RegisterController(source);
-
-#endif
-
-                // Return true to indicate that the configuration was successful
-                return true;
-            }
-        }
-
-        /// <summary>
         /// Clears the SaveController instance for the specified SaveScope.
         /// </summary>
         /// <param name="scope">The scope to clear the SaveController for.</param>
@@ -295,9 +245,6 @@ namespace Sanctuary
                 case SaveScope.Global:
                     global = null;
                     break;
-                case SaveScope.Temporary:
-                    temporary = null;
-                    break;
                 default:
                     throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}");
             }
@@ -311,9 +258,6 @@ namespace Sanctuary
 
             // Reset global instance
             global = null;
-
-            // Reset temporary instance
-            temporary = null;
 
 #if UNITY_EDITOR
 

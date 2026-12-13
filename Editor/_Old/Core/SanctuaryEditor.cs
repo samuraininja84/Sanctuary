@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Stores;
-using Sanctuary.Extensions;
 
 namespace Sanctuary.Editor
 {
@@ -746,7 +745,6 @@ namespace Sanctuary.Editor
             // Finally, delete Temporary and Absolute saves
             await SaveProvider.ByScope(SaveScope.Absolute).DeleteAll();
             await SaveProvider.ByScope(SaveScope.Global).DeleteAll();
-            await SaveProvider.ByScope(SaveScope.Temporary).DeleteAll();
         }
 
         private string GetReadableFileSize(long fileSize)

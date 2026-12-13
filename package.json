@@ -25,5 +25,27 @@
     "dependencies": {
         "com.unity.collections": "2.1.4",
         "com.unity.burst": "1.8.0"
+    },
+    "samples": [
+    {
+        "displayName": "Completion Evaluation",
+        "description": "A sample demonstrating completion evaluation.",
+        "path": "Samples/CompletionEvaluation"
+    },
+    {
+        "displayName": "GameObject Serializers",
+        "description": "Example demonstrating Serializers for Unity GameObjects.",
+        "path": "Samples/GameObjects"
+    },
+    {   
+        "displayName": "Save Dispatchers",
+        "description": "Example demonstrating Saves that are handled in groups by Dispatchers on selected GameObjects.",
+        "path": "Samples/SaveDispatchers"
+    },
+    {
+        "displayName": "ScriptableObject Serializers",
+        "description": "Example demonstrating Serializers for Unity ScriptableObjects.",
+        "path": "Samples/ScriptableObjects"
     }
+]
 }

@@ -33,10 +33,7 @@ namespace Sanctuary
                 if (step.ToVersion != currentVersion + 1)
                 {
                     // If the migration step does not match the expected version transition, return a failure result.
-                    return MigrationResult.Fail(
-                        $"Migration step mismatch: expected v{currentVersion}→v{currentVersion + 1}, " +
-                        $"got v{step.FromVersion}→v{step.ToVersion}"
-                    );
+                    return MigrationResult.Fail($"Migration step mismatch: expected v{currentVersion}→v{currentVersion + 1}, got v{step.FromVersion}→v{step.ToVersion}");
                 }
 
                 // Perform the migration step.
