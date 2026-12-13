@@ -1,6 +1,6 @@
-using NUnit.Framework;
 using System.Threading.Tasks;
 using UnityEngine;
+using NUnit.Framework;
 using Sanctuary.Configuration;
 using Sanctuary.Serialization;
 
