@@ -40,7 +40,7 @@
     {   
         "displayName": "Save Dispatchers",
         "description": "Example demonstrating Saves that are handled in groups by Dispatchers on selected GameObjects.",
-        "path": "Samples~/SaveDispatchers"
+        "path": "Samples~/SaveDispatcher"
     },
     {
         "displayName": "ScriptableObject Serializers",
