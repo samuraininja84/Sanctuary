@@ -23,7 +23,7 @@ namespace Sanctuary.Tests
             var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
             var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
             var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(), layout);
+            var manager = new SaveManager(new UnityJsonSerializer(true), layout);
 
             var store = new ShardStore();
             var playerId = Guid.NewGuid();
@@ -46,7 +46,7 @@ namespace Sanctuary.Tests
             var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
             var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
             var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(), layout);
+            var manager = new SaveManager(new UnityJsonSerializer(true), layout);
 
             var ids = new Guid[BenchmarkIterations];
 
@@ -57,17 +57,16 @@ namespace Sanctuary.Tests
                 var playerId = Guid.NewGuid();
                 ids[i] = playerId;
                 store.Add(new PlayerShard(playerId) { level = i, health = 100.0f * i });
-                Debug.Log($"Prepared PlayerShard for slot-1: Level={i}, Health={100.0f * i}");
             }
 
             await manager.SaveAsync($"slot-1", store);
-            Debug.Log($"Saved {BenchmarkIterations} PlayerShard instances to slot-1.");
+            Debug.Log($"Saved {BenchmarkIterations} PlayerShard instances to slot-1.\n");
             var loaded = await manager.LoadAsStoreAsync($"slot-1");
 
             for (int i = 0; i < BenchmarkIterations; i++) 
             { 
                 loaded.TryGet<PlayerShard>(ids[i], out var player);
-                Debug.Log($"Loaded PlayerShard from slot-1: Level={player?.level}, Health={player?.health} | Completed iteration {i + 1}/{BenchmarkIterations}");
+                Debug.Log($"Loaded PlayerShard: Level={player?.level}, Health={player?.health} | Completed iteration {i + 1}/{BenchmarkIterations}");
             }
 
             await manager.DeleteAsync($"slot-1");
