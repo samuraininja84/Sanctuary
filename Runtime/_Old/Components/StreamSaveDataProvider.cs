@@ -76,33 +76,43 @@ namespace Sanctuary
 
         public async Task<bool> WriteAsync(string relativePath, byte[] data)
         {
+            // Get the full path of the file to write
             var fullPath = GetFullPath(relativePath);
+
+            // Ensure that the directory for the file exists. If it doesn't exist, create it.
             var directory = Path.GetDirectoryName(fullPath);
 
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
+            // Ensure that the directory exists before attempting to write the file. If it doesn't exist, create it.
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory)) Directory.CreateDirectory(directory);
 
+            // Write the byte array to the file asynchronously. If the file already exists, it will be overwritten.
             await File.WriteAllBytesAsync(fullPath, data);
+
+            // Return true to indicate that the write operation was successful
             return true;
         }
 
         public async Task<byte[]> ReadAsync(string relativePath)
         {
+            // Get the full path of the file to read
             var fullPath = GetFullPath(relativePath);
 
+            // If the file does not exist, return null to indicate that there is no data to read.
             if (!File.Exists(fullPath)) return null;
 
+            // Read the file asynchronously and return its contents as a byte array.
             return await File.ReadAllBytesAsync(fullPath);
         }
 
         public Task<bool> DeleteAsync(string relativePath)
         {
+            // Get the full path of the file to delete
             var fullPath = GetFullPath(relativePath);
 
+            // Delete the file if it exists. If it doesn't exist, we still return true because the end result is that the file is not present.
             if (File.Exists(fullPath)) File.Delete(fullPath);
 
+            // Return true even if the file didn't exist, as the end result is that the file is not present.
             return Task.FromResult(true);
         }
 
