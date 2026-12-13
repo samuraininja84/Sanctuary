@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Stores;
-using Sanctuary.Extensions;
 
 namespace Sanctuary.Editor
 {
