@@ -26,13 +26,6 @@ namespace Sanctuary
         public override string SlotID { get => slotID; protected set => slotID = value; }
 
         /// <summary>
-        /// Retrieves the serializer to be used for saving and loading data.
-        /// </summary>
-        /// <remarks>If a custom serializer is provided, it will be used; otherwise, the default binary serializer will be returned.</remarks>
-        /// <returns>The serializer to be used for saving and loading data.</returns>
-        private ISaveSerializer GetSerializer() => null;
-
-        /// <summary>
         /// Retrieves the stream configuration to be used for saving and loading data.
         /// </summary>
         /// <remarks>If a custom stream configuration is provided, it will be used; otherwise, a new instance of FileStreamConfiguration will be created.</remarks>

@@ -106,42 +106,6 @@ namespace Sanctuary
         }
 
         /// <summary>
-        /// Retrieves the <see cref="TemporarySaveProvider"/>'s <see cref="SaveControllerBase"/> instance, creating one if it does not already exist.
-        /// </summary>
-        /// <remarks>
-        /// This property checks for an existing <see cref="TemporarySaveProvider"/> instance. If none is found, it searches the scene for a <see cref="TemporarySaveProvider"/> component.
-        /// If found, it bootstraps that instance. If no <see cref="TemporarySaveProvider"/> exists in the scene, a new GameObject is created with a <see cref="TemporarySaveProvider"/> component, and it is bootstrapped.
-        /// </remarks>
-        /// <returns>The <see cref="TemporarySaveProvider"/>'s <see cref="SaveControllerBase"/>  instance.</returns>
-        public static ISaveController Temporary
-        {
-            get
-            {
-                // Return existing temporary instance if available
-                if (temporary != null) return temporary;
-
-                // Try to find an existing TemporarySaveProvider in the scene
-                if (Object.FindFirstObjectByType<TemporarySaveProvider>() is { } found)
-                {
-                    // Bootstrap the found temporary instance
-                    found.Initialize();
-
-                    // Return the temporary instance after bootstrapping
-                    return temporary;
-                }
-
-                // Create a new GameObject to hold the temporary SaveProvider
-                var container = new GameObject(k_TemporarySaveProviderName, typeof(SaveProvider));
-
-                // Bootstrap the new temporary instance
-                container.AddComponent<TemporarySaveProvider>().Initialize();
-
-                // Return the newly created temporary instance
-                return temporary;
-            }
-        }
-
-        /// <summary>
         /// Gets the appropriate SaveController based on the provided SaveScope.
         /// </summary>
         /// <param name="scope">The scope to get the SaveController for.</param>
@@ -155,7 +119,7 @@ namespace Sanctuary
                 // Get the SaveController for the specified scope
                 SaveScope.Absolute => Absolute,
                 SaveScope.Global => Global,
-                SaveScope.Temporary => Temporary,
+                SaveScope.Temporary => temporary,
 
                 // Should never happen due to enum constraints but throw an exception if an unsupported scope is provided
                 _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
@@ -420,12 +384,6 @@ namespace Sanctuary
         /// </summary>
         [MenuItem("GameObject/Save Provider/Add Global")]
         private static void AddGlobal() => new GameObject(k_globalSaveProviderName, typeof(GlobalSaveProvider));
-
-        /// <summary>
-        /// Adds a Temporary SaveProvider to the scene.
-        /// </summary>
-        [MenuItem("GameObject/Save Provider/Add Temporary")]
-        private static void AddTemporary() => new GameObject(k_TemporarySaveProviderName, typeof(TemporarySaveProvider));
 
 #endif
     }
