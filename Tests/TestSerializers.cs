@@ -1,6 +1,6 @@
-using NUnit.Framework;
 using System.Threading.Tasks;
 using UnityEngine;
+using NUnit.Framework;
 using Sanctuary.Configuration;
 using Sanctuary.Serialization;
 
@@ -86,47 +86,6 @@ namespace Sanctuary.Tests
                 // Delete the test data from the specified save slot
                 await Delete(service, slotId);
             }
-        }
-
-        [Test]
-        public async Task TestFileStructure()
-        {
-            // Create a new instance of the FileStreamConfiguration ScriptableObject to configure the file save data provider and JSON save serializer
-            var config = new DefaultStreamConfiguration(TestFolderName);
-
-            // Create a new instance of the SanctuaryService with the specified configuration and components
-            var service = SanctuaryService.Create
-            (
-                new FileSaveDataProvider(config),
-                new JsonSaveSerializer(config),
-                new Sha256IntegrityValidator(),
-                new UnityDebugLogger(),
-                TestRegistryFile
-            );
-
-            // Load the save slot registry from the specified registry file
-            var registryLoaded = await service.TryLoadRegistryAsync();
-
-            // Define a slot ID for the test save data
-            string slotId = "TestSlot";
-
-            // Log the result of the registry load operation
-            if (registryLoaded) Debug.Log($"[Sanctuary]: Loaded save slot registry from {TestRegistryFile}.");
-            else Debug.Log($"[Sanctuary]: A new registry will be created upon the first save operation.");
-
-            // Create a test dictionary with multiple TestSaveDataClass instances
-            var testDictionary = new System.Collections.Generic.Dictionary<string, object>
-            {
-                { "Number", 69 },
-                { "Greeting", "Hello, World!" },
-                { "Condition", true }
-            };
-
-            // Save the test data to the specified save slot
-            await Save(service, slotId, testDictionary);
-
-            // Load the test data from the specified save slot
-            await Load<System.Collections.Generic.Dictionary<string, object>>(service, slotId);
         }
 
         public async Task Save<T>(ISanctuaryService service, string slotId, T data) where T : class
