@@ -49,13 +49,13 @@ stateDiagram-v2
 
 # To Do: 
 - [X] Finish ISerializer Interfaces
-- [ ] Simplify Set Up:
-    - [ ] Change Save Provider A To Static Class
-    - [ ] Merge SaveControllerBase & Save Scope Based Classes
-    - [ ] Offload Some FileSaveLoader Methods To Extension Methods
-- [ ] Reimplement Editor Creation / Loading
+- [x] Simplify Set Up:
+    - [x] Change Save Provider A To Static Class
+    - [x] Merge SaveControllerBase & Save Scope Based Classes
 - [x] Add Stress Tests For Error Handling & Benchmarking
-- [ ] Editor Tab For Locating Registered Scripts
+- [x] Editor Tab For Locating Registered Scripts
+- [ ] Reimplement Editor Creation / Loading
+- [ ] Fix Stream Based File Reading
 
 # Inspired By
 ---
