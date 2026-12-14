@@ -28,8 +28,7 @@ namespace Saesentsessis.Persistence
 			{
 				var array = NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray<ushort>(charsPtr, span.Length, Allocator.None);
 #if ENABLE_UNITY_COLLECTIONS_CHECKS
-				// Aliased arrays carry no safety handle; without one, any read throws
-				// under collections checks (editor / development builds).
+				// Aliased arrays carry no safety handle; without one, any read throws under collections checks (editor / development builds).
 				NativeArrayUnsafeUtility.SetAtomicSafetyHandle(ref array, AtomicSafetyHandle.GetTempMemoryHandle());
 #endif
 				hash = Hash128.Compute(array);
