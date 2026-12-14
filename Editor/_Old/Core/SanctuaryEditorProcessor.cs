@@ -1,10 +1,6 @@
-﻿using System.Linq;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor;
-using Sanctuary.Attributes;
-using Sanctuary.Stores;
 
 namespace Sanctuary.Editor
 {
@@ -251,8 +247,8 @@ namespace Sanctuary.Editor
     /// </summary>
     public class SanctuaryPreferencesProvider : SettingsProvider
     {
-        private static List<string> evaluatedAssemblies = new List<string>();
-        private static bool foldoutOpen = true;
+        // private static List<string> evaluatedAssemblies = new();
+        // private static bool foldoutOpen = true;
 
         public SanctuaryPreferencesProvider(string path, SettingsScope scopes = SettingsScope.User) : base(path, scopes) { }
 
@@ -261,8 +257,8 @@ namespace Sanctuary.Editor
             // Call the base method
             base.OnActivate(searchContext, rootElement);
 
-            // Initialize the list of evaluated assemblies
-            evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
+            //// Initialize the list of evaluated assemblies
+            //evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
         }
 
         public override void OnGUI(string searchContext)
@@ -357,36 +353,36 @@ namespace Sanctuary.Editor
                 EditorPrefs.SetBool(SanctuaryEditorProcessor.saveToTemporaryKey, newSaveToTemporary);
             }
 
-            // Create a foldout for the evaluated assemblies list
-            if (foldoutOpen = EditorGUILayout.Foldout(foldoutOpen, "Evaluated Assemblies"))
-            {
-                // Indent the following GUI elements
-                EditorGUI.indentLevel++;
+            //// Create a foldout for the evaluated assemblies list
+            //if (foldoutOpen = EditorGUILayout.Foldout(foldoutOpen, "Evaluated Assemblies"))
+            //{
+            //    // Indent the following GUI elements
+            //    EditorGUI.indentLevel++;
 
-                // Disable the GUI
-                GUI.enabled = false;
+            //    // Disable the GUI
+            //    GUI.enabled = false;
 
-                // Display each evaluated assembly
-                foreach (string assembly in evaluatedAssemblies) EditorGUILayout.TextField(assembly);
+            //    // Display each evaluated assembly
+            //    foreach (string assembly in evaluatedAssemblies) EditorGUILayout.TextField(assembly);
 
-                // Re-enable the GUI
-                GUI.enabled = true;
+            //    // Re-enable the GUI
+            //    GUI.enabled = true;
 
-                // Decrease the indent level
-                EditorGUI.indentLevel--;
-            }
+            //    // Decrease the indent level
+            //    EditorGUI.indentLevel--;
+            //}
 
-            // Check if there are no evaluated assemblies
-            if (evaluatedAssemblies.Count == 0) EditorGUILayout.HelpBox("No assemblies have been evaluated yet. Enter Play Mode to evaluate assemblies with CompletionEvaluationAttribute.", MessageType.Info);
+            //// Check if there are no evaluated assemblies
+            //if (evaluatedAssemblies.Count == 0) EditorGUILayout.HelpBox("No assemblies have been evaluated yet. Enter Play Mode to evaluate assemblies with CompletionEvaluationAttribute.", MessageType.Info);
 
-            // Add some space before the refresh button
-            GUILayout.Space(5);
+            //// Add some space before the refresh button
+            //GUILayout.Space(5);
 
-            // Draw a label for the refresh button
-            GUILayout.Label("Evaluated Assemblies Actions", EditorStyles.boldLabel);
+            //// Draw a label for the refresh button
+            //GUILayout.Label("Evaluated Assemblies Actions", EditorStyles.boldLabel);
 
-            // Draw a button to refresh the list of evaluated assemblies
-            if (GUILayout.Button("Refresh Evaluated Assemblies", EditorStyles.miniButton)) evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
+            //// Draw a button to refresh the list of evaluated assemblies
+            //if (GUILayout.Button("Refresh Evaluated Assemblies", EditorStyles.miniButton)) evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
         }
 
         /// <summary>
