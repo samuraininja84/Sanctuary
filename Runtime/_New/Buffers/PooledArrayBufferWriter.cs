@@ -55,7 +55,6 @@ namespace Saesentsessis.Persistence.Buffers
 		public void Advance(int count)
 		{
 			if (count < 0 || _written + count > _buffer.Length) throw new ArgumentOutOfRangeException(nameof(count));
-
 			_written += count;
 		}
 

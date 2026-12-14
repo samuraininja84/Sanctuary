@@ -81,7 +81,7 @@ namespace Saesentsessis.Persistence.Storage
 
 		#endregion
 
-		private readonly string _postfix;
+		private readonly string _suffix;
 		private readonly Options _options;
 #if ENABLE_PERSISTENCE_SAFE_CONCURRENCY
 		private readonly ConcurrentDictionary<string, string> _keyCache;
@@ -90,13 +90,13 @@ namespace Saesentsessis.Persistence.Storage
 #endif
 
 
-		public PlayerPrefsStorage(string postfix = null, Options options = DefaultOptions)
+		public PlayerPrefsStorage(string suffix = null, Options options = DefaultOptions)
 		{
-			_postfix = postfix ?? string.Empty;
+			_suffix = suffix ?? string.Empty;
 #if ENABLE_PERSISTENCE_SAFE_CONCURRENCY
-			_keyCache = _postfix.Length > 0 ? new ConcurrentDictionary<string, string>() : null;
+			_keyCache = _suffix.Length > 0 ? new ConcurrentDictionary<string, string>() : null;
 #else
-			_keyCache = _postfix.Length > 0 ? new Dictionary<string, string>() : null;
+			_keyCache = _suffix.Length > 0 ? new Dictionary<string, string>() : null;
 #endif
 			_options = options;
 		}
@@ -237,7 +237,7 @@ namespace Saesentsessis.Persistence.Storage
 		{
 			if (destination == null) throw new ArgumentNullException(nameof(destination));
 
-			if (_postfix.Length == 0) throw new InvalidOperationException(
+			if (_suffix.Length == 0) throw new InvalidOperationException(
 				"[PlayerPrefsStorage] Listing requires a non-empty postfix. PlayerPrefs is a shared " +
 				"namespace: without a postfix nothing separates this storage's saves from Unity's own " +
 				"entries and every other setting the game has written, so every key would list as a slot.");
@@ -254,7 +254,7 @@ namespace Saesentsessis.Persistence.Storage
 			// The span aliases the reader's reused buffer, so it is consumed before this method
 			// yields — and it never does yield, which is what keeps a second storage sharing the
 			// same reader from overwriting it mid-loop.
-			var keys = reader.EnumerateKeys(_postfix);
+			var keys = reader.EnumerateKeys(_suffix);
 
 			for (var i = 0; i < keys.Length; i++)
 			{
@@ -282,7 +282,6 @@ namespace Saesentsessis.Persistence.Storage
 		private string ResolveKey(string key)
 		{
 			if (_keyCache == null) return key;
-
 			if (_keyCache.TryGetValue(key, out var cached)) return cached;
 
 			var resolved = BuildKey(key);
@@ -291,7 +290,7 @@ namespace Saesentsessis.Persistence.Storage
 		}
 
         // Runs once per key ever (see _keyCache) — plain concat is the right tool.
-        private string BuildKey(string key) => key + _postfix;
+        private string BuildKey(string key) => key + _suffix;
 
         public void Dispose()
 		{

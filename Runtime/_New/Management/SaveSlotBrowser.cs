@@ -253,7 +253,7 @@ namespace Saesentsessis.Persistence
 
 				var envelope = EnvelopeCodec.Read(span, out _);
 
-				return new SaveSlotHeader(SaveSlotStatus.Ok, envelope.FormatVersion, envelope.TimestampUtc, envelope.TypeCount, envelope.RecordCount, envelope.Checksum);
+				return new SaveSlotHeader(SaveSlotStatus.Valid, envelope.FormatVersion, envelope.TimestampUtc, envelope.TypeCount, envelope.RecordCount, envelope.Checksum);
 			}
 			catch (SaveCorruptedException exception)
 			{

@@ -1,10 +1,8 @@
-using System;
 using System.IO;
 using System.IO.Compression;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using Encoding = System.Text.Encoding;
-using DirectoryUtility = Sanctuary.Utility.DirectoryUtility;
 using EncryptionUtility = Sanctuary.Utility.EncryptionUtility;
 
 namespace Sanctuary.Serialization
@@ -46,7 +44,7 @@ namespace Sanctuary.Serialization
         /// </remarks>
         /// <param name="filePath">The path of the file to create the FileStream for.</param>
         /// <returns>A FileStream for the specified file path.</returns>
-        public static FileStream CreateCorruptionStream(string filePath)
+        internal static FileStream CreateCorruptionStream(string filePath)
         {
             // Ensure the folder path exists.
             var folderPath = Path.GetDirectoryName(filePath);

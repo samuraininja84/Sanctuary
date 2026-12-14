@@ -61,7 +61,7 @@ namespace Saesentsessis.Persistence
 		/// <summary>
 		/// Header decoded and its checksum verified.
 		/// </summary>
-		Ok = 0,
+		Valid = 0,
 
 		/// <summary>
 		/// No data under the slot key.
@@ -84,21 +84,19 @@ namespace Saesentsessis.Persistence
 		UnsupportedVersion,
 
 		/// <summary>
-		/// The bytes could not be obtained at all — an I/O failure, a permission error, a decryption
-		/// chain that rejected the payload. Distinct from <see cref="Corrupted"/>, which means the
-		/// bytes arrived and did not decode.
+		/// The bytes could not be obtained at all — an I/O failure, a permission error, a decryption chain that rejected the payload. 
+		/// Distinct from <see cref="Corrupted"/>, which means the bytes arrived and did not decode.
 		/// </summary>
-		Unreadable,
+		Unreadable
 	}
 
 	/// <summary>
-	/// A slot's envelope header. The expensive half of browsing: obtaining one means reading the
-	/// slot's bytes, and through a transform chain that means reversing the whole chain.
+	/// A slot's envelope header. 
+	/// The expensive half of browsing: obtaining one means reading the slot's bytes, and through a transform chain that means reversing the whole chain.
 	/// </summary>
 	/// <remarks>
-	/// Deliberately separate from <see cref="SaveSlotInfo"/> so a browser can list first and decode
-	/// only what the user actually looks at. Every field except <see cref="Status"/> is meaningless
-	/// unless that reads <see cref="SaveSlotStatus.Ok"/>.
+	/// Deliberately separate from <see cref="SaveSlotInfo"/> so a browser can list first and decode only what the user actually looks at. 
+	/// Every field except <see cref="Status"/> is meaningless unless that reads <see cref="SaveSlotStatus.Valid"/>.
 	/// </remarks>
 	public readonly struct SaveSlotHeader
 	{

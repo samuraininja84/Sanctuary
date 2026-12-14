@@ -443,7 +443,7 @@ namespace Saesentsessis.Persistence.Editor.SaveViewer
 
 			// Every other field is meaningless unless the read succeeded, so the status decides
 			// whether they are worth drawing at all.
-			if (_selectedHeader.Status != SaveSlotStatus.Ok)
+			if (_selectedHeader.Status != SaveSlotStatus.Valid)
 			{
 				EditorGUI.HelpBox(new Rect(Padding, y, width, HelpBoxHeight),
 					DescribeStatus(_selectedHeader.Status), MessageType.Warning);

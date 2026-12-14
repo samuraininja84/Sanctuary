@@ -2,6 +2,9 @@
     "name": "Saesentsessis.Persistence.Tests",
     "rootNamespace": "",
     "references": [
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "Saesentsessis.Persistence.Runtime",
         "Saesentsessis.Persistence.Newtonsoft",
@@ -11,10 +14,7 @@
         "Saesentsessis.Persistence.SystemTextJson",
         "Saesentsessis.Persistence.LZ4",
         "Saesentsessis.Persistence.Zstd",
-        "UniTask",
-        "Unity.Collections",
-        "Unity.Mathematics",
-        "Unity.Burst"
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -23,12 +23,12 @@
     "precompiledReferences": [
         "nunit.framework.dll",
         "Newtonsoft.Json.dll",
+        "System.Text.Json.dll",
         "MessagePack.dll",
         "MessagePack.Annotations.dll",
         "MemoryPack.Core.dll",
         "protobuf-net.dll",
         "protobuf-net.Core.dll",
-        "System.Text.Json.dll",
         "K4os.Compression.LZ4.dll",
         "ZstdSharp.dll"
     ],

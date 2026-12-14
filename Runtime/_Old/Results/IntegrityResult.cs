@@ -23,10 +23,25 @@
     public enum IntegrityFailureReason
     {
         None,
-        ChecksumMismatch,
-        MissingChecksum,
+        /// <summary>
+        /// The integrity data is missing.
+        /// </summary>
+        Missing,
+        /// <summary>
+        /// Indicates that the result is corrupted.
+        /// </summary>
+        Corrupted,
+        /// <summary>
+        /// The integrity file is incomplete.
+        /// </summary>
         IncompleteFile,
-        EmptyFile,
-        UnreadableFormat
+        /// <summary>
+        /// Indicates a foreign result.
+        /// </summary>
+        Foreign,
+        /// <summary>
+        /// Indicates that the result could not be read.
+        /// </summary>
+        Unreadable
     }
 }

@@ -128,12 +128,8 @@ namespace Saesentsessis.Persistence.Storage
 			{
 				// .bak restore + stat touch the filesystem — keep them off the caller thread.
 				var length = await PersistenceTask.RunOnThreadPool(static state => PrepareRead(state), path, cancellation);
-
-				if (length <= 0)
-					return StorageReadResult.NotFound;
-
-				if (length > int.MaxValue)
-					throw new IOException($"[FileStorage] Save file too large ({length} bytes): '{path}'.");
+				if (length <= 0) return StorageReadResult.NotFound;
+				if (length > int.MaxValue) throw new IOException($"[FileStorage] Save file too large ({length} bytes): '{path}'.");
 
 				var result = new NativeArray<byte>((int)length, allocator, NativeArrayOptions.UninitializedMemory);
 				var command = new NativeArray<ReadCommand>(1, Allocator.Persistent);
@@ -244,11 +240,7 @@ namespace Saesentsessis.Persistence.Storage
 #else
 			var path = ResolvePath(key);
 
-			return PersistenceTask.RunOnThreadPool(
-				static boxed => File.Exists(boxed) || File.Exists(boxed + ".bak"),
-				path,
-				cancellation
-			);
+			return PersistenceTask.RunOnThreadPool(static boxed => File.Exists(boxed) || File.Exists(boxed + ".bak"), path, cancellation);
 #endif
 		}
 
@@ -476,8 +468,7 @@ namespace Saesentsessis.Persistence.Storage
 					// A backup with no live file is a slot that crashed mid-write. TryReadAsync
 					// restores it transparently, so it is genuinely loadable — hiding it would make
 					// a save vanish at exactly the moment someone goes looking for it.
-					if (File.Exists(file.FullName[..^BackupSuffix.Length]))
-						continue;
+					if (File.Exists(file.FullName[..^BackupSuffix.Length])) continue;
 
 					suffixLength = backupSuffix.Length;
 				}
@@ -507,14 +498,12 @@ namespace Saesentsessis.Persistence.Storage
 		{
 			// The walk is rooted at rootDirectory so this holds, but a junction or symlink inside it
 			// can surface a path that is not underneath — skip rather than produce a bogus key.
-			if (fullPath.StartsWith(rootDirectory, StringComparison.Ordinal) == false)
-				return null;
+			if (fullPath.StartsWith(rootDirectory, StringComparison.Ordinal) == false) return null;
 
 			var start = rootDirectory.Length;
 			var length = fullPath.Length - start - suffixLength;
 
-			if (length <= 0)
-				return null;
+			if (length <= 0) return null;
 
 			return string.Create(length, (fullPath, start), static (span, state) =>
 			{
@@ -578,8 +567,7 @@ namespace Saesentsessis.Persistence.Storage
 			var fullPath = Path.GetFullPath(Path.Combine(_rootDirectory, localPath));
 
 			if (fullPath.StartsWith(_rootDirectory, StringComparison.Ordinal) == false)
-				throw new InvalidPathException(
-					$"Key '{key}' resolves to '{fullPath}', which is outside the save root '{_rootDirectory}'.");
+				throw new InvalidPathException($"Key '{key}' resolves to '{fullPath}', which is outside the save root '{_rootDirectory}'.");
 
 			// Confined but not usable: a key can still normalise to a directory rather than a file.
 			// Whether it does is runtime-dependent — CoreCLR strips trailing dots, so "..." collapses
@@ -588,9 +576,7 @@ namespace Saesentsessis.Persistence.Storage
 			// alternative is an access-denied IOException from the write, which says nothing about
 			// the key that caused it. The extension check in the constructor is what makes the
 			// common route into this deterministic.
-			if (Path.GetFileName(fullPath.AsSpan()).IsEmpty)
-				throw new InvalidPathException(
-					$"Key '{key}' resolves to the directory '{fullPath}' rather than to a file.");
+			if (Path.GetFileName(fullPath.AsSpan()).IsEmpty) throw new InvalidPathException($"Key '{key}' resolves to the directory '{fullPath}' rather than to a file.");
 
 			return fullPath;
 		}
