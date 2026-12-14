@@ -42,21 +42,7 @@ namespace Sanctuary
                 // Return existing absolute instance if available
                 if (absolute != null) return absolute;
 
-                // Try to find an existing AbsoluteSaveProvider in the scene
-                if (Object.FindFirstObjectByType<AbsoluteSaveProvider>() is { } found)
-                {
-                    // Bootstrap the found global instance
-                    found.Initialize();
-
-                    // Return the absolute instance after bootstrapping
-                    return absolute;
-                }
-
-                // Create a new GameObject to hold the absolute SaveProvider
-                var container = new GameObject(k_absoluteSaveProviderName, typeof(SaveProvider));
-
-                // Bootstrap the new absolute instance
-                container.AddComponent<AbsoluteSaveProvider>().Initialize();
+                // Create the absolute SaveManager here
 
                 // Return the newly created absolute instance
                 return absolute;
@@ -78,21 +64,7 @@ namespace Sanctuary
                 // Return existing global instance if available
                 if (global != null) return global;
 
-                // Try to find an existing GlobalSaveProvider in the scene
-                if (Object.FindFirstObjectByType<GlobalSaveProvider>() is { } found)
-                {
-                    // Bootstrap the found global instance
-                    found.Initialize();
-
-                    // Return the global instance after bootstrapping
-                    return global;
-                }
-
-                // Create a new GameObject to hold the global SaveProvider
-                var container = new GameObject(k_globalSaveProviderName, typeof(SaveProvider));
-
-                // Bootstrap the new global instance
-                container.AddComponent<GlobalSaveProvider>().Initialize();
+                // Create the global SaveManager here
 
                 // Return the newly created global instance
                 return global;
@@ -119,27 +91,15 @@ namespace Sanctuary
             };
         }
 
-        /// <summary>
-        /// Sets up the SaveProvider based on the provided SaveScope, configuring it as Absolute, Global, Scene, or Temporary as appropriate.
-        /// </summary>
-        /// <param name="scope">The scope to configure the SaveProvider for.</param>
-        /// <param name="source">The source SaveController to configure.</param>
-        /// <param name="profile">The profile data to use for the configuration.</param>
-        /// <returns>True if the configuration was successful; otherwise, false.</returns>
-        public static bool SetByScope(SaveScope scope, ISaveController source)
-        {
-            switch (scope)
-            {
-                case SaveScope.Absolute:
-                    return ConfigureAsAbsolute(source);
-                case SaveScope.Global:
-                    ConfigureAsGlobal(source);
-                    return true;
-                default:
-                    Debug.LogWarning($"[Sanctuary]: SaveProvider.SetByScope: Unsupported Save Scope: {scope}");
-                    return false;
-            }
-        }
+        //public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()
+        //    .WithSerializer(new UnityJsonSerializer(true))
+        //    .WithLayout(new SingleFileSaveLayout(new FileStorage(path, TestExtension)))
+        //    .Build();
+
+        //public SaveManager CreateNewtonsoftSaveManager(string path) => new SaveManagerBuilder()
+        //    .WithSerializer(new NewtonsoftJsonSerializer(CreateNewtonsoftSettings()))
+        //    .WithLayout(new SingleFileSaveLayout(new FileStorage(path, TestExtension)))
+        //    .Build();
 
         /// <summary>
         /// Sets up this SaveProvider as the absolute instance by marking as absolute. Only one absolute instance can exist at a time.
@@ -316,19 +276,6 @@ namespace Sanctuary
         /// Clears all registered save controllers from the editor for debugging purposes.
         /// </summary>
         public static void ClearAllControllers() => ExistingControllers.Clear();
-
-        /// <summary>
-        /// Adds an Absolute SaveProvider to the scene.
-        /// </summary>
-        [MenuItem("GameObject/Save Provider/Add Absolute")]
-        private static void AddAbsolute() => new GameObject(k_absoluteSaveProviderName, typeof(AbsoluteSaveProvider));
-
-        /// <summary>
-        /// Adds a Global SaveProvider to the scene.
-        /// </summary>
-        [MenuItem("GameObject/Save Provider/Add Global")]
-        private static void AddGlobal() => new GameObject(k_globalSaveProviderName, typeof(GlobalSaveProvider));
-
 #endif
     }
 }
