@@ -256,7 +256,7 @@ namespace Saesentsessis.Persistence.Tests
 
 			var header = await browser.ReadHeaderAsync("secret");
 
-			Assert.AreEqual(SaveSlotStatus.Ok, header.Status, "The chain must reverse before the header is read.");
+			Assert.AreEqual(SaveSlotStatus.Valid, header.Status, "The chain must reverse before the header is read.");
 			Assert.AreEqual(1, header.RecordCount);
 		});
 	}

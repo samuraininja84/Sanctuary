@@ -10,8 +10,6 @@ namespace Sanctuary
     public sealed class GlobalSaveProvider : SaveControllerBase
     {
         [Header("Serializer Configuration")]
-        [Tooltip("The serializer configuration to use for saving and loading data.")]
-        [SerializeField] private SerializerConfiguration serializer;
         [Tooltip("The stream configuration to use for saving and loading data.")]
         [SerializeField] private StreamConfiguration stream;
 

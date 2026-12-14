@@ -233,7 +233,7 @@ namespace Saesentsessis.Persistence.Tests
 
 			var header = await new SaveSlotBrowser(storage, layout).ReadHeaderAsync("slot");
 
-			Assert.AreEqual(SaveSlotStatus.Ok, header.Status);
+			Assert.AreEqual(SaveSlotStatus.Valid, header.Status);
 			Assert.AreEqual(SaveEnvelope.CurrentFormatVersion, header.FormatVersion);
 			Assert.AreEqual(2, header.RecordCount);
 			Assert.AreEqual(1, header.TypeCount, "Both shards share one type.");
@@ -256,7 +256,7 @@ namespace Saesentsessis.Persistence.Tests
 
 			var header = await new SaveSlotBrowser(storage, layout).ReadHeaderAsync("slot");
 
-			Assert.AreEqual(SaveSlotStatus.Ok, header.Status);
+			Assert.AreEqual(SaveSlotStatus.Valid, header.Status);
 			Assert.AreEqual(1, header.RecordCount);
 		});
 
@@ -312,7 +312,7 @@ namespace Saesentsessis.Persistence.Tests
 
 			var header = await new SaveSlotBrowser(storage, layout).ReadHeaderAsync("slot");
 
-			Assert.AreEqual(SaveSlotStatus.Ok, header.Status, "The rest of the header is still valid.");
+			Assert.AreEqual(SaveSlotStatus.Valid, header.Status, "The rest of the header is still valid.");
 			Assert.IsFalse(header.HasTimestamp, "A tick count no date can hold reads as absent.");
 			Assert.DoesNotThrow(() => _ = header.WrittenUtc, "Formatting it must not throw.");
 			Assert.AreEqual(DateTime.MinValue, header.WrittenUtc);

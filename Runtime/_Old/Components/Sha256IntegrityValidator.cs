@@ -31,7 +31,7 @@ namespace Sanctuary
         public IntegrityResult Validate(byte[] rawFile) 
         {
             // If the file is null or empty, return an integrity failure indicating that the file is empty.
-            if (rawFile == null || rawFile.Length == 0) return IntegrityResult.Fail(IntegrityFailureReason.EmptyFile);
+            if (rawFile == null || rawFile.Length == 0) return IntegrityResult.Fail(IntegrityFailureReason.Missing);
 
             // Initialize a SaveEnvelope variable to hold the deserialized data.
             SaveEnvelope envelope;
@@ -48,14 +48,14 @@ namespace Sanctuary
             catch 
             {
                 // If deserialization fails, return an integrity failure indicating that the format is unreadable.
-                return IntegrityResult.Fail(IntegrityFailureReason.UnreadableFormat);
+                return IntegrityResult.Fail(IntegrityFailureReason.Unreadable);
             }
 
             // If the envelope is null after deserialization, return an integrity failure indicating that the file is incomplete.
             if (envelope == null) return IntegrityResult.Fail(IntegrityFailureReason.IncompleteFile);
 
             // If the checksum is null or empty, return an integrity failure indicating that the checksum is missing.
-            if (string.IsNullOrEmpty(envelope.Checksum)) return IntegrityResult.Fail(IntegrityFailureReason.MissingChecksum);
+            if (string.IsNullOrEmpty(envelope.Checksum)) return IntegrityResult.Fail(IntegrityFailureReason.Foreign);
             
             // If the data is null or empty, return an integrity failure indicating that the file is incomplete.
             if (envelope.Data == null) return IntegrityResult.Fail(IntegrityFailureReason.IncompleteFile);
@@ -70,7 +70,7 @@ namespace Sanctuary
             if (!string.Equals(computed, envelope.Checksum, StringComparison.OrdinalIgnoreCase)) 
             {
                 // If the checksums do not match, return an integrity failure indicating a checksum mismatch.
-                return IntegrityResult.Fail(IntegrityFailureReason.ChecksumMismatch);
+                return IntegrityResult.Fail(IntegrityFailureReason.Corrupted);
             }
 
             // If all checks pass, return a valid integrity result.
