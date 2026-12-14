@@ -17,37 +17,32 @@ namespace Sanctuary.Tests
         public const string TestRegistryFile = "test";
         public const string TestExtension = ".sav";
         public const int BenchmarkIterations = 100;
+        public static string DefaultPath => System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
+
+        private Newtonsoft.Json.JsonSerializerSettings CreateNewtonsoftSettings()
+        {
+            return new()
+            {
+                TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto,
+                Formatting = Newtonsoft.Json.Formatting.Indented,
+                NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
+            };
+        }
+
+        public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()
+            .WithSerializer(new UnityJsonSerializer(true))
+            .WithLayout(new SingleFileSaveLayout(new FileStorage(path, TestExtension)))
+            .Build();
+
+        public SaveManager CreateNewtonsoftSaveManager(string path) => new SaveManagerBuilder()
+            .WithSerializer(new NewtonsoftJsonSerializer(CreateNewtonsoftSettings()))
+            .WithLayout(new SingleFileSaveLayout(new FileStorage(path, TestExtension)))
+            .Build();
 
         [Test]
         public async Task TestSerialization()
         {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(), layout);
-
-            var store = new ShardStore();
-            var playerId = Guid.NewGuid();
-            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
-
-            await manager.SaveAsync("slot-1", store);
-
-            var loaded = await manager.LoadAsStoreAsync("slot-1");
-            loaded.TryGet<PlayerShard>(playerId, out var player);
-
-            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
-
-            // Delete the save slot after testing
-            await manager.DeleteAsync("slot-1");
-        }
-
-        [Test]
-        public async Task TestNewtonsoftSerialization()
-        {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new NewtonsoftJsonSerializer(), layout);
+            var manager = CreateUnitySaveManager(DefaultPath);
 
             var store = new ShardStore();
             var playerId = Guid.NewGuid();
@@ -67,10 +62,7 @@ namespace Sanctuary.Tests
         [Test]
         public async Task TestDeterministicSerialization()
         {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(true), layout);
+            var manager = CreateUnitySaveManager(DefaultPath);
 
             var store = new ShardStore();
             var playerId = SerializableGuidExtensions.Compute("player-1");
@@ -88,12 +80,44 @@ namespace Sanctuary.Tests
         }
 
         [Test]
+        public async Task TestNewtonsoftSerialization()
+        {
+            var manager = CreateNewtonsoftSaveManager(DefaultPath);
+
+            var store = new ShardStore();
+            var playerId = Guid.NewGuid();
+            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
+
+            await manager.SaveAsync("slot-1", store);
+
+            var loaded = await manager.LoadAsStoreAsync("slot-1");
+            loaded.TryGet<PlayerShard>(playerId, out var player);
+
+            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
+
+            // Delete the save slot after testing
+            await manager.DeleteAsync("slot-1");
+        }
+
+        [Test]
+        public async Task TestDeterministicNewtonsoftSerialization()
+        {
+            var manager = CreateNewtonsoftSaveManager(DefaultPath);
+            var store = new ShardStore();
+            var playerId = SerializableGuidExtensions.Compute("player-1");
+            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
+            await manager.SaveAsync("slot-1", store);
+            var loaded = await manager.LoadAsStoreAsync("slot-1");
+            loaded.TryGet<PlayerShard>(playerId, out var player);
+            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
+            // Delete the save slot after testing
+            await manager.DeleteAsync("slot-1");
+        }
+
+        [Test]
         public async Task TestBulkSerialization()
         {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(true), layout);
+            var manager = CreateUnitySaveManager(DefaultPath);
 
             var store = new ShardStore();
             var ids = new Guid[BenchmarkIterations];
@@ -117,12 +141,35 @@ namespace Sanctuary.Tests
         }
 
         [Test]
+        public async Task TestBulkDeterministicSerialization()
+        {
+            var manager = CreateUnitySaveManager(DefaultPath);
+
+            var store = new ShardStore();
+            var ids = new SerializableGuid[BenchmarkIterations];
+            for (int i = 0; i < BenchmarkIterations; i++)
+            {
+                ids[i] = SerializableGuidExtensions.Compute($"player-{i}");
+                store.Add(new PlayerShard(ids[i]) { level = i, health = 100.0f * i });
+            }
+
+            await manager.SaveAsync($"slot-1", store);
+            Debug.Log($"Saved {BenchmarkIterations} PlayerShard instances to slot-1.\n");
+            var loaded = await manager.LoadAsStoreAsync($"slot-1");
+
+            for (int i = 0; i < BenchmarkIterations; i++)
+            {
+                loaded.TryGet<PlayerShard>(ids[i], out var player);
+                Debug.Log($"Loaded PlayerShard: Level={player?.level}, Health={player?.health} | Completed iteration {i + 1}/{BenchmarkIterations}");
+            }
+
+            await manager.DeleteAsync($"slot-1");
+        }
+
+        [Test]
         public async Task TestBulkNewtonsoftSerialization()
         {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new NewtonsoftJsonSerializer(), layout);
+            var manager = CreateNewtonsoftSaveManager(DefaultPath);
 
             var store = new ShardStore();
             var ids = new Guid[BenchmarkIterations];
@@ -146,13 +193,9 @@ namespace Sanctuary.Tests
         }
 
         [Test]
-        public async Task TestBulkDeterministicSerialization()
+        public async Task TestBulkDeterministicNewtonsoftSerialization()
         {
-            var path = System.IO.Path.Combine(Application.persistentDataPath, TestFolderName);
-            var storage = new FileStorage(path, TestExtension); // Application.persistentDataPath
-            var layout = new SingleFileSaveLayout(storage);     // one checksummed file per slot
-            var manager = new SaveManager(new UnityJsonSerializer(true), layout);
-
+            var manager = CreateNewtonsoftSaveManager(DefaultPath);
             var store = new ShardStore();
             var ids = new SerializableGuid[BenchmarkIterations];
             for (int i = 0; i < BenchmarkIterations; i++)
@@ -160,17 +203,14 @@ namespace Sanctuary.Tests
                 ids[i] = SerializableGuidExtensions.Compute($"player-{i}");
                 store.Add(new PlayerShard(ids[i]) { level = i, health = 100.0f * i });
             }
-
             await manager.SaveAsync($"slot-1", store);
             Debug.Log($"Saved {BenchmarkIterations} PlayerShard instances to slot-1.\n");
             var loaded = await manager.LoadAsStoreAsync($"slot-1");
-
             for (int i = 0; i < BenchmarkIterations; i++)
             {
                 loaded.TryGet<PlayerShard>(ids[i], out var player);
                 Debug.Log($"Loaded PlayerShard: Level={player?.level}, Health={player?.health} | Completed iteration {i + 1}/{BenchmarkIterations}");
             }
-
             await manager.DeleteAsync($"slot-1");
         }
 
