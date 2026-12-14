@@ -5,16 +5,17 @@
         "Sanctuary",
         "Unity.Burst",
         "Unity.Mathematics",
-        "Unity.Collections",
-        "UniTask"
+        "Unity.Collections"
     ],
     "includePlatforms": [
         "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "UniTask.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [

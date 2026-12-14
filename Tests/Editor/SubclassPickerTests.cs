@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
+using Sanctuary.Editor.Attributes;
 using Saesentsessis.Persistence.Configuration.Layout;
 using Saesentsessis.Persistence.Configuration.Storage;
 using Saesentsessis.Persistence.Configuration.Storage.Transforms;
-using Sanctuary.Editor.Attributes;
-using UnityEngine;
 
 namespace Saesentsessis.Persistence.EditorTests
 {

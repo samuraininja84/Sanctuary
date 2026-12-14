@@ -6,7 +6,6 @@
         "Unity.Collections",
         "Unity.Mathematics",
         "UnityEngine.TestRunner",
-        "UniTask",
         "Sanctuary",
         "Sanctuary.Newtonsoft",
         "Saesentsessis.Persistence.MessagePack",
@@ -22,8 +21,9 @@
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Newtonsoft.Json.dll",
         "System.Text.Json.dll",
+        "Newtonsoft.Json.dll",
+        "UniTask.dll",
         "MessagePack.dll",
         "MessagePack.Annotations.dll",
         "MemoryPack.Core.dll",
