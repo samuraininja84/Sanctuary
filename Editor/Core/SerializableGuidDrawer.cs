@@ -1,22 +1,19 @@
-﻿using System;
+using System;
 using Saesentsessis.Persistence.Core;
 using UnityEditor;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Editor.Core
+namespace Sanctuary.Editor.Core
 {
 	[CustomPropertyDrawer(typeof(SerializableGuid))]
 	public class SerializableGuidDrawer : PropertyDrawer
 	{
 		private const string RegenerateSymbol = "\u21BA";
 		private const string CopySymbol = "\U0001f4cb";
-		
-		public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
-		{
-			return EditorGUIUtility.singleLineHeight;
-		}
 
-		public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+        public override float GetPropertyHeight(SerializedProperty property, GUIContent label) => EditorGUIUtility.singleLineHeight;
+
+        public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
 		{
 			EditorGUI.BeginProperty(position, label, property);
 			
@@ -24,13 +21,11 @@ namespace Saesentsessis.Persistence.Editor.Core
 
 			position = EditorGUI.PrefixLabel(position, label);
 			
-			if (DrawButtonToTheRight(ref position, RegenerateSymbol, "Generate new GUID."))
-				property.boxedValue = (SerializableGuid)Guid.NewGuid();
+			if (DrawButtonToTheRight(ref position, RegenerateSymbol, "Generate new GUID.")) property.boxedValue = (SerializableGuid)Guid.NewGuid();
 			
 			var guidString = guid.ToString();
 			
-			if (DrawButtonToTheRight(ref position, CopySymbol, "Copy to Clipboard."))
-				EditorGUIUtility.systemCopyBuffer = guidString;
+			if (DrawButtonToTheRight(ref position, CopySymbol, "Copy to Clipboard.")) EditorGUIUtility.systemCopyBuffer = guidString;
 			
 			EditorGUI.SelectableLabel(position, guidString);
 			

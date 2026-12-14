@@ -1,8 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 using Sanctuary.Extensions;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Core
 {
     public class CreateSaveDataWindow : ScriptableWizard
     {

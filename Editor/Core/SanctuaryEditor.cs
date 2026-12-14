@@ -1,12 +1,14 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Stores;
+using Sanctuary.Editor.Attributes;
+using Sanctuary.Editor.Extensions;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Core
 {
     /// <summary>
     /// The Sanctuary Editor Window allows you to inspect and manage save data

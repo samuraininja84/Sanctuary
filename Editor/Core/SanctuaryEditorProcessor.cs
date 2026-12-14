@@ -1,7 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
+using Sanctuary.Editor.Attributes;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Core
 {
     /// <summary>
     /// The SanctuaryEditorProcessor class handles loading and saving save data when entering and exiting Play Mode in the Unity Editor.

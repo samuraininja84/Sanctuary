@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Extensions
 {
     public static class EventInputs
     {

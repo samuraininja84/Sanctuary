@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using Sanctuary.Attributes;
+using Sanctuary.Editor.Attributes;
 
 using Object = UnityEngine.Object;
 

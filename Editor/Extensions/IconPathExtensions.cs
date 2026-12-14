@@ -1,7 +1,7 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEngine;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Extensions
 {
     /// <summary>
     /// Extension methods for constructing file paths to icons used in the Sanctuary editor.

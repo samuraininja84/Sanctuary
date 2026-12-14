@@ -1,8 +1,9 @@
 ﻿using UnityEditor;
 using UnityEngine;
 using Sanctuary.Attributes;
+using Sanctuary.Editor.Extensions;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Attributes
 {
     /// <summary>
     /// Drawer for properties marked with the ObjectLocationAttribute.

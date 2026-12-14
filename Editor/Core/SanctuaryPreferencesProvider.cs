@@ -1,8 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor;
 
-namespace Sanctuary.Editor
+namespace Sanctuary.Editor.Core
 {
     /// <summary>
     /// A settings provider for Sanctuary preferences, allowing users to configure load and save options in the Unity Editor.
