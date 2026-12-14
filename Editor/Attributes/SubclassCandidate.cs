@@ -1,7 +1,7 @@
 using System;
 using UnityEditor;
 
-namespace Saesentsessis.Persistence.Editor.Attributes
+namespace Sanctuary.Editor.Attributes
 {
 	/// <summary>
 	/// One selectable implementation, with its presentation precomputed.

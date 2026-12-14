@@ -1242,7 +1242,7 @@ namespace Sanctuary.Editor
                     // Format the data as pretty-printed JSON if possible
                     if (!_formattedData.TryGetValue(value, out var formatted))
                     {
-#if UNITY_NEWTONSOFT_JSON
+#if PERSISTENCE_HAS_NEWTONSOFT
                         try
                         {
                             // Pretty-print the JSON data

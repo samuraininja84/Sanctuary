@@ -8,7 +8,7 @@ using Sanctuary.Attributes;
 
 using Object = UnityEngine.Object;
 
-namespace Sanctuary.Editor 
+namespace Sanctuary.Editor
 {
     /// <summary>
     /// This class processes asset modifications to apply location attributes before saving.

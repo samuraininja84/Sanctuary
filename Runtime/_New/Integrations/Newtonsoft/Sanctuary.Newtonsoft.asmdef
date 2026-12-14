@@ -1,10 +1,10 @@
 {
-    "name": "Saesentsessis.Persistence.Newtonsoft",
+    "name": "Sanctuary.Newtonsoft",
     "rootNamespace": "",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
         "Unity.Collections",
-        "Newtonsoft.Json"
+        "Newtonsoft.Json",
+        "Sanctuary"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

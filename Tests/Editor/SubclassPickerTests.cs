@@ -4,7 +4,7 @@ using NUnit.Framework;
 using Saesentsessis.Persistence.Configuration.Layout;
 using Saesentsessis.Persistence.Configuration.Storage;
 using Saesentsessis.Persistence.Configuration.Storage.Transforms;
-using Saesentsessis.Persistence.Editor.Attributes;
+using Sanctuary.Editor.Attributes;
 using UnityEngine;
 
 namespace Saesentsessis.Persistence.EditorTests

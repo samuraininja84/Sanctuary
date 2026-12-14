@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Editor.Attributes
+namespace Sanctuary.Editor.Attributes
 {
 	/// <summary>
 	/// Searchable type chooser shown by <see cref="SubclassPickerDrawer"/>, grouped by the trailing

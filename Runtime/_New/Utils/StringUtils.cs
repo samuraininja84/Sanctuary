@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Saesentsessis.Persistence.Utils
 {
-	internal static partial class StringUtils
+    internal static partial class StringUtils
 	{
 		/// <summary>
 		/// A helper functions that searches a keyword inside unity symbols string,

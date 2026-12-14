@@ -1,8 +1,8 @@
 {
-    "name": "Saesentsessis.Persistence.CloudSave",
+    "name": "Sanctuary.CloudSave",
     "rootNamespace": "",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
+        "Sanctuary",
         "UniTask",
         "Unity.Collections",
         "Unity.Services.Core",

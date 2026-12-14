@@ -1,11 +1,13 @@
 {
-    "name": "Saesentsessis.Persistence.Editor.Tests",
+    "name": "Sanctuary.Editor.Tests",
     "rootNamespace": "",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Saesentsessis.Persistence.Runtime",
-        "Saesentsessis.Persistence.Editor"
+        "Sanctuary",
+        "Sanctuary.Newtonsoft",
+        "Sanctuary.Editor",
+        "UniTask"
     ],
     "includePlatforms": [
         "Editor"
@@ -14,12 +16,19 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.nuget.newtonsoft-json",
+            "expression": "3.0.0",
+            "define": "UNITY_NEWTONSOFT_JSON"
+        }
+    ],
     "noEngineReferences": false
 }

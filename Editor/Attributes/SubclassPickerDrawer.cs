@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Editor.Attributes
+namespace Sanctuary.Editor.Attributes
 {
 	/// <summary>
 	/// Draws a type picker over a <c>[SerializeReference]</c> field marked with

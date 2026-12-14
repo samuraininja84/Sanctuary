@@ -1,20 +1,20 @@
 {
-    "name": "Saesentsessis.Persistence.Tests",
+    "name": "Sanctuary.Tests",
     "rootNamespace": "",
     "references": [
         "Unity.Burst",
         "Unity.Collections",
         "Unity.Mathematics",
         "UnityEngine.TestRunner",
-        "Saesentsessis.Persistence.Runtime",
-        "Saesentsessis.Persistence.Newtonsoft",
+        "UniTask",
+        "Sanctuary",
+        "Sanctuary.Newtonsoft",
         "Saesentsessis.Persistence.MessagePack",
         "Saesentsessis.Persistence.MemoryPack",
         "Saesentsessis.Persistence.ProtobufNet",
         "Saesentsessis.Persistence.SystemTextJson",
         "Saesentsessis.Persistence.LZ4",
-        "Saesentsessis.Persistence.Zstd",
-        "UniTask"
+        "Saesentsessis.Persistence.Zstd"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

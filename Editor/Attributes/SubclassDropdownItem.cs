@@ -1,6 +1,6 @@
 using UnityEditor.IMGUI.Controls;
 
-namespace Saesentsessis.Persistence.Editor.Attributes
+namespace Sanctuary.Editor.Attributes
 {
 	/// <summary>
 	/// Dropdown row that carries the type it selects.

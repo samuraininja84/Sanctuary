@@ -3,7 +3,7 @@ using Saesentsessis.Persistence.Attributes;
 using UnityEditor;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Editor.Attributes
+namespace Sanctuary.Editor.Attributes
 {
 	/// <summary>
 	/// Draws a <see cref="SystemPathAttribute"/> string as a text field with a browse button.
