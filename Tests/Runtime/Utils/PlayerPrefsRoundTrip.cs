@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The one assertion every platform reader must satisfy: a key written through PlayerPrefs is

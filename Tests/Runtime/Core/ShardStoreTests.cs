@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class ShardStoreTests
 	{

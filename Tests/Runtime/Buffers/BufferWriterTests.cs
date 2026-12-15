@@ -1,9 +1,9 @@
 using System;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
+using Sanctuary.Buffers;
 using Unity.Collections;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class BufferWriterTests
 	{

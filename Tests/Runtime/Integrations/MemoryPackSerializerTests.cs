@@ -1,12 +1,12 @@
 #if PERSISTENCE_HAS_MEMORYPACK
 using MemoryPack;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Serialization.MemoryPack;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Serialization;
+using Sanctuary.Serialization.MemoryPack;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The MemoryPack sample against the shared <see cref="SerializerContractTests"/> suite. This is

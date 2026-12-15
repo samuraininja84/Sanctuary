@@ -1,12 +1,12 @@
 using System;
 using System.Buffers.Binary;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Layout;
 using Unity.Collections.LowLevel.Unsafe;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class CodecTests
 	{

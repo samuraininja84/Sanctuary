@@ -2,17 +2,17 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
-using SampleTask = Cysharp.Threading.Tasks.UniTask<System.ValueTuple<Saesentsessis.Persistence.Tests.MemoryStorage, Saesentsessis.Persistence.SaveManager>>;
+using SampleTask = Cysharp.Threading.Tasks.UniTask<System.ValueTuple<Sanctuary.Tests.MemoryStorage, Sanctuary.SaveManager>>;
 #else
-using SampleTask = System.Threading.Tasks.Task<System.ValueTuple<Saesentsessis.Persistence.Tests.MemoryStorage, Saesentsessis.Persistence.SaveManager>>;
+using SampleTask = System.Threading.Tasks.Task<System.ValueTuple<Sanctuary.Tests.MemoryStorage, Sanctuary.SaveManager>>;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class SingleFileCorruptionTests
 	{

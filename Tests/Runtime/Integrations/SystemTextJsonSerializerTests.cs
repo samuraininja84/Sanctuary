@@ -3,11 +3,11 @@ using System;
 using System.Text;
 using System.Text.Json.Serialization;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Serialization.SystemTextJson;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Serialization.SystemTextJson;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The System.Text.Json sample against the shared <see cref="SerializerContractTests"/> suite.

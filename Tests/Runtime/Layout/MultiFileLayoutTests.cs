@@ -3,22 +3,22 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using Unity.Collections;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.StorageReadResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using StorageReadTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = System.Threading.Tasks.Task<Sanctuary.Core.StorageReadResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class MultiFileLayoutTests
 	{

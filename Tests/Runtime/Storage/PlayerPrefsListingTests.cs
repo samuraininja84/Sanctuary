@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage;
+using Sanctuary.Core;
+using Sanctuary.Storage;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// <see cref="PlayerPrefsStorage"/>'s own listing behaviour — the decisions it makes before any

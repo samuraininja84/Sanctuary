@@ -2,13 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The contract every <see cref="ISerializer"/> has to satisfy to be usable by this pipeline,

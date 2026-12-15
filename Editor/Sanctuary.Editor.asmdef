@@ -1,0 +1,29 @@
+{
+    "name": "Sanctuary.Editor",
+    "rootNamespace": "Sanctuary.Editor",
+    "references": [
+        "Sanctuary",
+        "Unity.Burst",
+        "Unity.Mathematics",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "UniTask.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.cysharp.unitask",
+            "expression": "2.0.0",
+            "define": "PERSISTENCE_HAS_UNITASK"
+        }
+    ],
+    "noEngineReferences": false
+}

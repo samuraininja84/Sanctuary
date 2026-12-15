@@ -1,8 +1,8 @@
 using System;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class SerializableGuidTests
 	{

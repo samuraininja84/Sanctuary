@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The Apple property-list parser behind the macOS reader, exercised on whatever machine is

@@ -4,28 +4,28 @@ using System.Buffers.Binary;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Storage;
+using Sanctuary.Storage.Transforms;
+using Sanctuary.Threading;
 using Unity.Collections;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
 using ByteArrayTask = Cysharp.Threading.Tasks.UniTask<byte[]>;
-using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.StorageReadResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
 using ByteArrayTask = System.Threading.Tasks.Task<byte[]>;
-using StorageReadTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = System.Threading.Tasks.Task<Sanctuary.Core.StorageReadResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class TransformStorageTests
 	{

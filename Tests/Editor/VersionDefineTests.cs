@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 
-namespace Saesentsessis.Persistence.Editor.Tests
+namespace Sanctuary.Editor.Tests
 {
 	/// <summary>
 	/// Version gates on optional packages. A gate set too low turns an incompatible install into a compile
@@ -11,8 +11,8 @@ namespace Saesentsessis.Persistence.Editor.Tests
 	/// </summary>
 	public class VersionDefineTests
 	{
-		[TestCase("Saesentsessis.Persistence.CloudSave")]
-		[TestCase("Saesentsessis.Persistence.Runtime")]
+		[TestCase("Sanctuary.CloudSave")]
+		[TestCase("Sanctuary.Runtime")]
 		public void CloudSaveGate_RequiresTheVersionWithPlayerFiles(string assembly)
 		{
 			// CloudSaveStorage calls CloudSaveService.Instance.Files.Player (SaveAsync with a Stream among

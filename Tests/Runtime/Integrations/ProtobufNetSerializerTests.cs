@@ -1,12 +1,12 @@
 #if PERSISTENCE_HAS_PROTOBUF
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Serialization.ProtobufNet;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Serialization;
+using Sanctuary.Serialization.ProtobufNet;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The protobuf-net sample against the shared <see cref="SerializerContractTests"/> suite. Unlike

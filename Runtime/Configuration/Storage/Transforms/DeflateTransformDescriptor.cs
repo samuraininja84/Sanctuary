@@ -1,0 +1,16 @@
+using System;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
+using UnityEngine;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
+
+namespace Sanctuary.Configuration.Storage.Transforms
+{
+	[Serializable]
+	public sealed class DeflateTransformDescriptor : ITransformDescriptor
+	{
+		[SerializeField] private CompressionLevel compressionLevel;
+
+        public IStorageTransform Create() => new DeflateTransform(compressionLevel);
+    }
+}

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The Unity preferences XML parser behind the Linux reader. Ungated for the same reason as

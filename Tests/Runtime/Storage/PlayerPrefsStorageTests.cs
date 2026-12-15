@@ -2,15 +2,15 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Storage;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Storage;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// Reads and writes through the real <see cref="PlayerPrefs"/> store. Every key carries a

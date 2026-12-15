@@ -5,15 +5,15 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Import;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Core;
+using Sanctuary.Import;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Threading;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class ShardImportTests
 	{

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-namespace Sanctuary
+namespace Sanctuary.Core
 {
     /// <summary>
     /// A basic implementation of <see cref="ISaveData"/> that uses JSON

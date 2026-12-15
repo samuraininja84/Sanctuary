@@ -2,10 +2,10 @@ using System;
 using System.Collections;
 using System.Threading;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Storage;
+using Sanctuary.Storage.Transforms;
 using Unity.Collections;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
@@ -16,7 +16,7 @@ using TaskType = System.Threading.Tasks.Task;
 using ByteArrayTask = System.Threading.Tasks.Task<byte[]>;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// What every <see cref="IStorageTransform"/> must do, regardless of what it actually does to the

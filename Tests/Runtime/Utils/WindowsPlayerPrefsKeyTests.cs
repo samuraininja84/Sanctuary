@@ -1,8 +1,8 @@
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// Registry value name → storage key. This is the step that silently drops saves when it is

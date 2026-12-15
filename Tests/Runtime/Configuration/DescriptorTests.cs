@@ -5,19 +5,19 @@ using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Configuration.Layout;
-using Saesentsessis.Persistence.Configuration.Storage;
-using Saesentsessis.Persistence.Configuration.Storage.Transforms;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Buffers;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
+using Sanctuary.Configuration.Storage.Transforms;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Storage;
+using Sanctuary.Storage.Transforms;
 using Unity.Collections;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// Descriptors are what the Save Viewer and inspector-configured games build their backends

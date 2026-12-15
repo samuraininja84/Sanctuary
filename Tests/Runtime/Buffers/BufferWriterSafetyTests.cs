@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Buffers;
+using Sanctuary.Storage.Transforms;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The contracts the buffer writers are relied on for elsewhere: <c>clearOnRelease</c> keeps

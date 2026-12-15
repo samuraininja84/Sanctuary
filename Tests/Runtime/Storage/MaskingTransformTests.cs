@@ -1,14 +1,14 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Storage;
+using Sanctuary.Storage.Transforms;
 using Unity.Collections;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// <see cref="XorTransform"/> against the shared contract, plus what is specific to it: a

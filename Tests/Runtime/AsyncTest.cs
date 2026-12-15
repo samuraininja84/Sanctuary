@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// Bridges an async test body to the <c>[UnityTest]</c> <see cref="IEnumerator"/> contract for
