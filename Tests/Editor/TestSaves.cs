@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using NUnit.Framework;
-using Sanctuary;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;

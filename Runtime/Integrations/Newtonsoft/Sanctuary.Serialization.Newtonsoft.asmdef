@@ -1,5 +1,5 @@
 {
-    "name": "Sanctuary.Newtonsoft",
+    "name": "Sanctuary.Serialization.Newtonsoft",
     "rootNamespace": "",
     "references": [
         "Unity.Collections",
@@ -9,8 +9,10 @@
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": true,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [
         "PERSISTENCE_HAS_NEWTONSOFT"

@@ -7,7 +7,7 @@
         "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "Sanctuary",
-        "Sanctuary.Newtonsoft",
+        "Sanctuary.Serialization.Newtonsoft",
         "Saesentsessis.Persistence.MessagePack",
         "Saesentsessis.Persistence.MemoryPack",
         "Saesentsessis.Persistence.ProtobufNet",

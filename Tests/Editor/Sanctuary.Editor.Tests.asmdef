@@ -5,8 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Sanctuary",
-        "Sanctuary.Newtonsoft",
-        "Sanctuary.Editor"
+        "Sanctuary.Editor",
+        "Sanctuary.Serialization.Newtonsoft"
     ],
     "includePlatforms": [
         "Editor"
