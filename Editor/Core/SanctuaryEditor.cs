@@ -4,7 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
-using Sanctuary.Stores;
+using Sanctuary.Core;
 using Sanctuary.Samples.Provider;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
@@ -24,11 +24,11 @@ namespace Sanctuary.Editor.Core
         private static SaveManager[] saveManagers = Array.Empty<SaveManager>();
 
         // Registered stores
-        private static Dictionary<SaveManager, List<ISaveHandler>> registeredStores = new();
-        private static Dictionary<SaveManager, bool> controllerFoldouts = new();
+        private static readonly Dictionary<SaveManager, List<ISaveHandler>> registeredStores = new();
+        private static readonly Dictionary<SaveManager, bool> controllerFoldouts = new();
 
         // Registered saves
-        private static Dictionary<SaveSlotBrowser, SaveManager> registry = new();
+        private static readonly Dictionary<SaveSlotBrowser, SaveManager> registry = new();
 
         // Data caches
         private static readonly Dictionary<string, string> _formattedData = new();

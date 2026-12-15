@@ -1,4 +1,4 @@
-﻿namespace Sanctuary.Stores
+﻿namespace Sanctuary.Core
 {
     /// <summary>
     /// An interface with callbacks for saving and loading.
@@ -7,6 +7,7 @@
     /// Objects implementing this interface should be registered with <see cref="SaveStoreRegistry"/>.
     /// It can be done manually, by adding the <see cref="SaveStoreDispatcher"/> component to the same game object, or by saving directly via <see cref="SaveStoreRegistry"/> methods.
     /// </remarks>
+    [System.Obsolete("This interface needs work for the new save system. It will be replaced with IDataShard once I've resolved the editor issues.")]
     public interface ISaveHandler 
     {
         /// <summary>

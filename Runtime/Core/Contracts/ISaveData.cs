@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
 
-namespace Sanctuary
+namespace Sanctuary.Core
 {
     /// <summary>
     /// A common interface for representing the save data.
     /// </summary>
+    [System.Obsolete("This interface is deprecated. To be replaced with IDataShard once I've resolved the editor issues.")]
     public interface ISaveData 
     {
         /// <summary>
