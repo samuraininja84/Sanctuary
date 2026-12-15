@@ -24,7 +24,7 @@ namespace Sanctuary.Editor.Core
         private static SaveManager[] saveManagers = Array.Empty<SaveManager>();
 
         // Registered stores
-        private static Dictionary<SaveManager, List<ISaveStore>> registeredStores = new();
+        private static Dictionary<SaveManager, List<ISaveHandler>> registeredStores = new();
         private static Dictionary<SaveManager, bool> controllerFoldouts = new();
 
         // Registered saves
@@ -787,16 +787,16 @@ namespace Sanctuary.Editor.Core
             return slots;
         }
 
-        private void Register(ISaveStore store, SaveManager controller)
+        private void Register(ISaveHandler store, SaveManager controller)
         {
             // Check if the controller is already registered in the dictionary, if not, add it with an empty list of stores
-            if (!registeredStores.ContainsKey(controller)) registeredStores[controller] = new List<ISaveStore>();
+            if (!registeredStores.ContainsKey(controller)) registeredStores[controller] = new List<ISaveHandler>();
 
             // Add the store to the list of stores for the specified controller
             registeredStores[controller].Add(store);
         }
 
-        private void Unregister(ISaveStore store)
+        private void Unregister(ISaveHandler store)
         {
             // Iterate through the registered stores dictionary to find the controller associated with the store to be unregistered
             foreach (var kvp in registeredStores)
@@ -816,10 +816,10 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        private static Dictionary<SaveManager, List<ISaveStore>> Convert(Dictionary<ISaveStore, SaveManager> source)
+        private static Dictionary<SaveManager, List<ISaveHandler>> Convert(Dictionary<ISaveHandler, SaveManager> source)
         {
             // Create a new dictionary to hold the converted data
-            var target = new Dictionary<SaveManager, List<ISaveStore>>();
+            var target = new Dictionary<SaveManager, List<ISaveHandler>>();
 
             // Sort the source dictionary by the controller's name and the list of stores for each controller by the store's name
             var sortedSource = source.OrderBy(kvp => kvp.Key.Source.name).ToList();
@@ -832,7 +832,7 @@ namespace Sanctuary.Editor.Core
                 var controller = kvp.Value;
 
                 // Check if the controller is already registered in the target dictionary, if not, add it with an empty list of stores
-                if (!target.ContainsKey(controller)) target[controller] = new List<ISaveStore>();
+                if (!target.ContainsKey(controller)) target[controller] = new List<ISaveHandler>();
 
                 // Add the store to the list of stores for the specified controller in the target dictionary
                 target[controller].Add(store);
