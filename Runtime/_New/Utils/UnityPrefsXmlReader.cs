@@ -2,7 +2,7 @@ using System;
 using System.Buffers;
 using System.Text;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Extracts key names from the XML preferences file Unity writes on Linux: a

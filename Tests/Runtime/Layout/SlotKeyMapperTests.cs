@@ -6,27 +6,27 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Storage;
+using Sanctuary.Storage.Transforms;
+using Sanctuary.Threading;
 using Unity.Collections;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
 using IntTask = Cysharp.Threading.Tasks.UniTask<int>;
-using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.StorageReadResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
 using IntTask = System.Threading.Tasks.Task<int>;
-using StorageReadTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = System.Threading.Tasks.Task<Sanctuary.Core.StorageReadResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>Slot mapping is pure and synchronous, so it needs no async plumbing to pin down.</summary>
 	public class SlotKeyMapperTests

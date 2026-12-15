@@ -13,7 +13,7 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 #endif
 
-namespace Saesentsessis.Persistence.Threading
+namespace Sanctuary.Threading
 {
 	/// <summary>
 	/// Process-wide lock over a storage resource, keyed by the resource's own identity rather than

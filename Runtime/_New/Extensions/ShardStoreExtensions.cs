@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 #if PERSISTENCE_HAS_UNITASK
-using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.ShardStore>;
+using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
 #else
-using ShardStoreTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.ShardStore>;
+using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 #endif
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	public static class ShardStoreExtensions
 	{

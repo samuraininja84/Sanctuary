@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Unity.Collections;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	/// <summary>
 	/// Everything a layout read produces: the decoded envelope, one contiguous

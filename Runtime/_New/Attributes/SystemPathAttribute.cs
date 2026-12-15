@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Attributes
+namespace Sanctuary.Attributes
 {
 	/// <summary>
 	/// Draws a string field as a filesystem path with a browse button beside it.

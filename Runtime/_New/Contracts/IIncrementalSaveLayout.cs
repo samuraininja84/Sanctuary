@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Optional capability: an incremental <see cref="ISaveLayout"/> that can report which shard

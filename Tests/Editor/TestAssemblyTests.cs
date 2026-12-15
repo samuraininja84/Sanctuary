@@ -2,7 +2,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 
-namespace Saesentsessis.Persistence.Editor.Tests
+namespace Sanctuary.Editor.Tests
 {
 	/// <summary>
 	/// The package's test assemblies must compile only where tests are wanted. Without the
@@ -11,8 +11,8 @@ namespace Saesentsessis.Persistence.Editor.Tests
 	/// </summary>
 	public class TestAssemblyTests
 	{
-		[TestCase("Saesentsessis.Persistence.Tests")]
-		[TestCase("Saesentsessis.Persistence.Editor.Tests")]
+		[TestCase("Sanctuary.Tests")]
+		[TestCase("Sanctuary.Editor.Tests")]
 		public void TestAssembly_CompilesOnlyWhenTestsAreIncluded(string assembly)
 		{
 			string path = null;

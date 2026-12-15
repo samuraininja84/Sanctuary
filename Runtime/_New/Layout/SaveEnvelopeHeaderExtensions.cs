@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using Unity.Collections.LowLevel.Unsafe;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	internal static class SaveEnvelopeHeaderExtensions
 	{

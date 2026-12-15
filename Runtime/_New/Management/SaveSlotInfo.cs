@@ -1,7 +1,7 @@
 using System;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	/// <summary>
 	/// A save slot as seen from a key listing alone — identity and footprint, with nothing read.

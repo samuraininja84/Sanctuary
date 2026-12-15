@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEditor;
 using UnityEngine;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Threading;
-using Saesentsessis.Persistence.Attributes;
-using Saesentsessis.Persistence.Configuration.Layout;
-using Saesentsessis.Persistence.Configuration.Storage;
+using Sanctuary.Core;
+using Sanctuary.Threading;
+using Sanctuary.Attributes;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
 
-namespace Saesentsessis.Persistence.Editor.SaveViewer
+namespace Sanctuary.Editor.SaveViewer
 {
 	/// <summary>
 	/// Lists the save slots a configured storage holds, and shows an envelope header for the one

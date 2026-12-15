@@ -1,10 +1,10 @@
 using System;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
 
-namespace Saesentsessis.Persistence.Configuration.Storage.Transforms
+namespace Sanctuary.Configuration.Storage.Transforms
 {
 	[Serializable]
 	public sealed class DeflateTransformDescriptor : ITransformDescriptor

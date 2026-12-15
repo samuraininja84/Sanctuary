@@ -1,9 +1,9 @@
 using System;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage;
+using Sanctuary.Core;
+using Sanctuary.Storage;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage
+namespace Sanctuary.Configuration.Storage
 {
 	/// <summary>
 	/// Builds a <see cref="PlayerPrefsStorage"/> — the small-payload backend.

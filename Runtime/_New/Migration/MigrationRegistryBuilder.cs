@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	/// <summary>
 	/// Fluent collector for migrations. Gathers raw <see cref="IShardMigration"/> and

@@ -1,6 +1,4 @@
-﻿using Saesentsessis.Persistence;
-
-namespace Sanctuary.Stores
+﻿namespace Sanctuary.Stores
 {
     /// <summary>
     /// An interface with callbacks for saving and loading.

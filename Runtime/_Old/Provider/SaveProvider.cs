@@ -1,12 +1,11 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
-using Saesentsessis.Persistence;
 
 #if UNITY_EDITOR
 using UnityEditor;
 #endif 
 
-namespace Sanctuary
+namespace Sanctuary.Samples.Provider
 {
     public static class SaveProvider
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// Fluent wiring for a <see cref="ShardImportPipeline"/>. Importers and payloads are registered

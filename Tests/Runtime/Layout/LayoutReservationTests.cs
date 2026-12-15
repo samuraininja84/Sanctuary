@@ -4,15 +4,15 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The reservation contract: layouts declare space in front of the shard data so the shards can
@@ -63,7 +63,7 @@ namespace Saesentsessis.Persistence.Tests
 			// last string demanded more than remained. Multi-shard tests all passed.
 			var types = new[]
 			{
-				new SerializedType("Saesentsessis.Persistence.Tests.TestShard", "Saesentsessis.Persistence.Tests", 1)
+				new SerializedType("Sanctuary.Tests.TestShard", "Sanctuary.Tests", 1)
 			};
 
 			var records = new ShardRecord[recordCount];

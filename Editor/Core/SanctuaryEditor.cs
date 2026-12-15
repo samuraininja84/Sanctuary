@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Stores;
-using Saesentsessis.Persistence;
+using Sanctuary.Samples.Provider;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 

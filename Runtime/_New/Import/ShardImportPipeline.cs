@@ -3,22 +3,22 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Core;
+using Sanctuary.Threading;
 using UnityEngine.Pool;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ExceptionTask = Cysharp.Threading.Tasks.UniTask<System.Exception>;
-using ImportResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Import.ImportResult>;
-using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.ShardStore>;
+using ImportResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Import.ImportResult>;
+using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using ExceptionTask = System.Threading.Tasks.Task<System.Exception>;
-using ImportResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Import.ImportResult>;
-using ShardStoreTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.ShardStore>;
+using ImportResultTask = System.Threading.Tasks.Task<Sanctuary.Import.ImportResult>;
+using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 #endif
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// One-shot conversion of foreign save data into the shard model. Foreign data has no envelope,

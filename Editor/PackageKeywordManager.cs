@@ -2,9 +2,9 @@ using System.Runtime.CompilerServices;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 
-namespace Saesentsessis.Persistence.Editor
+namespace Sanctuary.Editor
 {
 	/// <summary>
 	/// Toggles the package's optional scripting defines from

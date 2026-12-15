@@ -2,11 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using Unity.Collections;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	/// <summary>
 	/// A flat, GUID-indexed set of shards. This is the unit the SaveManager persists:

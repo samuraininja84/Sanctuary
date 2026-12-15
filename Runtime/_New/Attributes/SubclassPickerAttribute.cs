@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Attributes
+namespace Sanctuary.Attributes
 {
 	/// <summary>
 	/// Provides basic functionality for SerializeReference subclass picker.

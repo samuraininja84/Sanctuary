@@ -2,7 +2,7 @@ using System;
 using System.Buffers;
 using System.IO;
 
-namespace Saesentsessis.Persistence.Storage.Transforms
+namespace Sanctuary.Storage.Transforms
 {
 	/// <summary>
 	/// Write-only <see cref="Stream"/> forwarding straight into an <see cref="IBufferWriter{T}"/>.

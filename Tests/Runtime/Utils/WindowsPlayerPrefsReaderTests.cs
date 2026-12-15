@@ -1,8 +1,8 @@
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// End-to-end against the real registry: write through PlayerPrefs, then read the key back out

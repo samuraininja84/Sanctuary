@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Optional capability: an <see cref="ISaveLayout"/> that can say which slot a storage key

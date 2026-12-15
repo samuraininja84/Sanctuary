@@ -1,12 +1,12 @@
 using System;
 using System.Threading;
 #if PERSISTENCE_HAS_UNITASK
-using ImportResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Import.ImportResult>;
+using ImportResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Import.ImportResult>;
 #else
-using ImportResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Import.ImportResult>;
+using ImportResultTask = System.Threading.Tasks.Task<Sanctuary.Import.ImportResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	public static class SaveManagerImportExtensions
 	{

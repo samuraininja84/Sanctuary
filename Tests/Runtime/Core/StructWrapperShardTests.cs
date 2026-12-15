@@ -2,16 +2,16 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using UnityEngine;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_NEWTONSOFT
-using Saesentsessis.Persistence.Serialization.Newtonsoft;
+using Sanctuary.Serialization.Newtonsoft;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The "Saving structs" pattern from <c>Documentation~/IDataShard.md</c>: one class shard wraps a list of structs,

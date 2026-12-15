@@ -1,14 +1,14 @@
 using System;
 using System.Buffers;
 using System.Runtime.CompilerServices;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.Mathematics;
 
-namespace Saesentsessis.Persistence.Storage.Transforms
+namespace Sanctuary.Storage.Transforms
 {
 	/// <summary>
 	/// Masks every byte with a repeating single-byte pattern.

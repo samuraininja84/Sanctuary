@@ -3,9 +3,9 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Storage.Transforms
+namespace Sanctuary.Storage.Transforms
 {
 	/// <summary>
 	/// Deflate compression over <see cref="System.IO.Compression.DeflateStream"/> — the only

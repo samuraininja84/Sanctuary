@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Security;
-using Saesentsessis.Persistence.Layout;
+using Sanctuary.Layout;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Builds and resolves <see cref="SerializedType"/> descriptors, caching both directions.

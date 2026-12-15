@@ -1,11 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using Unity.Burst;
 using Unity.Collections.LowLevel.Unsafe;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	[BurstCompile]
 	internal static partial class UnsafeStringUtils

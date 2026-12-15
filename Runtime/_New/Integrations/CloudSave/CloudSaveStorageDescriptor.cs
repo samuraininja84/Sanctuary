@@ -1,10 +1,10 @@
 #if PERSISTENCE_HAS_CLOUDSAVE
 using System;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.CloudSave;
+using Sanctuary.Core;
+using Sanctuary.Storage.CloudSave;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage
+namespace Sanctuary.Configuration.Storage
 {
 	[Serializable]
 	public sealed class CloudSaveStorageDescriptor : IStorageDescriptor

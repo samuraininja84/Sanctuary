@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEditor;
-using Saesentsessis.Persistence;
+using Sanctuary;
 using Sanctuary.Extensions;
 
 namespace Sanctuary.Editor.Core

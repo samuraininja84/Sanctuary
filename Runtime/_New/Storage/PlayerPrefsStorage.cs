@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Threading;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Core;
+using Sanctuary.Threading;
+using Sanctuary.Utils;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
@@ -16,15 +16,15 @@ using UnityEngine;
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using IntTask = Cysharp.Threading.Tasks.UniTask<int>;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.StorageReadResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using IntTask = System.Threading.Tasks.Task<int>;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using StorageReadTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Core.StorageReadResult>;
+using StorageReadTask = System.Threading.Tasks.Task<Sanctuary.Core.StorageReadResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Storage
+namespace Sanctuary.Storage
 {
 	/// <summary>
 	/// PlayerPrefs storage. PlayerPrefs is main-thread only and string-based, so the

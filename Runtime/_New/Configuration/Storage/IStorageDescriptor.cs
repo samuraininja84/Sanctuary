@@ -1,6 +1,6 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Configuration.Storage
+namespace Sanctuary.Configuration.Storage
 {
 	/// <summary>
 	/// Serializable recipe for an <see cref="IStorage"/> — the inspector-editable form of a storage backend.

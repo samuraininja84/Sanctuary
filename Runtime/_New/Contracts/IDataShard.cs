@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Atomic unit of save data identified by a stable GUID.

@@ -1,10 +1,10 @@
-﻿using System;
-using Saesentsessis.Persistence.Core;
+using System;
+using Sanctuary.Core;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	public static class SerializableGuidExtensions
 	{

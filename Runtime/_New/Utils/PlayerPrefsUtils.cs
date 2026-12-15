@@ -1,4 +1,4 @@
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Picks the <see cref="IPlayerPrefsReader"/> for the current build target.

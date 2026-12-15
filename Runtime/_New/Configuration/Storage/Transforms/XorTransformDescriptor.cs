@@ -1,9 +1,9 @@
 using System;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage.Transforms
+namespace Sanctuary.Configuration.Storage.Transforms
 {
 	/// <summary>
 	/// Builds an <see cref="XorTransform"/> — byte masking with a repeating pattern.

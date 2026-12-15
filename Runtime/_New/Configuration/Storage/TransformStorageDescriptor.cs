@@ -1,10 +1,10 @@
 using System;
-using Saesentsessis.Persistence.Attributes;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage;
+using Sanctuary.Attributes;
+using Sanctuary.Core;
+using Sanctuary.Storage;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage
+namespace Sanctuary.Configuration.Storage
 {
 	/// <summary>
 	/// Wraps another storage in a <see cref="TransformStorage"/> chain — compression, encryption, or

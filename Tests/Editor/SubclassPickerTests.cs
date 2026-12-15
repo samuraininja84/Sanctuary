@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using Sanctuary.Editor.Attributes;
-using Saesentsessis.Persistence.Configuration.Layout;
-using Saesentsessis.Persistence.Configuration.Storage;
-using Saesentsessis.Persistence.Configuration.Storage.Transforms;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
+using Sanctuary.Configuration.Storage.Transforms;
 
-namespace Saesentsessis.Persistence.EditorTests
+namespace Sanctuary.EditorTests
 {
 	public interface ITestPickable { }
 

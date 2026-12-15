@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEditor;
+using Sanctuary.Samples.Provider;
 using Sanctuary.Editor.Attributes;
 
 namespace Sanctuary.Editor.Core

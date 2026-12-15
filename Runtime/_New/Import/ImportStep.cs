@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// Non-generic view over an importer already paired with the payloads it converts. Pairing

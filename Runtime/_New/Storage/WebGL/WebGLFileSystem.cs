@@ -11,7 +11,7 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Storage.WebGL
+namespace Sanctuary.Storage.WebGL
 {
 	/// <summary>
 	/// Makes files written on WebGL actually survive the tab closing.

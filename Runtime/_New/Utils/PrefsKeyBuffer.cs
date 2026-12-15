@@ -3,7 +3,7 @@ using System.Buffers;
 using System.IO;
 using System.Text;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Shared plumbing for the readers that parse a preferences <i>file</i> — loading it into a

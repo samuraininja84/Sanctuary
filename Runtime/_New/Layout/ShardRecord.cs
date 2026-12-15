@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	/// <summary>
 	/// One record per persisted shard: its identity plus an index into the envelope's

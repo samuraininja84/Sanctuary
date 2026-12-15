@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	/// <summary>
 	/// Locates one shard's serialized bytes inside the contiguous payload arena:

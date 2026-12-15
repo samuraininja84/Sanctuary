@@ -6,7 +6,7 @@ using Cysharp.Threading.Tasks;
 using System.Threading.Tasks;
 #endif
 
-namespace Saesentsessis.Persistence.Threading
+namespace Sanctuary.Threading
 {
 	/// <summary>
 	/// Backend-agnostic async primitives used by the save pipeline. When

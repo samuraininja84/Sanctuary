@@ -1,9 +1,9 @@
 using System;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The helpers behind the scripting-define toggles: they edit a project's

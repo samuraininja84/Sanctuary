@@ -1,8 +1,8 @@
 using System;
 using System.Buffers;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
     public static class SerializerExtensions
     {

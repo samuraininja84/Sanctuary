@@ -1,7 +1,7 @@
 using System;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	/// <summary>
 	/// Fluent builder for <see cref="SaveManager"/>. Configures the serializer, the layout

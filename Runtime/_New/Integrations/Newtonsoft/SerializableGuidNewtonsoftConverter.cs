@@ -1,9 +1,9 @@
 #if PERSISTENCE_HAS_NEWTONSOFT
 using System;
 using Newtonsoft.Json;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Serialization.Newtonsoft
+namespace Sanctuary.Serialization.Newtonsoft
 {
 	/// <summary>
 	/// Writes <see cref="SerializableGuid"/> as its 32-char "N" hex string. Newtonsoft has no

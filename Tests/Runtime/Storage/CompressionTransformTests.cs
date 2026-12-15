@@ -1,16 +1,16 @@
 using NUnit.Framework;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
 #if PERSISTENCE_HAS_LZ4
 using K4os.Compression.LZ4;
-using Saesentsessis.Persistence.Storage.Transforms.LZ4;
+using Sanctuary.Storage.Transforms.LZ4;
 #endif
 #if PERSISTENCE_HAS_ZSTD
-using Saesentsessis.Persistence.Storage.Transforms.Zstd;
+using Sanctuary.Storage.Transforms.Zstd;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>The dependency-free <see cref="DeflateTransform"/> that ships in the box.</summary>
 	public sealed class DeflateTransformTests : CompressionTransformContractTests

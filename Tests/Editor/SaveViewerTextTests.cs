@@ -1,9 +1,9 @@
 using System.IO;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Editor.SaveViewer;
+using Sanctuary.Editor.SaveViewer;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Editor.Tests
+namespace Sanctuary.Editor.Tests
 {
 	/// <summary>
 	/// What the Save Viewer and the descriptor docs tell a user, held to what the code does.

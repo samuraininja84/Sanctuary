@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Enumerates PlayerPrefs keys on Android through the <b>Android PlayerPrefs Reader</b> sample's

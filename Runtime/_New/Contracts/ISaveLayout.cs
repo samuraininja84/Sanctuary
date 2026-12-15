@@ -1,18 +1,18 @@
 using System;
 using System.Threading;
-using Saesentsessis.Persistence.Layout;
+using Sanctuary.Layout;
 using Unity.Collections;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using SaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Layout.SaveLayoutResult>;
+using SaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Layout.SaveLayoutResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using SaveLayoutTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Layout.SaveLayoutResult>;
+using SaveLayoutTask = System.Threading.Tasks.Task<Sanctuary.Layout.SaveLayoutResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Defines how serialized shard blobs are organized on storage. Implementations

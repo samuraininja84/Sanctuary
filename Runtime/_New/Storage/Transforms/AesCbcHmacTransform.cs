@@ -2,10 +2,10 @@ using System;
 using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Storage.Transforms
+namespace Sanctuary.Storage.Transforms
 {
 	/// <summary>
 	/// AES-256-CBC encryption with an HMAC-SHA256 authentication tag, in encrypt-then-MAC order.

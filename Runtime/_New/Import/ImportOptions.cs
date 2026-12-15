@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// Tuning for a <see cref="ShardImportPipeline"/> run.

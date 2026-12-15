@@ -4,7 +4,7 @@ using System.Buffers;
 using System.IO;
 using System.Text;
 
-namespace Saesentsessis.Persistence.Serialization.Newtonsoft
+namespace Sanctuary.Serialization.Newtonsoft
 {
 	/// <summary>
 	/// Write-only <see cref="TextWriter"/> that UTF-8 encodes straight into an

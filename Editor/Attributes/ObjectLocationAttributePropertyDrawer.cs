@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEngine;
 using Sanctuary.Attributes;
 using Sanctuary.Editor.Extensions;

@@ -3,7 +3,7 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	/// <summary>
 	/// Managed counterpart of <see cref="SaveLayoutResult"/>. Arrays may be rented

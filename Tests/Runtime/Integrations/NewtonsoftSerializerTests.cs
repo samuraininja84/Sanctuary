@@ -3,12 +3,12 @@ using System;
 using System.Collections;
 using System.Text;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization.Newtonsoft;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization.Newtonsoft;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	public class NewtonsoftSerializerTests
 	{
@@ -39,7 +39,7 @@ namespace Saesentsessis.Persistence.Tests
 			var id = Guid.NewGuid();
 			var shard = new TestShard(id, 1, "x");
 
-			using var writer = new Saesentsessis.Persistence.Buffers.PooledArrayBufferWriter();
+			using var writer = new Sanctuary.Buffers.PooledArrayBufferWriter();
 			serializer.Serialize(shard, shard.GetType(), writer);
 			var json = Encoding.UTF8.GetString(writer.WrittenSpan);
 
@@ -59,7 +59,7 @@ namespace Saesentsessis.Persistence.Tests
 			var serializer = new NewtonsoftJsonSerializer();
 			var shard = new TestShard(Guid.NewGuid(), 7, text);
 
-			using var writer = new Saesentsessis.Persistence.Buffers.PooledArrayBufferWriter();
+			using var writer = new Sanctuary.Buffers.PooledArrayBufferWriter();
 			serializer.Serialize(shard, shard.GetType(), writer);
 
 			var json = Encoding.UTF8.GetString(writer.WrittenSpan);
@@ -83,7 +83,7 @@ namespace Saesentsessis.Persistence.Tests
 			{
 				var shard = new TestShard(Guid.NewGuid(), i, i % 2 == 0 ? "🚀" : "plain");
 
-				using var writer = new Saesentsessis.Persistence.Buffers.PooledArrayBufferWriter();
+				using var writer = new Sanctuary.Buffers.PooledArrayBufferWriter();
 				serializer.Serialize(shard, shard.GetType(), writer);
 
 				var restored = (TestShard)serializer.Deserialize(writer.WrittenSpan, typeof(TestShard));

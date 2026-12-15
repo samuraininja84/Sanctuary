@@ -6,7 +6,7 @@ using IntTask = Cysharp.Threading.Tasks.UniTask<int>;
 using IntTask = System.Threading.Tasks.Task<int>;
 #endif
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Optional capability: an <see cref="IStorage"/> that can report which keys it holds.

@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Threading;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Threading;
 using UnityEngine;
 using UnityEngine.TestTools;
 #if PERSISTENCE_HAS_UNITASK
@@ -12,7 +12,7 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The two locks behind the one-operation-per-slot contract. Which behavior exists depends on

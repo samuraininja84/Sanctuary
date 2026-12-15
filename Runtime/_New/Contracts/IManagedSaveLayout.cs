@@ -1,17 +1,17 @@
 using System;
 using System.Threading;
-using Saesentsessis.Persistence.Layout;
+using Sanctuary.Layout;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using ManagedSaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Layout.ManagedSaveLayoutResult>;
+using ManagedSaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Layout.ManagedSaveLayoutResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using ManagedSaveLayoutTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Layout.ManagedSaveLayoutResult>;
+using ManagedSaveLayoutTask = System.Threading.Tasks.Task<Sanctuary.Layout.ManagedSaveLayoutResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Managed-memory counterpart of <see cref="ISaveLayout"/>. 

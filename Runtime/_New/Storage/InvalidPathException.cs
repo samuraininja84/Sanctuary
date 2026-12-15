@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Storage
+namespace Sanctuary.Storage
 {
 	public class InvalidPathException : Exception
 	{

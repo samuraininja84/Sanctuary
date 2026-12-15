@@ -1,6 +1,6 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Configuration.Layout
+namespace Sanctuary.Configuration.Layout
 {
     /// <summary>
     /// Serializable recipe for an <see cref="ISaveLayout"/>, the layout counterpart of

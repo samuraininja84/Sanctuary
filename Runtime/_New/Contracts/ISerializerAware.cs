@@ -1,4 +1,4 @@
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Implemented by migrations that need the pipeline's active <see cref="ISerializer"/>

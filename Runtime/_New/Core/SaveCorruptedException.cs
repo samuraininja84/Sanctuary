@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Thrown when persisted save data fails integrity validation: checksum mismatch,

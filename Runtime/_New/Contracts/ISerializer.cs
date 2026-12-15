@@ -1,7 +1,7 @@
 using System;
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
     /// <summary>
     /// Converts objects to/from raw bytes. Implementations choose the wire format

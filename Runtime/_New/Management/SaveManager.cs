@@ -3,25 +3,25 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Threading;
 using Unity.Collections;
 using UnityEngine.Pool;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using LoadResultTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.IReadOnlyList<Saesentsessis.Persistence.Core.IDataShard>>;
-using ShardArrayTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Core.IDataShard[]>;
+using LoadResultTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.IReadOnlyList<Sanctuary.Core.IDataShard>>;
+using ShardArrayTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.IDataShard[]>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using LoadResultTask = System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Saesentsessis.Persistence.Core.IDataShard>>;
-using ShardArrayTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Core.IDataShard[]>;
+using LoadResultTask = System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Sanctuary.Core.IDataShard>>;
+using ShardArrayTask = System.Threading.Tasks.Task<Sanctuary.Core.IDataShard[]>;
 #endif
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	public sealed class SaveManager : IDisposable
 	{

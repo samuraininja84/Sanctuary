@@ -10,14 +10,14 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Threading
+namespace Sanctuary.Threading
 {
 	/// <summary>
 	/// Serializes operations that share a key — a save slot, a storage path — for the code paths
 	/// whose critical section is a read-modify-write that cannot be made atomic any other way.
 	/// <para>
 	/// The package's baseline contract is <b>one operation in flight per key</b>. Almost everything
-	/// downstream assumes it: the pipeline arenas, <see cref="Saesentsessis.Persistence.Buffers.PooledArrayBufferWriter"/>,
+	/// downstream assumes it: the pipeline arenas, <see cref="Sanctuary.Buffers.PooledArrayBufferWriter"/>,
 	/// and <c>TransformStorage</c>'s ping-pong buffers are all documented single-operation. So the
 	/// default build spends nothing enforcing it:
 	/// </para>

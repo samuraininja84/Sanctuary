@@ -1,10 +1,10 @@
 using System;
 using System.Buffers;
 using System.Text;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Serialization
+namespace Sanctuary.Serialization
 {
     /// <summary>
     /// Uses Unity's <see cref="JsonUtility"/> under the hood. Serializes [SerializeField]

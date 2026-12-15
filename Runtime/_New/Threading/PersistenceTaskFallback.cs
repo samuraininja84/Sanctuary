@@ -10,7 +10,7 @@ using UnityEngine.LowLevel;
 using UnityEditor;
 #endif
 
-namespace Saesentsessis.Persistence.Threading
+namespace Sanctuary.Threading
 {
 	/// <summary>
 	/// PlayerLoop-driven main-thread dispatcher used when UniTask is absent. Continuations that

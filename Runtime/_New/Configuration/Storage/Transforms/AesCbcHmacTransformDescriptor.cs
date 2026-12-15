@@ -1,12 +1,12 @@
 using System;
 using System.IO;
-using Saesentsessis.Persistence.Attributes;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Attributes;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
 using Unity.Collections;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage.Transforms
+namespace Sanctuary.Configuration.Storage.Transforms
 {
 	/// <summary>
 	/// Builds an <see cref="AesCbcHmacTransform"/> from key material held in a file on disk.

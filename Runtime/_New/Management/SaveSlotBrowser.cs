@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Threading;
 using Unity.Collections;
 using UnityEngine.Pool;
 #if PERSISTENCE_HAS_UNITASK
 using IntTask = Cysharp.Threading.Tasks.UniTask<int>;
-using SlotHeaderTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.SaveSlotHeader>;
+using SlotHeaderTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveSlotHeader>;
 #else
 using IntTask = System.Threading.Tasks.Task<int>;
-using SlotHeaderTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.SaveSlotHeader>;
+using SlotHeaderTask = System.Threading.Tasks.Task<Sanctuary.SaveSlotHeader>;
 #endif
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	/// <summary>
 	/// Lists the save slots a storage holds, and decodes their envelope headers on request.

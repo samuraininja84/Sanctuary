@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// A point in migration space: the stored type name (as written into the save envelope — the CLR type may no longer exist) plus the schema version.

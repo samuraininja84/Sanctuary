@@ -2,7 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	[AttributeUsage(AttributeTargets.Class, Inherited = false)]
 	public sealed class ShardSchemaAttribute : Attribute

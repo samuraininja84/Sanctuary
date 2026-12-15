@@ -5,7 +5,7 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Threading
+namespace Sanctuary.Threading
 {
 	/// <summary>
 	/// One resource's gate, as <see cref="StorageGate.Get"/> hands it out. Entering and exiting go

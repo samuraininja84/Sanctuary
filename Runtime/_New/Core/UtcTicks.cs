@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Converts a tick count that came from outside the process into a <see cref="DateTime"/>

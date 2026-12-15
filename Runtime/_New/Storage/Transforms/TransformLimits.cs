@@ -1,6 +1,6 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Storage.Transforms
+namespace Sanctuary.Storage.Transforms
 {
 	/// <summary>
 	/// Bounds shared by every length-prefixed compression transform.

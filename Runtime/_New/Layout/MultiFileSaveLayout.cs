@@ -5,20 +5,20 @@ using System.Threading;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using SaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Layout.SaveLayoutResult>;
+using SaveLayoutTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Layout.SaveLayoutResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using SaveLayoutTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Layout.SaveLayoutResult>;
+using SaveLayoutTask = System.Threading.Tasks.Task<Sanctuary.Layout.SaveLayoutResult>;
 #endif
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
+using Sanctuary.Utils;
 using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine.Pool;
 
-namespace Saesentsessis.Persistence.Layout
+namespace Sanctuary.Layout
 {
 	/// <summary>
 	/// Incremental layout: one envelope file per slot (key = <c>slot</c>) plus one raw

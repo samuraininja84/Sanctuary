@@ -2,7 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
     internal static partial class StringUtils
 	{

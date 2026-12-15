@@ -2,10 +2,10 @@
 using System;
 using System.IO;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
+using Sanctuary.Utils;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// The macOS reader against a real <c>NSUserDefaults</c> store.

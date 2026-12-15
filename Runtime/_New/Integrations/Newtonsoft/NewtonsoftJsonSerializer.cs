@@ -3,9 +3,9 @@ using System;
 using System.Buffers;
 using System.Text;
 using Newtonsoft.Json;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Serialization.Newtonsoft
+namespace Sanctuary.Serialization.Newtonsoft
 {
 	/// <summary>
 	/// <see cref="ISerializer"/> backed by Newtonsoft.Json (<c>com.unity.nuget.newtonsoft-json</c>).

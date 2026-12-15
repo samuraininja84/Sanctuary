@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Buffers
+namespace Sanctuary.Buffers
 {
 	/// <summary>
 	/// What the save pipeline needs from an arena beyond <see cref="IBufferWriter{T}"/>:

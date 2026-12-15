@@ -4,7 +4,7 @@ using System.Buffers;
 using System.IO;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Enumerates PlayerPrefs keys from the <c>NSUserDefaults</c> property list Unity writes on

@@ -1,7 +1,7 @@
 using System;
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Beginner-friendly migration tier: instead of reshaping raw serialized bytes, an author

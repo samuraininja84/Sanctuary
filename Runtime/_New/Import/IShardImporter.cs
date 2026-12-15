@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// Maps a already-loaded legacy object onto <see cref="IDataShard"/> instances so foreign save

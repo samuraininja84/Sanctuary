@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Buffers;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence
+namespace Sanctuary
 {
 	public sealed class MigrationRegistry
 	{

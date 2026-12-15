@@ -2,7 +2,7 @@ using System;
 using System.Buffers;
 using System.Runtime.CompilerServices;
 
-namespace Saesentsessis.Persistence.Buffers
+namespace Sanctuary.Buffers
 {
 	/// <summary>
 	/// <see cref="IBufferWriter{T}"/> over <see cref="ArrayPool{T}"/> — the managed

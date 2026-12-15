@@ -1,7 +1,7 @@
 using System;
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Buffers
+namespace Sanctuary.Buffers
 {
 	/// <summary>
 	/// <see cref="IBufferWriter{T}"/> over a region of memory that is already allocated and cannot

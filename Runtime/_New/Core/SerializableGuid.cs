@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Unity.Burst;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	[Serializable]
 	[StructLayout(LayoutKind.Sequential)]

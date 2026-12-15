@@ -4,7 +4,7 @@ using System.Buffers;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Utils
+namespace Sanctuary.Utils
 {
 	/// <summary>
 	/// Enumerates PlayerPrefs keys from the Windows registry, where Unity stores them as values

@@ -2,12 +2,12 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using NUnit.Framework;
-using Saesentsessis.Persistence;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Serialization.Newtonsoft;
+using Sanctuary;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Storage;
+using Sanctuary.Serialization;
+using Sanctuary.Serialization.Newtonsoft;
 
 namespace Sanctuary.Tests
 {

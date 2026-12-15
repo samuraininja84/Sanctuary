@@ -1,6 +1,6 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Configuration.Storage
+namespace Sanctuary.Configuration.Storage
 {
 	/// <summary>
 	/// Serializable recipe for an <see cref="IStorageTransform"/>, the transform counterpart of <see cref="IStorageDescriptor"/>.

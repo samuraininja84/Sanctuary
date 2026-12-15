@@ -1,7 +1,7 @@
 using System;
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// A reversible byte-level transform (compression, encryption, ...) applied at the storage

@@ -1,10 +1,10 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Threading;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.EditorTests
+namespace Sanctuary.EditorTests
 {
 	/// <summary>
 	/// The play-mode hook behind <see cref="StorageGate.Reset"/>: the reset itself is tested with the

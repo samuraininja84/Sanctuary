@@ -1,7 +1,7 @@
 using System;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Configuration.Layout
+namespace Sanctuary.Configuration.Layout
 {
 	/// <summary>
 	/// Builds a <see cref="Persistence.Layout.SingleFileSaveLayout"/> — one gather-written,
@@ -15,6 +15,6 @@ namespace Saesentsessis.Persistence.Configuration.Layout
 	public sealed class SingleFileSaveLayoutDescriptor : ISaveLayoutDescriptor
 	{
 		/// <inheritdoc />
-		public ISaveLayout Create(IStorage storage) => new Persistence.Layout.SingleFileSaveLayout(storage);
+		public ISaveLayout Create(IStorage storage) => new Sanctuary.Layout.SingleFileSaveLayout(storage);
 	}
 }

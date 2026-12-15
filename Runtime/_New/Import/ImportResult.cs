@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Saesentsessis.Persistence.Import
+namespace Sanctuary.Import
 {
 	/// <summary>
 	/// Outcome of an import that commits to a slot.

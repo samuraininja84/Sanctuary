@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Security;
 using System.Text;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Tests
+namespace Sanctuary.Tests
 {
 	/// <summary>
 	/// Not a shard. Its full name is exactly as long as <see cref="TestShard"/>'s, so a save can be
@@ -94,7 +94,7 @@ namespace Saesentsessis.Persistence.Tests
 		[Test]
 		public void Resolve_UnknownType_Throws()
 		{
-			var missing = new SerializedType("Saesentsessis.Persistence.Tests.DoesNotExist",
+			var missing = new SerializedType("Sanctuary.Tests.DoesNotExist",
 				AssemblyNameOf(typeof(TestShard)), 1);
 
 			Assert.Throws<InvalidOperationException>(() => SerializedTypeHelper.Resolve(missing));
