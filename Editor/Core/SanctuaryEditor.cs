@@ -27,6 +27,9 @@ namespace Sanctuary.Editor.Core
         private static Dictionary<SaveManager, List<ISaveStore>> registeredStores = new();
         private static Dictionary<SaveManager, bool> controllerFoldouts = new();
 
+        // Registered saves
+        private static Dictionary<SaveSlotBrowser, SaveManager> registry = new();
+
         // Data caches
         private static readonly Dictionary<string, string> _formattedData = new();
         private static readonly Dictionary<string, string> _chunkNames = new();
