@@ -1,17 +1,19 @@
 using UnityEngine;
 using UnityEditor;
+using Saesentsessis.Persistence;
 using Sanctuary.Extensions;
 
 namespace Sanctuary.Editor.Core
 {
+    [System.Obsolete("This window is obsolete and will be removed in a future version. To be replaced with a new save data creation window.")]
     public class CreateSaveDataWindow : ScriptableWizard
     {
         private string saveName = "New Save";
         private int selectedIndex = 0;
-        private ISaveController selectedController;
-        private ISaveController[] saveControllers;
+        private SaveManager selectedController;
+        private SaveManager[] saveControllers;
 
-        public static void Show(ISaveController[] controllers)
+        public static void Show(SaveManager[] controllers)
         {
             // Create Instance without using GetWindow to avoid immediate rendering
             var window = GetWindow<CreateSaveDataWindow>("Create Save Data");
@@ -43,7 +45,7 @@ namespace Sanctuary.Editor.Core
                 string[] options = new string[saveControllers.Length];
 
                 // Populate the options array with the names of the save controllers
-                for (int i = 0; i < saveControllers.Length; i++) options[i] = saveControllers[i].Name;
+                //for (int i = 0; i < saveControllers.Length; i++) options[i] = saveControllers[i].Name;
 
                 // Draw the popup for selecting the save controller
                 selectedIndex = EditorGUILayout.Popup("Save Controller", selectedIndex, options);
@@ -59,7 +61,7 @@ namespace Sanctuary.Editor.Core
             var isNotEmpty = !string.IsNullOrEmpty(saveName);
 
             // Check if the save name is unique by checking if the selected controller is not null and if it does not already have a slot with the same name
-            var isUnique = selectedController != null && !selectedController.HasSlot(saveName);
+            var isUnique = true; // selectedController != null && !await selectedController.ExistsAsync(saveName);
 
             // If the save name is empty, or matches an existing save name, display a warning message to the user
             if (!isNotEmpty || !isUnique) EditorGUILayout.HelpBox("Please enter a unique save name.", MessageType.Warning);
@@ -115,7 +117,7 @@ namespace Sanctuary.Editor.Core
             selectedController = saveControllers[selectedIndex];
 
             // Save the new save data using the selected controller
-            await selectedController.Save(saveName);
+            await selectedController.SaveAsync(saveName, null);
 
             // Close the window when the "Create" button is pressed
             Close();

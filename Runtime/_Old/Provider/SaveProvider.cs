@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using Saesentsessis.Persistence;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -20,12 +21,12 @@ namespace Sanctuary
         /// <summary>
         /// The absolute SaveProvider instance.
         /// </summary>
-        private static ISaveController absolute;
+        private static SaveManager absolute;
 
         /// <summary>
         /// The global SaveProvider instance.
         /// </summary>
-        private static ISaveController global;
+        private static SaveManager global;
         
         /// <summary>
         /// Retrieves the <see cref="AbsoluteSaveProvider"/>'s <see cref="SaveControllerBase"/> instance, creating one if it does not already exist.
@@ -35,7 +36,7 @@ namespace Sanctuary
         /// If found, it bootstraps that instance. If no <see cref="AbsoluteSaveProvider"/> exists in the scene, a new GameObject is created with a <see cref="AbsoluteSaveProvider"/> component, and it is bootstrapped.
         /// </remarks>
         /// <returns>The <see cref="AbsoluteSaveProvider"/>'s <see cref="SaveControllerBase"/>  instance.</returns>
-        public static ISaveController Absolute
+        public static SaveManager Absolute
         {
             get
             {
@@ -57,7 +58,7 @@ namespace Sanctuary
         /// If found, it bootstraps that instance. If no <see cref="GlobalSaveProvider"/> exists in the scene, a new GameObject is created with a <see cref="GlobalSaveProvider"/> component, and it is bootstrapped.
         /// </remarks>
         /// <returns>The <see cref="GlobalSaveProvider"/>'s <see cref="SaveControllerBase"/>  instance.</returns>
-        public static ISaveController Global
+        public static SaveManager Global
         {
             get
             {
@@ -77,7 +78,7 @@ namespace Sanctuary
         /// <param name="scope">The scope to get the SaveController for.</param>
         /// <exception cref="System.ArgumentOutOfRangeException">Thrown if an unsupported SaveScope is provided.</exception>
         /// <returns>A SaveController corresponding to the provided scope.</returns>
-        public static ISaveController ByScope(this SaveScope scope)
+        public static SaveManager ByScope(this SaveScope scope)
         {
             // Return the appropriate SaveController based on the provided scope
             return scope switch
@@ -107,7 +108,7 @@ namespace Sanctuary
         /// <param name="source">The source SaveController to configure as absolute.</param>
         /// <param name="profile">The profile data to use for the configuration.</param>
         /// <returns>True if the configuration was successful; otherwise, false.</returns>
-        private static bool ConfigureAsAbsolute(ISaveController source)
+        private static bool ConfigureAsAbsolute(SaveManager source)
         {
             // Check if already configured as absolute
             if (absolute == source)
@@ -147,7 +148,7 @@ namespace Sanctuary
         /// Sets up this SaveProvider as the global instance by marking as global and optionally making persistent across scene loads.
         /// </summary>
         /// <param name="dontDestroyOnLoad">The GameObject will persist across scene loads if true. Default is true.</param>
-        private static bool ConfigureAsGlobal(ISaveController source)
+        private static bool ConfigureAsGlobal(SaveManager source)
         {
             // Check if already configured as global
             if (global == source)
@@ -232,38 +233,27 @@ namespace Sanctuary
         /// <summary>
         /// A list of existing save controllers, used for debugging purposes.
         /// </summary>
-        public static readonly List<System.WeakReference<ISaveController>> ExistingControllers = new();
+        public static readonly List<System.WeakReference<SaveManager>> ExistingControllers = new();
 
         /// <summary>
         /// Registers a save controller in the editor for debugging purposes.
         /// </summary>
         /// <remarks>This method adds the controller to the list of existing controllers and sorts the list to keep the most recently added controllers at the top.</remarks>
         /// <param name="controller">The save controller to register.</param>
-        public static void RegisterController(ISaveController controller)
+        public static void RegisterController(SaveManager controller)
         {
             // If the controller is null, do nothing
             if (controller == null) return;
 
             // Add the controller to the list of existing controllers
-            ExistingControllers.Add(new System.WeakReference<ISaveController>(controller));
-
-            // Sort the list to keep the most recently added controllers at the top
-            ExistingControllers.Sort((a, b) =>
-            {
-                // Get the target controllers from the weak references
-                a.TryGetTarget(out var controllerA);
-                b.TryGetTarget(out var controllerB);
-
-                // Compare the controllers based on their names
-                return string.Compare(controllerA?.Name, controllerB?.Name, System.StringComparison.Ordinal);
-            });
+            ExistingControllers.Add(new System.WeakReference<SaveManager>(controller));
         }
 
         /// <summary>
         /// Unregisters a save controller from the editor for debugging purposes.
         /// </summary>
         /// <param name="controller">The save controller to unregister.</param>
-        public static void UnregisterController(ISaveController controller)
+        public static void UnregisterController(SaveManager controller)
         {
             // If the controller is null, do nothing
             if (controller == null) return;

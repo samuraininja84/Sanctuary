@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Stores;
+using Saesentsessis.Persistence;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 
@@ -19,12 +20,12 @@ namespace Sanctuary.Editor.Core
     public class SanctuaryEditor : EditorWindow
     {
         // Cached saves
-        private static ISaveController currentController;
-        private static ISaveController[] saveControllers = Array.Empty<ISaveController>();
+        private static SaveManager currentManager;
+        private static SaveManager[] saveManagers = Array.Empty<SaveManager>();
 
         // Registered stores
-        private static Dictionary<ISaveController, List<ISaveStore>> registeredStores = new();
-        private static Dictionary<ISaveController, bool> controllerFoldouts = new();
+        private static Dictionary<SaveManager, List<ISaveStore>> registeredStores = new();
+        private static Dictionary<SaveManager, bool> controllerFoldouts = new();
 
         // Data caches
         private static readonly Dictionary<string, string> _formattedData = new();
@@ -110,10 +111,10 @@ namespace Sanctuary.Editor.Core
             SaveProvider.ClearAllControllers();
 
             // Clear the existing saves in the editor
-            saveControllers = null;
+            saveManagers = null;
 
             // Clear the current save reference
-            currentController = null;
+            currentManager = null;
 
             // Clear the registered stores dictionary
             registeredStores.Clear();
@@ -139,9 +140,9 @@ namespace Sanctuary.Editor.Core
 
         private void OnEnable()
         {
-            // Register the event handlers for when a save store is registered or unregistered
-            SaveStoreRegistry.OnStoreRegistered += Register;
-            SaveStoreRegistry.OnStoreUnregistered += Unregister;
+            //// Register the event handlers for when a save store is registered or unregistered
+            //SaveStoreRegistry.OnStoreRegistered += Register;
+            //SaveStoreRegistry.OnStoreUnregistered += Unregister;
 
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
@@ -165,9 +166,9 @@ namespace Sanctuary.Editor.Core
 
         private void OnDisable()
         {
-            // Unregister the event handlers for when a save store is registered or unregistered
-            SaveStoreRegistry.OnStoreRegistered -= Register;
-            SaveStoreRegistry.OnStoreUnregistered -= Unregister;
+            //// Unregister the event handlers for when a save store is registered or unregistered
+            //SaveStoreRegistry.OnStoreRegistered -= Register;
+            //SaveStoreRegistry.OnStoreUnregistered -= Unregister;
 
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
@@ -179,7 +180,7 @@ namespace Sanctuary.Editor.Core
         private void OnInspectorUpdate()
         {
             // If the application is not running, clear the data caches to avoid stale data
-            if (!Application.isPlaying && saveControllers != null) ClearCache();
+            if (!Application.isPlaying && saveManagers != null) ClearCache();
         }
 
         private void OnGUI()
@@ -191,7 +192,7 @@ namespace Sanctuary.Editor.Core
             Vector2 globalMousePosition = Event.current.mousePosition;
 
             // Update the static saveControllers reference
-            saveControllers = SaveProvider.ExistingControllers.Select(wr => wr.TryGetTarget(out var save) ? save : null).Where(save => save != null).ToArray();
+            saveManagers = SaveProvider.ExistingControllers.Select(wr => wr.TryGetTarget(out var save) ? save : null).Where(save => save != null).ToArray();
 
             // Start checking for changes in the GUI
             EditorGUI.BeginChangeCheck();
@@ -397,7 +398,7 @@ namespace Sanctuary.Editor.Core
             }
 
             // Get the currently selected save
-            currentController = saveControllers[Mathf.Clamp(_currentIndex, 0, saveControllers.Length - 1)];
+            currentManager = saveManagers[Mathf.Clamp(_currentIndex, 0, saveManagers.Length - 1)];
 
             // Reset the current chunk and location if the selected save changes
             if (EditorGUI.EndChangeCheck())
@@ -410,10 +411,10 @@ namespace Sanctuary.Editor.Core
             }
 
             // Get the composite save data
-            ISaveData composite = ISaveDataExtensions.Combine(new SaveData(), saveControllers.Select(s => s.Data));
+            // ISaveData composite = ISaveDataExtensions.Combine(new SaveData(), saveManagers.Select(s => s.Data));
 
             // Determine the save data to display based on filtering
-            ISaveData data = FilterFiles ? currentController.Data : composite;
+            ISaveData data = new SaveData(); // FilterFiles ? currentManager.Data : composite;
 
             // Check if the current save data is null
             if (data == null)
@@ -516,8 +517,8 @@ namespace Sanctuary.Editor.Core
             var refreshContent = EditorGUIUtility.IconContent("d_Refresh");
             refreshContent.tooltip = "Refresh the list of save stores";
 
-            // Add a button to refresh the list of save stores
-            if (GUILayout.Button(refreshContent, GUILayout.Width(30))) registeredStores = Convert(SaveStoreRegistry.GetRegisteredStores());
+            //// Add a button to refresh the list of save stores
+            //if (GUILayout.Button(refreshContent, GUILayout.Width(30))) registeredStores = Convert(SaveStoreRegistry.GetRegisteredStores());
 
             // End the horizontal layout for the section toolbar and refresh button
             EditorGUILayout.EndHorizontal();
@@ -568,7 +569,7 @@ namespace Sanctuary.Editor.Core
                 var saveSlots = kvp.Value;
 
                 // Draw each save slot for the current save controller
-                for (int i = 0; i < saveSlots.Count; i++) DrawSaveSlot(controller, saveSlots[i]);
+                // for (int i = 0; i < saveSlots.Count; i++) DrawSaveSlot(controller, saveSlots[i]);
             }
 
             // End the scroll view if there are more than the minimum save slots
@@ -578,27 +579,24 @@ namespace Sanctuary.Editor.Core
             GUI.enabled = true;
         }
 
-        private void DrawSaveSlot(ISaveController controller, SaveSlotInfo slot)
+        private async void DrawSaveSlot(SaveManager manager, string name, string id, DateTime creationTime, DateTime lastSaveTime, double totalPlayTimeSeconds, long fileSize, string schemaVersion)
         {
             // Extract the relevant information from the save slot
-            string sourceName = "Source: " + controller.Name + " - ID: " + slot.SlotId;
-            string startedAt = "Started At: " + slot.FileCreationTime.ToString("g");
-            string lastModified = "Last Modified: " + slot.LastSaveTime.ToString("g");
-            string totalPlayTime = "Total Play Time: " + TimeSpan.FromSeconds(slot.TotalPlayTimeSeconds).ToString(@"hh\:mm\:ss");
-            string fileSize = "File Size: " + GetReadableFileSize(slot.FileSize);
-            string schemaVersion = "Schema Version: " + slot.SchemaVersion;
+            string sourceName = "Source: " + name + " - ID: " + id;
+            string startedAt = "Started At: " + creationTime.ToString("g");
+            string lastModified = "Last Modified: " + lastSaveTime.ToString("g");
+            string totalPlayTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTimeSeconds).ToString(@"hh\:mm\:ss");
+            string size = "File Size: " + GetReadableFileSize(fileSize);
+            string version = "Schema Version: " + schemaVersion;
 
             // Combine the info into a string
-            string combinedInfo = $"{sourceName}\n{startedAt}\n{lastModified}\n{totalPlayTime}\n{fileSize}\n{schemaVersion}";
-
-            // Get the index of the current save slot in the list of save slots for this controller
-            int index = saveControllers.ToList().IndexOf(controller);
+            string combinedInfo = $"{sourceName}\n{startedAt}\n{lastModified}\n{totalPlayTime}\n{size}\n{schemaVersion}";
 
             // Draw the button
             if (GUILayout.Button(combinedInfo, _saveSlotStyle))
             {
                 // Toggle the save slot options
-                if (selectedSlotId == slot.SlotId)
+                if (selectedSlotId == id)
                 {
                     // Toggle the save slot options if selecting the same slot
                     showingSaveSlotOptions = !showingSaveSlotOptions;
@@ -606,7 +604,7 @@ namespace Sanctuary.Editor.Core
                 else
                 {
                     // Set the current save slot ID to this slot's ID
-                    selectedSlotId = slot.SlotId;
+                    selectedSlotId = id;
 
                     // Show the save slot options when selecting a new slot
                     showingSaveSlotOptions = true;
@@ -614,10 +612,11 @@ namespace Sanctuary.Editor.Core
             }
 
             // If this save slot is selected, draw the save slot options
-            if (selectedSlotId == slot.SlotId) DrawSaveSlotOptions(controller, slot.SlotId);
+            if (selectedSlotId == id) DrawSaveSlotOptions(manager, id);
         }
 
-        private void DrawSaveSlotOptions(ISaveController controller, string id)
+        // Finish the save options for the selected save slot
+        private async void DrawSaveSlotOptions(SaveManager manager, string id)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -641,13 +640,13 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.BeginHorizontal();
 
             // Draw a mini button to overwrite this save
-            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(controller, id);
+            // if (GUILayout.Button(overwriteContent, _miniButtonStyle)) await manager.SaveAsync(id);
 
             // Draw a mini button to load this save
-            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(controller, id);
+            if (GUILayout.Button(loadContent, _miniButtonStyle)) await manager.LoadAsync(id);
 
             // Draw a mini button to delete this save
-            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(controller, id);
+            if (GUILayout.Button(deleteContent, _miniButtonStyle)) await manager.DeleteAsync(id);
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -682,7 +681,7 @@ namespace Sanctuary.Editor.Core
             if (GUILayout.Button(newGameContent, _miniButtonStyle))
             {
                 // Open create new save window
-                CreateSaveDataWindow.Show(saveControllers);
+                CreateSaveDataWindow.Show(saveManagers);
 
                 // Repaint the window
                 Repaint();
@@ -737,18 +736,7 @@ namespace Sanctuary.Editor.Core
 
         #region Save Helper Methods
 
-        public async void Save(ISaveController controller, string id) => await controller.Save(id);
-
-        public async void Load(ISaveController controller, string id) => await controller.Load(id);
-
-        public async void Delete(ISaveController controller, string id) => await controller.Delete(id);
-
-        public async void DeleteAll()
-        {
-            // Finally, delete Temporary and Absolute saves
-            await SaveProvider.ByScope(SaveScope.Absolute).DeleteAll();
-            await SaveProvider.ByScope(SaveScope.Global).DeleteAll();
-        }
+        public async void DeleteAll() => Debug.LogWarning("DeleteAll called. This operation is not yet implemented.");
 
         private string GetReadableFileSize(long fileSize)
         {
@@ -777,26 +765,26 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        private Dictionary<ISaveController, List<SaveSlotInfo>> GetAllAvailableSlots()
+        private Dictionary<SaveManager, List<SaveSlotInfo>> GetAllAvailableSlots()
         {
             // Initialize a dictionary to hold the save slot information
-            var slots = new Dictionary<ISaveController, List<SaveSlotInfo>>();
+            var slots = new Dictionary<SaveManager, List<SaveSlotInfo>>();
 
-            // Iterate through each save controller to gather save slot information
-            foreach (var save in saveControllers)
-            {
-                // Get the save slot information for the current save controller
-                var slotInfo = save.GetAvailableSlots();
+            //// Iterate through each save controller to gather save slot information
+            //foreach (var save in saveManagers)
+            //{
+            //    // Get the save slot information for the current save controller
+            //    var slotInfo = save.GetAvailableSlots();
 
-                // Add the save slot information to the dictionary
-                slots[save] = slotInfo.ToList();
-            }
+            //    // Add the save slot information to the dictionary
+            //    slots[save] = slotInfo.ToList();
+            //}
 
             // Return the list of save slot information
             return slots;
         }
 
-        private void Register(ISaveStore store, ISaveController controller)
+        private void Register(ISaveStore store, SaveManager controller)
         {
             // Check if the controller is already registered in the dictionary, if not, add it with an empty list of stores
             if (!registeredStores.ContainsKey(controller)) registeredStores[controller] = new List<ISaveStore>();
@@ -825,13 +813,13 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        private static Dictionary<ISaveController, List<ISaveStore>> Convert(Dictionary<ISaveStore, ISaveController> source)
+        private static Dictionary<SaveManager, List<ISaveStore>> Convert(Dictionary<ISaveStore, SaveManager> source)
         {
             // Create a new dictionary to hold the converted data
-            var target = new Dictionary<ISaveController, List<ISaveStore>>();
+            var target = new Dictionary<SaveManager, List<ISaveStore>>();
 
             // Sort the source dictionary by the controller's name and the list of stores for each controller by the store's name
-            var sortedSource = source.OrderBy(kvp => kvp.Value.Name).ThenBy(kvp => kvp.Key.Source.name).ToList();
+            var sortedSource = source.OrderBy(kvp => kvp.Key.Source.name).ToList();
 
             // Iterate through the sorted source dictionary to convert it into the target dictionary
             foreach (var kvp in sortedSource)
@@ -893,7 +881,7 @@ namespace Sanctuary.Editor.Core
                 if (FilterFiles)
                 {
                     // Dropdown to select the save controller
-                    _currentIndex = EditorGUILayout.Popup(_currentIndex, saveControllers.Select(save => save.Name).ToArray());
+                    // _currentIndex = EditorGUILayout.Popup(_currentIndex, saveManagers.Select(save => save.Name).ToArray());
                 }
                 else
                 {
@@ -1361,7 +1349,7 @@ namespace Sanctuary.Editor.Core
                 if (controller != null)
                 {
                     // Create a string that combines the controller's name and its type for display
-                    string controllerName = controller.Name + " (" + controller.GetType().Name + ")";
+                    string controllerName = controller.GetType().Name + " (" + controller.GetType().Name + ")";
 
                     // Draw a foldout for the list of save stores associated with the current controller
                     controllerFoldouts[controller] = EditorGUILayout.Foldout(controllerFoldouts[controller], controllerName, true);

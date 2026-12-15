@@ -197,24 +197,24 @@ namespace Saesentsessis.Persistence
 			}
 		}
 
-		#region Blob capture
+        #region Blob capture
 
-		/// <summary>
-		/// Sets a bit for every shard whose blob this save has to write, and returns how many.
-		/// </summary>
-		/// <remarks>
-		/// Dirtiness is not the whole rule. An incremental layout is handed dirty blobs only and is
-		/// expected to still hold the rest, so a clean shard whose blob is <i>not</i> on storage has
-		/// to be written too — otherwise the envelope commits a record pointing at nothing. Two
-		/// ordinary sequences reach that state: removing a shard and later restoring it unmodified
-		/// (the removal deleted the blob), and loading one slot to save it into another (loading
-		/// clears every dirty flag, so the new slot would get an envelope and no blobs at all).
-		/// <para>
-		/// Span locals are forbidden in async methods, so this stays synchronous and
-		/// <see cref="SaveAsync"/> calls it between the gate and the first await.
-		/// </para>
-		/// </remarks>
-		private static int CaptureBlobSet(string slot, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, bool fullSnapshot, IIncrementalSaveLayout incremental)
+        /// <summary>
+        /// Sets a bit for every shard whose blob this save has to write, and returns how many.
+        /// </summary>
+        /// <remarks>
+        /// Dirtiness is not the whole rule. An incremental layout is handed dirty blobs only and is
+        /// expected to still hold the rest, so a clean shard whose blob is <i>not</i> on storage has
+        /// to be written too — otherwise the envelope commits a record pointing at nothing. Two
+        /// ordinary sequences reach that state: removing a shard and later restoring it unmodified
+        /// (the removal deleted the blob), and loading one slot to save it into another (loading
+        /// clears every dirty flag, so the new slot would get an envelope and no blobs at all).
+        /// <para>
+        /// Span locals are forbidden in async methods, so this stays synchronous and
+        /// <see cref="SaveAsync"/> calls it between the gate and the first await.
+        /// </para>
+        /// </remarks>
+        private static int CaptureBlobSet(string slot, IReadOnlyList<IDataShard> shards, NativeBitArray snapshot, bool fullSnapshot, IIncrementalSaveLayout incremental)
 		{
 			var count = shards.Count;
 			if (count == 0) return 0;
