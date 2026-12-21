@@ -28,76 +28,24 @@ public class TestingRuntimeSaves : MonoBehaviour
 
     public async Task TestSerialization(int slotId)
     {
-        if (SaveProvider.ConfigureAs(CreateUnitySaveManager(DefaultPath), SaveScope.Global))
-        {
-            var manager = SaveProvider.Global;
+        var manager = CreateUnitySaveManager(DefaultPath);
 
-            var store = new ShardStore();
-            var playerId = Guid.NewGuid();
-            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
+        var store = new ShardStore();
+        var playerId = Guid.NewGuid();
+        store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
 
-            // Save the store to a slot
-            var slotName = $"slot-{slotId}";
+        // Save the store to a slot
+        var slotName = $"slot-{slotId}";
 
-            await manager.SaveAsync(slotName, store);
+        await manager.SaveAsync(slotName, store);
 
-            var loaded = await manager.LoadAsStoreAsync(slotName);
-            loaded.TryGet<PlayerShard>(playerId, out var player);
+        var loaded = await manager.LoadAsStoreAsync(slotName);
+        loaded.TryGet<PlayerShard>(playerId, out var player);
 
-            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
+        Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
 
-            //// Delete the save slot after testing
-            //await manager.DeleteAsync(slotName);
-        }   
-    }
-
-    [ContextMenu("Test Multiple Serialization")]
-    public async void TestMultipleSerialization()
-    {
-        if (SaveProvider.ConfigureAs(CreateUnitySaveManager(DefaultPath), SaveScope.Global))
-        {
-            var store = new ShardStore();
-            var playerId = Guid.NewGuid();
-            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
-
-            var registry = new System.Collections.Generic.Dictionary<SaveScope, ShardStore>
-            {
-                { SaveScope.Global, store },
-                { SaveScope.Absolute, new ShardStore() }
-            };
-
-            SaveProvider.Registry = registry;
-
-            await SaveProvider.SaveAllStores(registry);
-            await SaveProvider.LoadAllStores(registry);
-
-            var loaded = SaveProvider.GetStore(SaveScope.Global);
-            loaded.TryGet<PlayerShard>(playerId, out var player);
-
-            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
-        }
-
-        if (SaveProvider.ConfigureAs(CreateUnitySaveManager(DefaultPath), SaveScope.Absolute))
-        {
-            var store = new ShardStore();
-            var playerId = Guid.NewGuid();
-            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
-
-            var registry = new System.Collections.Generic.Dictionary<SaveScope, ShardStore>
-            {
-                { SaveScope.Absolute, store }
-            };
-
-            SaveProvider.Registry = registry;
-
-            await SaveProvider.SaveAllStores(registry);
-            await SaveProvider.LoadAllStores(registry);
-
-            var loaded = SaveProvider.GetStore(SaveScope.Absolute);
-            loaded.TryGet<PlayerShard>(playerId, out var player);
-
-            Debug.Log($"Loaded PlayerShard: Level={player.level}, Health={player.health}");
-        }
+        //// Delete the save slot after testing
+        //await manager.DeleteAsync(slotName); 
     }
 
     [Serializable]
