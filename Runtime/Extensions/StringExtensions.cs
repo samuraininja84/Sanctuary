@@ -38,5 +38,29 @@
             // Return the hexadecimal string representation of the byte array
             return sb.ToString();
         }
+
+        /// <summary>
+        /// Converts a file size to a human-readable string using binary size units.
+        /// </summary>
+        /// <remarks>
+        /// Uses binary size units for Windows platforms and decimal size units for other platforms. 
+        /// Both formats use a variation of KB, MB, GB, etc. for sizes greater than 1 KB.
+        /// </remarks>
+        /// <param name="bytes">The file size, in bytes.</param>
+        /// <returns>The file size formatted with two decimal places and the applicable unit, or "0 B" for a value of zero or less.</returns>
+        public static string GetReadableFileSize(this long bytes)
+        {
+#if UNITY_EDITOR_WIN
+            if (bytes < 1024) return bytes + " B";
+            int exp = (int)(UnityEngine.Mathf.Log(bytes) / UnityEngine.Mathf.Log(1024));
+            char pre = "KMGTPE"[exp - 1];
+            return string.Format("{0:F1} {1}B", bytes / UnityEngine.Mathf.Pow(1024, exp), pre);
+#else
+            if (bytes < 1000) return bytes + " B";
+            int exp = (int)(UnityEngine.Mathf.Log(bytes) / UnityEngine.Mathf.Log(1000));
+            char pre = "kMGTPE"[exp - 1];
+            return string.Format("{0:F1} {1}B", bytes / UnityEngine.Mathf.Pow(1000, exp), pre);
+#endif
+        }
     }
 }

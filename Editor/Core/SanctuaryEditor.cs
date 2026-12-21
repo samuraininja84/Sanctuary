@@ -19,6 +19,8 @@ namespace Sanctuary.Editor.Core
     /// </remarks>
     public class SanctuaryEditor : EditorWindow
     {
+        #region Save Management Variables
+
         // Cached saves
         private static SaveManager currentManager;
         private static SaveManager[] saveManagers = Array.Empty<SaveManager>();
@@ -30,26 +32,23 @@ namespace Sanctuary.Editor.Core
         // Registered saves
         private static readonly Dictionary<SaveSlotBrowser, SaveManager> registry = new();
 
-        // Data caches
-        private static readonly Dictionary<string, string> _formattedData = new();
-        private static readonly Dictionary<string, string> _chunkNames = new();
+        #endregion
+
+        #region Constants
 
         // Tabs for the two main sections
         private static readonly string[] sectionNames = new string[] { "Data Viewer", "Store Tracker" };
 
-        // Toolbar event
-        private static event Action OnDrawToolbar = delegate { };
+        // Data caches
+        private static readonly Dictionary<string, string> _formattedData = new();
+        private static readonly Dictionary<string, string> _chunkNames = new();
+
+        #endregion
+
+        #region GUI Variables
 
         // Search string for filtering locations
         private string searchString = string.Empty;
-
-        // GUI styles
-        private GUIStyle _sectionStyle;
-        private GUIStyle _headerStyle;
-        private GUIStyle _listItemStyle;
-        private GUIStyle _toolButtonStyle;
-        private GUIStyle _saveSlotStyle;
-        private GUIStyle _miniButtonStyle;
 
         // Save slot data
         private Vector2 _slotsScrollPos = Vector2.zero;
@@ -83,11 +82,24 @@ namespace Sanctuary.Editor.Core
         private Vector2 dataSplit = new(300f, 300f);
         private bool resizingData;
 
-        // Convert the size to a human-readable format
-        private static readonly string[] sizeUnits = { "B", "KB", "MB", "GB", "TB" };
+        #endregion
+
+        #region GUI Styles
+
+        private GUIStyle _sectionStyle;
+        private GUIStyle _headerStyle;
+        private GUIStyle _listItemStyle;
+        private GUIStyle _toolButtonStyle;
+        private GUIStyle _saveSlotStyle;
+        private GUIStyle _miniButtonStyle;
+
+        #endregion
+
+        // Toolbar event
+        private static event Action OnDrawToolbar = delegate { };
 
         private bool HorizontalLayout => Screen.width > Screen.height;
-        private bool HasSaves => SaveProvider.ExistingControllers.Count > 0;
+        private bool HasSaves => SaveProvider.ExistingManagers.Count > 0;
         private bool ShowLocation => SanctuaryEditorProcessor.showLocationWhenNamed;
         private bool FilterFiles => SanctuaryEditorProcessor.filterFiles;
         public static bool SaveToGlobal => SanctuaryEditorProcessor.saveToGlobal;
@@ -195,7 +207,7 @@ namespace Sanctuary.Editor.Core
             Vector2 globalMousePosition = Event.current.mousePosition;
 
             // Update the static saveControllers reference
-            saveManagers = SaveProvider.ExistingControllers.Select(wr => wr.TryGetTarget(out var save) ? save : null).Where(save => save != null).ToArray();
+            saveManagers = SaveProvider.ExistingManagers.Select(wr => wr.TryGetTarget(out var save) ? save : null).Where(save => save != null).ToArray();
 
             // Start checking for changes in the GUI
             EditorGUI.BeginChangeCheck();
@@ -584,16 +596,8 @@ namespace Sanctuary.Editor.Core
 
         private async void DrawSaveSlot(SaveManager manager, string name, string id, DateTime creationTime, DateTime lastSaveTime, double totalPlayTimeSeconds, long fileSize, string schemaVersion)
         {
-            // Extract the relevant information from the save slot
-            string sourceName = "Source: " + name + " - ID: " + id;
-            string startedAt = "Started At: " + creationTime.ToString("g");
-            string lastModified = "Last Modified: " + lastSaveTime.ToString("g");
-            string totalPlayTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTimeSeconds).ToString(@"hh\:mm\:ss");
-            string size = "File Size: " + GetReadableFileSize(fileSize);
-            string version = "Schema Version: " + schemaVersion;
-
             // Combine the info into a string
-            string combinedInfo = $"{sourceName}\n{startedAt}\n{lastModified}\n{totalPlayTime}\n{size}\n{schemaVersion}";
+            string combinedInfo = SaveSlotDrawerHelper.CompileInfo(name, id, creationTime, lastSaveTime, totalPlayTimeSeconds, fileSize, schemaVersion);
 
             // Draw the button
             if (GUILayout.Button(combinedInfo, _saveSlotStyle))
@@ -654,6 +658,10 @@ namespace Sanctuary.Editor.Core
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
         }
+
+        #endregion
+
+        #region Save Slot Actions
 
         private void DrawSaveSlotActions()
         {
@@ -737,55 +745,17 @@ namespace Sanctuary.Editor.Core
             GUILayout.EndHorizontal();
         }
 
+        #endregion
+
         #region Save Helper Methods
 
         public async void DeleteAll() => Debug.LogWarning("DeleteAll called. This operation is not yet implemented.");
 
-        private string GetReadableFileSize(long fileSize)
-        {
-            // Convert the file size to a human-readable format
-            int unitIndex;
+        private Dictionary<SaveManager, List<SaveSlotInfo>> GetAllAvailableSlots() => new();
 
-            // If the file size is greater than 0, calculate the unit index and readable size
-            if (fileSize > 0)
-            {
-                // Calculate the unit index based on the file size
-                unitIndex = (int)Mathf.Floor(Mathf.Log10(fileSize) / Mathf.Log10(1024));
+        #endregion
 
-                // Clamp the unit index to the available size units
-                unitIndex = Mathf.Clamp(unitIndex, 0, sizeUnits.Length - 1);
-
-                // Calculate the readable file size
-                float readableSize = fileSize / Mathf.Pow(1024, unitIndex);
-
-                // Return the formatted string with two decimal places
-                return $"{readableSize:F2} {sizeUnits[unitIndex]}";
-            }
-            else
-            {
-                // Return "0 B" for a file size of 0
-                return "0 B";
-            }
-        }
-
-        private Dictionary<SaveManager, List<SaveSlotInfo>> GetAllAvailableSlots()
-        {
-            // Initialize a dictionary to hold the save slot information
-            var slots = new Dictionary<SaveManager, List<SaveSlotInfo>>();
-
-            //// Iterate through each save controller to gather save slot information
-            //foreach (var save in saveManagers)
-            //{
-            //    // Get the save slot information for the current save controller
-            //    var slotInfo = save.GetAvailableSlots();
-
-            //    // Add the save slot information to the dictionary
-            //    slots[save] = slotInfo.ToList();
-            //}
-
-            // Return the list of save slot information
-            return slots;
-        }
+        #region Store Tracker Methods
 
         private void Register(ISaveHandler store, SaveManager controller)
         {
@@ -841,8 +811,6 @@ namespace Sanctuary.Editor.Core
             // Return the converted dictionary that maps SaveControllerBase to a list of ISaveStore
             return target;
         }
-
-        #endregion
 
         #endregion
 
@@ -1523,6 +1491,35 @@ namespace Sanctuary.Editor.Core
         }
 
         #endregion
+    }
+
+    public static class SaveSlotDrawerHelper
+    {
+        /// <summary>
+        /// Compiles formatted information about a save slot.
+        /// </summary>
+        /// <param name="name">The name of the save slot.</param>
+        /// <param name="id">The identifier of the save slot.</param>
+        /// <param name="creationTime">The creation time of the save slot.</param>
+        /// <param name="lastSaveTime">The last save time of the save slot.</param>
+        /// <param name="totalPlayTime">The total play time, in seconds.</param>
+        /// <param name="fileSize">The save file size, in bytes.</param>
+        /// <param name="schemaVersion">The save slot schema version.</param>
+        /// <returns>A newline-separated string containing the save slot name, identifier, creation time, last save time, play
+        /// time, file size, and schema version.</returns>
+        public static string CompileInfo(string name, string id, DateTime creationTime, DateTime lastSaveTime, double totalPlayTime, long fileSize, string schemaVersion)
+        {
+            // Extract the relevant information from the save slot
+            string sourceName = "Source: " + name + " - ID: " + id;
+            string startedAt = "Started At: " + creationTime.ToString("g");
+            string lastModified = "Last Modified: " + lastSaveTime.ToString("g");
+            string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
+            string size = "File Size: " + Sanctuary.Extensions.StringExtensions.GetReadableFileSize(fileSize);
+            string version = "Schema Version: " + schemaVersion;
+
+            // Combine the info into a string
+            return $"{sourceName}\n{startedAt}\n{lastModified}\n{playTime}\n{size}\n{version}";
+        }
     }
 
     public static class SavesFolderOpener

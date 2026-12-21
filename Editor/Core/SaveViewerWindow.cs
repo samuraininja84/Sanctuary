@@ -6,6 +6,7 @@ using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Threading;
 using Sanctuary.Attributes;
+using Sanctuary.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
 
@@ -288,22 +289,25 @@ namespace Sanctuary.Editor.SaveViewer
 		private static float LineHeight => EditorGUIUtility.singleLineHeight;
 		private static float Spacing => EditorGUIUtility.standardVerticalSpacing;
 
-		/// <remarks>
-		/// Uses a plain <see cref="EditorGUI.Foldout(Rect,bool,string,bool,GUIStyle)"/> rather than
-		/// <c>BeginFoldoutHeaderGroup</c>, and that is a correctness requirement, not a style choice.
-		/// A header group cannot be nested, and this section's content is arbitrary property UI: a
-		/// descriptor tree that draws a foldout header of its own would nest one inside this.
-		/// <para>
-		/// The failure is worse than a wrong-looking section. Unity guards nesting with a static
-		/// counter that is explicitly excluded from per-frame static cleanup, and the nested call
-		/// returns <c>false</c> — so a caller written as <c>if (Begin(…)) { … End(); }</c> skips its
-		/// <c>End</c>, leaving the counter stuck above zero for the rest of the domain's life. From
-		/// then on <i>every</i> foldout header in the editor draws "You can't nest Foldout Headers"
-		/// instead of its content, including the Inspector's own component headers, and nothing
-		/// short of a domain reload clears it.
-		/// </para>
-		/// </remarks>
-		private float DrawConfiguration(float y, float width)
+        /// <summary>
+		/// Draws the configuration section, which is a foldout header with two descriptor fields and
+		/// </summary>
+        /// <remarks>
+        /// Uses a plain <see cref="EditorGUI.Foldout(Rect,bool,string,bool,GUIStyle)"/> rather than
+        /// <c>BeginFoldoutHeaderGroup</c>, and that is a correctness requirement, not a style choice.
+        /// A header group cannot be nested, and this section's content is arbitrary property UI: a
+        /// descriptor tree that draws a foldout header of its own would nest one inside this.
+        /// <para>
+        /// The failure is worse than a wrong-looking section. Unity guards nesting with a static
+        /// counter that is explicitly excluded from per-frame static cleanup, and the nested call
+        /// returns <c>false</c> — so a caller written as <c>if (Begin(…)) { … End(); }</c> skips its
+        /// <c>End</c>, leaving the counter stuck above zero for the rest of the domain's life. From
+        /// then on <i>every</i> foldout header in the editor draws "You can't nest Foldout Headers"
+        /// instead of its content, including the Inspector's own component headers, and nothing
+        /// short of a domain reload clears it.
+        /// </para>
+        /// </remarks>
+        private float DrawConfiguration(float y, float width)
 		{
 			var headerRect = new Rect(Padding, y, width, LineHeight + Spacing * 2f);
 
@@ -463,7 +467,6 @@ namespace Sanctuary.Editor.SaveViewer
 				for (var i = 0; i < HeaderFieldCount; i++)
 				{
 					var rect = new Rect(0f, i * rowHeight, contentWidth, LineHeight);
-
 					EditorGUI.LabelField(rect, HeaderFieldNames[i], _headerValues[i]);
 				}
 			}
@@ -748,19 +751,20 @@ namespace Sanctuary.Editor.SaveViewer
 			return (bytes / (1024f * 1024f)).ToString("0.##") + " MB";
 		}
 
-		internal static string DescribeStatus(SaveSlotStatus status)
-		{
-			return status switch
-			{
-				SaveSlotStatus.Missing => "No data under this key.",
-				SaveSlotStatus.Foreign => "Not a Data Shards save — the format marker is absent.",
-				SaveSlotStatus.UnsupportedVersion => "Written by a format version this build cannot read.",
-				SaveSlotStatus.Unreadable => "The data could not be read: an I/O or permission error, or a transform " +
-					"(decryption, decompression) that rejected it.",
-				_ => "The envelope failed its checksum or could not be decoded."
-			};
-		}
+        /// <summary>
+        /// Provides a human-readable description of a save-slot status.
+        /// </summary>
+        /// <param name="status">The save-slot status to describe.</param>
+        /// <returns>A description of the save-slot status.</returns>
+        internal static string DescribeStatus(SaveSlotStatus status) => status switch
+        {
+            SaveSlotStatus.Missing => "No data under this key.",
+            SaveSlotStatus.Foreign => "Not a Data Shards save — the format marker is absent.",
+            SaveSlotStatus.UnsupportedVersion => "Written by a format version this build cannot read.",
+            SaveSlotStatus.Unreadable => "The data could not be read: an I/O or permission error, or a transform (decryption, decompression) that rejected it.",
+            _ => "The envelope failed its checksum or could not be decoded."
+        };
 
-		#endregion
-	}
+        #endregion
+    }
 }

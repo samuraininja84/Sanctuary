@@ -1,0 +1,69 @@
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using System.Collections.Generic;
+
+namespace Sanctuary
+{
+    /// <summary>
+    /// Provides factory methods for creating save manager and slot browser pairs.
+    /// </summary>
+    /// <remarks>Only includes methods for creating pairs with the default layouts. Custom layouts can be used by creating the manager and browser separately.</remarks>
+    public static class SaveManagement
+    {
+        #region Single-File Management Pair
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateSingleManagementPair(ISerializer serializer, IStorage storage)
+        {
+            var layout = new SingleFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateSingleManagementPair(ISerializer serializer, IStorage storage, MigrationRegistry migrations)
+        {
+            var layout = new SingleFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).WithMigrations(migrations).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateSingleManagementPair(ISerializer serializer, IStorage storage, MigrationRegistryBuilder migrations)
+        {
+            var layout = new SingleFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).WithMigrations(migrations).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        #endregion
+
+        #region Multi-File Management Pair
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateMultiManagementPair(ISerializer serializer, IStorage storage)
+        {
+            var layout = new MultiFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateMultiManagementPair(ISerializer serializer, IStorage storage, MigrationRegistry migrations)
+        {
+            var layout = new MultiFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).WithMigrations(migrations).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        public static (SaveManager manager, SaveSlotBrowser browser) CreateMultiManagementPair(ISerializer serializer, IStorage storage, MigrationRegistryBuilder migrations)
+        {
+            var layout = new MultiFileSaveLayout(storage);
+            var manager = new SaveManagerBuilder().WithSerializer(serializer).WithLayout(layout).WithMigrations(migrations).Build();
+            var browser = new SaveSlotBrowserBuilder().WithStorage(storage).WithMapper(layout).Build();
+            return (manager, browser);
+        }
+
+        #endregion
+    }
+}
