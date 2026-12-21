@@ -1,12 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
 using UnityEngine;
 using Sanctuary.Serialization;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
-
-#if UNITY_EDITOR
-using UnityEditor;
-#endif 
 
 namespace Sanctuary.Samples.Provider
 {
@@ -97,35 +94,9 @@ namespace Sanctuary.Samples.Provider
         }
 
         /// <summary>
-        /// Gets the appropriate SaveManager based on the provided SaveScope.
+        /// Stores shard stores grouped by save manager.
         /// </summary>
-        /// <param name="scope">The scope to get the SaveManager for.</param>
-        /// <exception cref="System.ArgumentOutOfRangeException">Thrown if an unsupported SaveScope is provided.</exception>
-        /// <returns>A SaveManager corresponding to the provided scope.</returns>
-        public static SaveManager ByScope(this SaveScope scope)
-        {
-            // Return the appropriate SaveManager based on the provided scope
-            return scope switch
-            {
-                // Get the SaveManager for the specified scope
-                SaveScope.Absolute => Absolute,
-                SaveScope.Global => Global,
-
-                // Should never happen due to enum constraints but throw an exception if an unsupported scope is provided
-                _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
-            };
-        }
-
-        /// <summary>
-        /// Creates a save manager that stores data in a single Unity JSON file.
-        /// </summary>
-        /// <param name="path">The directory or file system path used for saved data.</param>
-        /// <param name="extension">The file extension used for saved data.</param>
-        /// <returns>A save manager configured with a Unity JSON serializer and a single-file save layout.</returns>
-        private static SaveManager CreateUnitySingleSaveManager(string path, string extension = DefaultExtension) => new SaveManagerBuilder()
-            .WithSerializer(new UnityJsonSerializer(true))
-            .WithLayout(new SingleFileSaveLayout(new FileStorage(path, extension)))
-            .Build();
+        public static Dictionary<SaveScope, ShardStore> Registry = new();
 
         /// <summary>
         /// Configures a save manager for the specified save scope.
@@ -140,8 +111,8 @@ namespace Sanctuary.Samples.Provider
             // If the source is null, throw an exception
             if (source == null) throw new System.ArgumentNullException(nameof(source), "Source SaveManager cannot be null.");
 
-            // Get the existing SaveManager for the specified scope
-            var existingManager = scope.ByScope();
+            // Get the existing SaveManager for the specified underlying scope (Absolute, Global, or Scene) to prevent an infinite loop when configuring the same SaveManager for the same scope multiple times.
+            var existingManager = scope.ByUnderlyingScope();
 
             // If the existing manager is the same as the source, log a warning and return true
             if (existingManager == source)
@@ -182,6 +153,65 @@ namespace Sanctuary.Samples.Provider
         }
 
         /// <summary>
+        /// Gets the appropriate SaveManager based on the provided SaveScope.
+        /// </summary>
+        /// <param name="scope">The scope to get the SaveManager for.</param>
+        /// <exception cref="System.ArgumentOutOfRangeException">Thrown if an unsupported SaveScope is provided.</exception>
+        /// <returns>A SaveManager corresponding to the provided scope.</returns>
+        public static SaveManager ByScope(this SaveScope scope) => scope switch
+        {
+            // Get the SaveManager for the specified scope
+            SaveScope.Absolute => Absolute,
+            SaveScope.Global => Global,
+            SaveScope.Scene => Scene,
+
+            // Should never happen due to enum constraints but throw an exception if an unsupported scope is provided
+            _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
+        };
+
+        private static SaveManager ByUnderlyingScope(this SaveScope scope) => scope switch
+        {
+            // Get the SaveManager for the specified scope
+            SaveScope.Absolute => Absolute,
+            SaveScope.Global => Global,
+            SaveScope.Scene => Scene,
+
+            // Should never happen due to enum constraints but throw an exception if an unsupported scope is provided
+            _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
+        };
+
+        public static ShardStore GetStore(this SaveScope scope) => Registry.TryGetValue(scope, out var store) ? store : null;
+        public static async Task<ShardStore> GetStoreAsync(this SaveScope scope)
+        {                
+            // Get the SaveManager for the current scope
+            var manager = scope.ByUnderlyingScope();
+
+            // If the manager for the scope is null
+            if (manager == null)
+            {
+                Debug.LogWarning($"[Sanctuary]: SaveProvider.LoadAllStores: No SaveManager configured for scope {scope}. Skipping load operation.");
+                return null;
+            }
+
+            // Load the shard store from the corresponding save slot
+            var loadedStore = await manager.LoadAsStoreAsync(scope.ByScopeName());
+
+            // Update the registry with the loaded store
+            Registry[scope] = loadedStore;
+
+            // Return the loaded store
+            return Registry.TryGetValue(scope, out var store) ? store : null;
+        }
+
+        public static string ByScopeName(this SaveScope scope) => scope switch
+        {
+            SaveScope.Absolute => "Absolute",
+            SaveScope.Global => "Global",
+            SaveScope.Scene => "Scene", // Will need to be unique per scene if multiple scenes are used, consider using active scene name or active build index
+            _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
+        };
+
+        /// <summary>
         /// Clears the SaveManager instance for the specified SaveScope.
         /// </summary>
         /// <param name="scope">The scope to clear the SaveManager for.</param>
@@ -208,6 +238,122 @@ namespace Sanctuary.Samples.Provider
             }
         }
 
+        /// <summary>
+        /// Adds or replaces the shard store associated with the specified save scope.
+        /// </summary>
+        /// <param name="scope">The save scope that identifies the shard store.</param>
+        /// <param name="store">The shard store to associate with the save scope.</param>
+        public static void AddStore(SaveScope scope, ShardStore store)
+        {
+            if (Registry.ContainsKey(scope)) Registry[scope] = store;
+            else Registry.Add(scope, store);
+        }
+
+        /// <summary>
+        /// Saves all shard stores in the specified registry.
+        /// </summary>
+        /// <param name="registry">The registry containing shard stores grouped by save scope.</param>
+        /// <exception cref="System.ArgumentOutOfRangeException">A save scope is not supported.</exception>
+        public static async Task SaveAllStores(this Dictionary<SaveScope, ShardStore> registry)
+        {
+            // If the registry is null or empty, log a warning and return
+            if (registry == null || registry.Count == 0)
+            {
+                Debug.LogWarning("[Sanctuary]: SaveProvider.SaveAllStores: No stores to save. The registry is empty or null.");
+                return;
+            }
+
+            foreach (var kvp in registry)
+            {
+                // Get the SaveManager for the current scope
+                var manager = kvp.Key.ByUnderlyingScope();
+
+                // If the manager for the scope is null
+                if (manager == null)
+                {
+                    Debug.LogWarning($"[Sanctuary]: SaveProvider.SaveAllStores: No SaveManager configured for scope {kvp.Key}. Skipping save operation.");
+                    continue;
+                }
+
+                // Save the shard store to the corresponding save slot
+                await manager.SaveAsync(kvp.Key.ByScopeName(), kvp.Value);
+            }
+        }
+
+        /// <summary>
+        /// Loads all shard stores in the specified save registry.
+        /// </summary>
+        /// <remarks>Logs a warning when the registry is empty or a save scope has no configured save
+        /// manager.</remarks>
+        /// <param name="registry">The save registry containing shard stores and their save scopes.</param>
+        public static async Task LoadAllStores(this Dictionary<SaveScope, ShardStore> registry)
+        {
+            // If the registry is null or empty, log a warning and return
+            if (registry == null || registry.Count == 0)
+            {
+                Debug.LogWarning("[Sanctuary]: SaveProvider.LoadAllStores: No stores to load. The registry is empty or null.");
+                return;
+            }
+
+            foreach (var kvp in registry)
+            {
+                // Get the SaveManager for the current scope
+                var manager = kvp.Key.ByUnderlyingScope();
+
+                // If the manager for the scope is null
+                if (manager == null)
+                {
+                    Debug.LogWarning($"[Sanctuary]: SaveProvider.LoadAllStores: No SaveManager configured for scope {kvp.Key}. Skipping load operation.");
+                    continue;
+                }
+
+                // Load the shard store from the corresponding save slot
+                var loadedStore = await manager.LoadAsStoreAsync(kvp.Key.ByScopeName());
+
+                // Update the registry with the loaded store
+                registry[kvp.Key] = loadedStore;
+            }
+        }
+
+        /// <summary>
+        /// Deletes all shard stores in the specified save scope registry.
+        /// </summary>
+        /// <param name="registry">The save scope registry containing the shard stores to delete.</param>
+        public static async Task DeleteAllStores(this Dictionary<SaveScope, ShardStore> registry)
+        {
+            // If the registry is null or empty, log a warning and return
+            if (registry == null || registry.Count == 0)
+            {
+                Debug.LogWarning("[Sanctuary]: SaveProvider.ClearAllStores: No stores to clear. The registry is empty or null.");
+                return;
+            }
+
+            foreach (var kvp in registry)
+            {
+                // Get the SaveManager for the current scope
+                var manager = kvp.Key.ByUnderlyingScope();
+
+                // If the manager for the scope is null
+                if (manager == null)
+                {
+                    Debug.LogWarning($"[Sanctuary]: SaveProvider.ClearAllStores: No SaveManager configured for scope {kvp.Key}. Skipping clear operation.");
+                    continue;
+                }
+
+                // Clear the shard store from the corresponding save slot
+                await manager.DeleteAsync(kvp.Key.ByScopeName());
+            }
+        }
+
+        /// <summary>
+        /// Removes the saved store associated with the specified save scope.
+        /// </summary>
+        /// <param name="scope">The save scope whose store is removed.</param>
+        public static void RemoveStore(SaveScope scope)
+        {
+            if (Registry.ContainsKey(scope)) Registry.Remove(scope);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -216,6 +362,12 @@ namespace Sanctuary.Samples.Provider
 
             // Reset global instance
             global = null;
+
+            // Reset scene instance
+            scene = null;
+
+            // Reset the registry
+            Registry.Clear();
 
 #if UNITY_EDITOR
 
@@ -264,5 +416,16 @@ namespace Sanctuary.Samples.Provider
         /// </summary>
         public static void ClearAllControllers() => ExistingManagers.Clear();
 #endif
+
+        /// <summary>
+        /// Creates a save manager that stores data in a single Unity JSON file.
+        /// </summary>
+        /// <param name="path">The directory or file system path used for saved data.</param>
+        /// <param name="extension">The file extension used for saved data.</param>
+        /// <returns>A save manager configured with a Unity JSON serializer and a single-file save layout.</returns>
+        private static SaveManager CreateUnitySingleSaveManager(string path, string extension = DefaultExtension) => new SaveManagerBuilder()
+            .WithSerializer(new UnityJsonSerializer(true))
+            .WithLayout(new SingleFileSaveLayout(new FileStorage(path, extension)))
+            .Build();
     }
 }

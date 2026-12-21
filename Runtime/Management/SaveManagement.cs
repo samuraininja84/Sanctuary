@@ -1,6 +1,5 @@
 using Sanctuary.Core;
 using Sanctuary.Layout;
-using System.Collections.Generic;
 
 namespace Sanctuary
 {

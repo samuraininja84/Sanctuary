@@ -6,7 +6,6 @@ using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Threading;
 using Sanctuary.Attributes;
-using Sanctuary.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
 
