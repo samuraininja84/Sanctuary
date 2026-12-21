@@ -181,6 +181,7 @@ namespace Sanctuary.Samples.Provider
         };
 
         public static ShardStore GetStore(this SaveScope scope) => Registry.TryGetValue(scope, out var store) ? store : null;
+        
         public static async Task<ShardStore> GetStoreAsync(this SaveScope scope)
         {                
             // Get the SaveManager for the current scope
