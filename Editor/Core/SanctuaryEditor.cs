@@ -390,7 +390,7 @@ namespace Sanctuary.Editor.Core
                         else
                         {
                             // Show the help box indicating that the save slot could not be found
-                            EditorGUILayout.HelpBox($"Save slot '{slotID}' could not be found in the registry.\n Please register the save manager in the registry.", MessageType.Warning);
+                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
                         }
                     }
                 }

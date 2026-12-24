@@ -90,6 +90,8 @@ namespace Sanctuary.Serialization
 
         #endregion
 
+        #region Source Management
+
         public ShardStoreSource AddSource(Object source)
         {
             // If the source list is null, throw an exception to indicate that sources cannot be added to this ShardStoreSource
@@ -114,6 +116,10 @@ namespace Sanctuary.Serialization
             return this;
         }
 
+        #endregion
+        
+        #region Shard Management
+    
         public ShardStoreSource AddShard(IDataShard shard)
         {
             // If the shard is null, throw an exception to indicate that a null shard cannot be added
@@ -156,7 +162,13 @@ namespace Sanctuary.Serialization
 
         public bool TryGet<T>(SerializableGuid guid, out T shard) where T : class, IDataShard => _store.TryGet(guid, out shard);
 
+        #endregion
+
+        #region Overrides and Operators
+
         public int CompareTo(ShardStoreSource other) => GetHashCode().CompareTo(other.GetHashCode());
+
+        public (string name, ShardStore store, HashSet<Object> sources) Deconstruct() => (_name, _store, _sources);
 
         public override bool Equals(object obj) => obj is ShardStoreSource other && Equals(other);
 
@@ -177,9 +189,13 @@ namespace Sanctuary.Serialization
             return hashCode.ToHashCode();
         }
 
-        public (string name, ShardStore store, HashSet<Object> sources) Deconstruct() => (_name, _store, _sources);
+        public static bool operator ==(ShardStoreSource left, ShardStoreSource right) => left.Equals(right);
+
+        public static bool operator !=(ShardStoreSource left, ShardStoreSource right) => !left.Equals(right);
 
         public override string ToString() => $"ShardStoreSource(Name: {_name}, Sources: {_sources}, Store: {_store})";
+
+        #endregion
     }
 
     public static class ShardStoreSourceExtensions
