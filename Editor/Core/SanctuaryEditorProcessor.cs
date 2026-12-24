@@ -20,15 +20,6 @@ namespace Sanctuary.Editor.Core
         // File filtering
         public static bool filterFiles = false;
 
-        // The scope for saving and loading data in the editor, allowing users to specify whether to save/load globally, per scene, or temporarily.
-        public static bool saveToGlobal = true;
-        public static bool saveToTemporary = false;
-
-        /// <summary>
-        /// Determines if all save types (global, scene, and temporary) are enabled for saving and loading in the editor. 
-        /// </summary>
-        public static bool SaveToAll => saveToGlobal && saveToTemporary;
-
         /// <summary>
         /// The menu path for accessing Sanctuary's preferences in Unity's Preferences window.
         /// </summary>
@@ -53,16 +44,6 @@ namespace Sanctuary.Editor.Core
         /// The EditorPrefs key for saving the filter files preference.
         /// </summary>
         public const string filterFilesKey = "Sanctuary_FilterFiles";
-
-        /// <summary>
-        /// The EditorPrefs key for saving the save to global preference.
-        /// </summary>
-        public const string saveToGlobalKey = "Sanctuary_SaveToGlobal";
-
-        /// <summary>
-        /// The EditorPrefs key for saving the save to temporary preference.
-        /// </summary>
-        public const string saveToTemporaryKey = "Sanctuary_SaveToTemporary";
 
         static SanctuaryEditorProcessor()
         {
@@ -92,18 +73,6 @@ namespace Sanctuary.Editor.Core
 
             // Load the filterFiles preference from EditorPrefs
             filterFiles = EditorPrefs.GetBool(filterFilesKey);
-
-            // If there is no key for saveToGlobal, set it to true
-            if (!EditorPrefs.HasKey(saveToGlobalKey)) EditorPrefs.SetBool(saveToGlobalKey, true);
-
-            // Load the saveToGlobal preference from EditorPrefs
-            saveToGlobal = EditorPrefs.GetBool(saveToGlobalKey);
-
-            // If there is no key for saveToTemporary, set it to false
-            if (!EditorPrefs.HasKey(saveToTemporaryKey)) EditorPrefs.SetBool(saveToTemporaryKey, false);
-
-            // Load the saveToTemporary preference from EditorPrefs
-            saveToTemporary = EditorPrefs.GetBool(saveToTemporaryKey);  
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
@@ -206,39 +175,6 @@ namespace Sanctuary.Editor.Core
             {
                 // Open the Sanctuary preferences in Unity's Preferences window
                 SettingsService.OpenUserPreferences(preferencesMenuPath);
-            }
-        }
-
-        [SanctuaryToolbarButton]
-        private static void SetSaveType()
-        {
-            // Create Open Saves Path Content
-            GUIContent openPathContent = EditorGUIUtility.IconContent("CustomTool");
-            openPathContent.tooltip = "Set Save Type for Editor Saving and Loading";
-
-            // Draw a button to create a context menu for selecting save types
-            if (GUILayout.Button(openPathContent, EditorStyles.toolbarButton))
-            {
-                // Create a new GenericMenu
-                GenericMenu menu = new GenericMenu();
-
-                // Add menu items for each save type option
-                menu.AddItem(new GUIContent("Save to Global"), saveToGlobal, () => { saveToGlobal = !saveToGlobal; });
-                menu.AddItem(new GUIContent("Save to Temporary"), saveToTemporary, () => { saveToTemporary = !saveToTemporary; });
-
-                // Add a separator before the "Save to All" option
-                menu.AddSeparator("");
-
-                // Add a menu item for saving to all, which toggles all save types at once
-                menu.AddItem(new GUIContent("Save to All"), SaveToAll, () =>
-                {
-                    bool newValue = !SaveToAll;
-                    saveToGlobal = newValue;
-                    saveToTemporary = newValue;
-                });
-
-                // Show the context menu
-                menu.ShowAsContext();
             }
         }
     }
