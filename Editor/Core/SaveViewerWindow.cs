@@ -44,7 +44,9 @@ namespace Sanctuary.Editor.SaveViewer
 	{
 		private const string MenuPath = "Window/Saesentsessis/Persistence/Save Viewer";
 
-		private const float Padding = 6f;
+        #region GUI Constants
+
+        private const float Padding = 6f;
 		private const float SlotListHeight = 160f;
 		private const float ScrollbarWidth = 14f;
 		private const float SizeColumnWidth = 80f;
@@ -56,11 +58,13 @@ namespace Sanctuary.Editor.SaveViewer
 		private static readonly Color SelectionTint = new(0.24f, 0.48f, 0.90f, 0.35f);
 		private static readonly Color BackgroundTint = new(0f, 0f, 0f, 0.25f);
 
-		#region Serialized configuration
+        #endregion
 
-		// Survives domain reloads and editor restarts through the layout file. Only the
-		// configuration lives here — see the NonSerialized block for why the rest must not.
-		[SerializeReference, SubclassPicker] private IStorageDescriptor storage;
+        #region Serialized configuration
+
+        // Survives domain reloads and editor restarts through the layout file. Only the
+        // configuration lives here — see the NonSerialized block for why the rest must not.
+        [SerializeReference, SubclassPicker] private IStorageDescriptor storage;
 		[SerializeReference, SubclassPicker] private ISaveLayoutDescriptor layout;
 
 		[SerializeField] private Vector2 slotScroll;
@@ -124,7 +128,9 @@ namespace Sanctuary.Editor.SaveViewer
 			Failed
 		}
 
-		/// <summary>One list row with its columns already formatted.</summary>
+		/// <summary>
+		/// One list row with its columns already formatted.
+		/// </summary>
 		private readonly struct SlotRow
 		{
 			public readonly string Slot;
@@ -176,10 +182,74 @@ namespace Sanctuary.Editor.SaveViewer
 			ReleaseChain();
 		}
 
+		private void OnGUI()
+		{
+			// OnGUI stays synchronous. It runs once per event, many times per frame, so awaiting
+			// here would mean nothing — work is started below and the window repaints when it lands.
+			//
+			// Requests are drained on Layout, the first event of a frame, so any state an operation
+			// changes synchronously is already settled before Repaint counts controls.
+			if (Event.current.type == EventType.Layout) DrainRequests();
+
+			_serialized.Update();
+
+			// A single cursor threaded through the draw calls, each returning where it finished.
+			// This is what replaces EditorGUILayout: no scopes, no options, no allocation.
+			var width = position.width - Padding * 2f;
+			var y = Padding;
+
+			y = DrawConfiguration(y, width);
+			y = DrawStatusBar(y, width);
+			y = DrawSlotList(y, width);
+
+			DrawSelectedHeader(y, width);
+
+			_serialized.ApplyModifiedProperties();
+		}
+
 		/// <summary>
-		/// Stops any running operation. Always paired with <see cref="ReleaseChain"/> — disposing the
-		/// storage out from under a read in flight would surface as an ObjectDisposedException from
-		/// a continuation nobody is waiting on.
+		/// Processes pending clear, refresh, and selection requests.
+		/// </summary>
+		private void DrainRequests()
+		{
+			if (_clearRequested)
+			{
+				_clearRequested = false;
+				ClearResults();
+			}
+
+			if (_refreshRequested)
+			{
+				_refreshRequested = false;
+				Refresh();
+			}
+
+			if (_selectionRequested == null) return;
+
+			var slot = _selectionRequested;
+			_selectionRequested = null;
+			Select(slot);
+		}
+
+		/// <summary>
+		/// Marks an operation finished and drains anything retired while it ran.
+		/// </summary>
+		private void EndOperation()
+		{
+			_busy--;
+
+			if (_busy > 0 || _retired.Count == 0)
+				return;
+
+			for (var i = 0; i < _retired.Count; i++)
+				_retired[i].Dispose();
+
+			_retired.Clear();
+		}
+
+		/// <summary>
+		/// Stops any running operation. 
+		/// Always paired with <see cref="ReleaseChain"/> — disposing the storage out from under a read in flight would surface as an ObjectDisposedException from a continuation nobody is waiting on.
 		/// </summary>
 		private void CancelInFlight()
 		{
@@ -219,68 +289,6 @@ namespace Sanctuary.Editor.SaveViewer
 
 			_activeLayout = null;
 			_browser = null;
-		}
-
-		/// <summary>Marks an operation finished and drains anything retired while it ran.</summary>
-		private void EndOperation()
-		{
-			_busy--;
-
-			if (_busy > 0 || _retired.Count == 0)
-				return;
-
-			for (var i = 0; i < _retired.Count; i++)
-				_retired[i].Dispose();
-
-			_retired.Clear();
-		}
-
-		private void OnGUI()
-		{
-			// OnGUI stays synchronous. It runs once per event, many times per frame, so awaiting
-			// here would mean nothing — work is started below and the window repaints when it lands.
-			//
-			// Requests are drained on Layout, the first event of a frame, so any state an operation
-			// changes synchronously is already settled before Repaint counts controls.
-			if (Event.current.type == EventType.Layout)
-				DrainRequests();
-
-			_serialized.Update();
-
-			// A single cursor threaded through the draw calls, each returning where it finished.
-			// This is what replaces EditorGUILayout: no scopes, no options, no allocation.
-			var width = position.width - Padding * 2f;
-			var y = Padding;
-
-			y = DrawConfiguration(y, width);
-			y = DrawStatusBar(y, width);
-			y = DrawSlotList(y, width);
-
-			DrawSelectedHeader(y, width);
-
-			_serialized.ApplyModifiedProperties();
-		}
-
-		private void DrainRequests()
-		{
-			if (_clearRequested)
-			{
-				_clearRequested = false;
-				ClearResults();
-			}
-
-			if (_refreshRequested)
-			{
-				_refreshRequested = false;
-				Refresh();
-			}
-
-			if (_selectionRequested == null)
-				return;
-
-			var slot = _selectionRequested;
-			_selectionRequested = null;
-			Select(slot);
 		}
 
 		#region Drawing
@@ -532,8 +540,7 @@ namespace Sanctuary.Editor.SaveViewer
 
 				if (_activeLayout is not ISlotKeyMapper mapper)
 				{
-					Fail($"{_activeLayout.GetType().Name} does not implement ISlotKeyMapper, so its " +
-						"keys cannot be grouped into slots.");
+					Fail($"{_activeLayout.GetType().Name} does not implement ISlotKeyMapper, so its keys cannot be grouped into slots.");
 					return;
 				}
 
@@ -541,8 +548,7 @@ namespace Sanctuary.Editor.SaveViewer
 
 				if (_browser.CanList == false)
 				{
-					Fail($"{builtStorage.GetType().Name} cannot enumerate its keys, so its slots " +
-						"cannot be listed: it does not implement IListableStorage.");
+					Fail($"{builtStorage.GetType().Name} cannot enumerate its keys, so its slots cannot be listed: it does not implement IListableStorage.");
 					return;
 				}
 
@@ -558,17 +564,14 @@ namespace Sanctuary.Editor.SaveViewer
 
 				_phase = Phase.Ready;
 
-				if (string.IsNullOrEmpty(selectedSlot))
-					return;
+				if (string.IsNullOrEmpty(selectedSlot)) return;
 
 				// A slot that no longer exists must not keep a stale header on screen. One that does
 				// still exist has to be re-read rather than merely kept: selectedSlot is serialized
 				// and survives a domain reload, while the header beside it does not, so leaving it
 				// alone would strand the panel on "Reading header…" with nothing on the way.
-				if (ContainsSlot(selectedSlot))
-					_selectionRequested = selectedSlot;
-				else
-					selectedSlot = null;
+				if (ContainsSlot(selectedSlot)) _selectionRequested = selectedSlot;
+				else selectedSlot = null;
 			}
 			catch (OperationCanceledException)
 			{
@@ -593,8 +596,7 @@ namespace Sanctuary.Editor.SaveViewer
 			Repaint();
 
 			// Only reachable after a successful Refresh, so the chain is already built.
-			if (_browser == null)
-				return;
+			if (_browser == null) return;
 
 			var token = _cancellation?.Token ?? CancellationToken.None;
 
@@ -611,10 +613,8 @@ namespace Sanctuary.Editor.SaveViewer
 
 				await PersistenceTask.SwitchToMainThread(token);
 
-				// Guard against a slower read landing after a newer click: only the most recent
-				// selection may write to the panel.
-				if (selectedSlot != slot)
-					return;
+				// Guard against a slower read landing after a newer click: only the most recent selection may write to the panel.
+				if (selectedSlot != slot) return;
 
 				_selectedHeader = header;
 				BuildHeaderValues();
@@ -661,10 +661,7 @@ namespace Sanctuary.Editor.SaveViewer
 		{
 			// A plain loop rather than List.Exists: the predicate would capture `this` and allocate
 			// a closure on a path that runs for every refresh.
-			for (var i = 0; i < _slots.Count; i++)
-				if (_slots[i].Slot == slot)
-					return true;
-
+			for (var i = 0; i < _slots.Count; i++) if (_slots[i].Slot == slot)return true;
 			return false;
 		}
 
@@ -693,19 +690,19 @@ namespace Sanctuary.Editor.SaveViewer
 		/// </remarks>
 		private void BuildRows()
 		{
-			if (_rows.Length < _slots.Count)
-				_rows = new SlotRow[Mathf.NextPowerOfTwo(Mathf.Max(_slots.Count, 8))];
+			if (_rows.Length < _slots.Count) _rows = new SlotRow[Mathf.NextPowerOfTwo(Mathf.Max(_slots.Count, 8))];
 
 			for (var i = 0; i < _slots.Count; i++)
 			{
 				var slot = _slots[i];
-
-				_rows[i] = new SlotRow(
+				_rows[i] = new SlotRow
+				(
 					slot.Slot,
 					FormatBytes(slot.TotalBytes),
 					slot.KeyCount == 1 ? "1 key" : slot.KeyCount + " keys",
 					// A backend with no concept of a write time reports zero rather than lying.
-					slot.HasModifiedTime ? slot.ModifiedUtc.ToLocalTime().ToString("g") : "—");
+					slot.HasModifiedTime ? slot.ModifiedUtc.ToLocalTime().ToString("g") : "—"
+				);
 			}
 
 			_rowCount = _slots.Count;
@@ -735,7 +732,6 @@ namespace Sanctuary.Editor.SaveViewer
 		private static readonly Comparison<SaveSlotInfo> ByRecencyThenName = static (left, right) =>
 		{
 			var byTime = right.ModifiedUtcTicks.CompareTo(left.ModifiedUtcTicks);
-
 			return byTime != 0 ? byTime : string.CompareOrdinal(left.Slot, right.Slot);
 		};
 

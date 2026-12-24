@@ -180,30 +180,6 @@ namespace Sanctuary.Samples.Provider
             _ => throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}")
         };
 
-        public static ShardStore GetStore(this SaveScope scope) => Registry.TryGetValue(scope, out var store) ? store : null;
-        
-        public static async Task<ShardStore> GetStoreAsync(this SaveScope scope)
-        {                
-            // Get the SaveManager for the current scope
-            var manager = scope.ByUnderlyingScope();
-
-            // If the manager for the scope is null
-            if (manager == null)
-            {
-                Debug.LogWarning($"[Sanctuary]: SaveProvider.LoadAllStores: No SaveManager configured for scope {scope}. Skipping load operation.");
-                return null;
-            }
-
-            // Load the shard store from the corresponding save slot
-            var loadedStore = await manager.LoadAsStoreAsync(scope.ByScopeName());
-
-            // Update the registry with the loaded store
-            Registry[scope] = loadedStore;
-
-            // Return the loaded store
-            return Registry.TryGetValue(scope, out var store) ? store : null;
-        }
-
         public static string ByScopeName(this SaveScope scope) => scope switch
         {
             SaveScope.Absolute => "Absolute",
