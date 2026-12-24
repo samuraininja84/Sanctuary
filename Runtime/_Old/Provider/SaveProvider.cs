@@ -9,8 +9,6 @@ namespace Sanctuary.Samples.Provider
 {
     public static class SaveProvider
     {
-        private const string k_absoluteSaveProviderName = "SaveProvider [Absolute]";
-        private const string k_globalSaveProviderName = "SaveProvider [Global]";
         private static string DefaultSavePath => Application.persistentDataPath + "/Saves";
         private const string DefaultExtension = ".sav";
 

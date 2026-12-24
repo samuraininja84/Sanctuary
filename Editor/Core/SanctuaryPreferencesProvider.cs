@@ -21,7 +21,7 @@ namespace Sanctuary.Editor.Core
             base.OnActivate(searchContext, rootElement);
 
             //// Initialize the list of evaluated assemblies
-            //evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
+            // evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
         }
 
         public override void OnGUI(string searchContext)
@@ -90,32 +90,6 @@ namespace Sanctuary.Editor.Core
                 EditorPrefs.SetBool(SanctuaryEditorProcessor.filterFilesKey, newFilterFiles);
             }
 
-            // Save to Global toggle
-            bool newSaveToGlobal = EditorGUILayout.Toggle("Save to Global", SanctuaryEditorProcessor.saveToGlobal, GUILayout.ExpandWidth(true));
-
-            // Check if the value has changed
-            if (newSaveToGlobal != SanctuaryEditorProcessor.saveToGlobal) 
-            {
-                // Update the static field in SanctuaryEditorProcessor
-                SanctuaryEditorProcessor.saveToGlobal = newSaveToGlobal;
-
-                // Save the new value to EditorPrefs
-                EditorPrefs.SetBool(SanctuaryEditorProcessor.saveToGlobalKey, newSaveToGlobal);
-            }
-
-            // Save to Temporary toggle
-            bool newSaveToTemporary = EditorGUILayout.Toggle("Save to Temporary", SanctuaryEditorProcessor.saveToTemporary, GUILayout.ExpandWidth(true));
-
-            // Check if the value has changed
-            if (newSaveToTemporary != SanctuaryEditorProcessor.saveToTemporary)
-            {
-                // Update the static field in SanctuaryEditorProcessor
-                SanctuaryEditorProcessor.saveToTemporary = newSaveToTemporary;
-
-                // Save the new value to EditorPrefs
-                EditorPrefs.SetBool(SanctuaryEditorProcessor.saveToTemporaryKey, newSaveToTemporary);
-            }
-
             //// Create a foldout for the evaluated assemblies list
             //if (foldoutOpen = EditorGUILayout.Foldout(foldoutOpen, "Evaluated Assemblies"))
             //{
@@ -136,16 +110,16 @@ namespace Sanctuary.Editor.Core
             //}
 
             //// Check if there are no evaluated assemblies
-            //if (evaluatedAssemblies.Count == 0) EditorGUILayout.HelpBox("No assemblies have been evaluated yet. Enter Play Mode to evaluate assemblies with CompletionEvaluationAttribute.", MessageType.Info);
+            // if (evaluatedAssemblies.Count == 0) EditorGUILayout.HelpBox("No assemblies have been evaluated yet. Enter Play Mode to evaluate assemblies with CompletionEvaluationAttribute.", MessageType.Info);
 
             //// Add some space before the refresh button
-            //GUILayout.Space(5);
+            // GUILayout.Space(5);
 
             //// Draw a label for the refresh button
-            //GUILayout.Label("Evaluated Assemblies Actions", EditorStyles.boldLabel);
+            // GUILayout.Label("Evaluated Assemblies Actions", EditorStyles.boldLabel);
 
             //// Draw a button to refresh the list of evaluated assemblies
-            //if (GUILayout.Button("Refresh Evaluated Assemblies", EditorStyles.miniButton)) evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
+            // if (GUILayout.Button("Refresh Evaluated Assemblies", EditorStyles.miniButton)) evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
         }
 
         /// <summary>
