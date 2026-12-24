@@ -19,13 +19,13 @@ namespace Sanctuary
 
         public static void Register(SaveManager manager, ShardStoreSource source)
         {
-            registry.Add(manager, source);
+            if (!registry.ContainsKey(manager)) registry.Add(manager, source);
             OnStoreRegistered.Invoke(manager, source);
         }
 
         public static void Unregister(SaveManager manager)
         {
-            registry.Remove(manager);
+            if (registry.ContainsKey(manager)) registry.Remove(manager);
             OnStoreUnregistered.Invoke(manager);
         }
 

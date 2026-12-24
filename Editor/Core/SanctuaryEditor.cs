@@ -24,7 +24,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private readonly Dictionary<SaveManager, ShardStoreSource> registry = new();
+        private Dictionary<SaveManager, ShardStoreSource> Registry => SaveManagement.registry;
 
         #region Save Management Variables
 
@@ -102,8 +102,7 @@ namespace Sanctuary.Editor.Core
         #endregion
 
         // Tabs for the two main sections
-        private static readonly string[] sectionNames = new string[] 
-        { 
+        private static readonly string[] sectionNames = new string[] { 
             "Data Viewer", 
             "Store Tracker", 
             "Configuration" 
@@ -130,11 +129,6 @@ namespace Sanctuary.Editor.Core
 
         private async void OnEnable()
         {
-            // Register the event handlers for when a save store is registered or unregistered
-            SaveManagement.OnStoreRegistered += Register;
-            SaveManagement.OnStoreUnregistered += Unregister;
-            SaveManagement.OnRegistryCleared += ClearRegistry;
-
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
 
@@ -160,11 +154,6 @@ namespace Sanctuary.Editor.Core
 
         private void OnDisable()
         {
-            // Unregister the event handlers for when a save store is registered or unregistered
-            SaveManagement.OnStoreRegistered -= Register;
-            SaveManagement.OnStoreUnregistered -= Unregister;
-            SaveManagement.OnRegistryCleared -= ClearRegistry;
-
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
 
@@ -551,6 +540,8 @@ namespace Sanctuary.Editor.Core
 
                 // Determine the save data to display based on filtering
                 //ISaveData data = null; // FilterFiles ? currentManager.Data : composite;
+
+                // Get the save data for the selected slot
                 ShardStore data = _selectedShard;
 
                 // Check if the current save data is null
@@ -584,49 +575,26 @@ namespace Sanctuary.Editor.Core
             // Draw the tracking header for the store tracker section
             DrawTrackingHeader();
 
-            // If the application is in play mode, display the list of save stores, otherwise display a message indicating that the window is only available in play mode
-            if (!Application.isPlaying)
-            {
-                // Define a style for the empty state message, which is centered and stretches to fill the available height and width of the window
-                var emptyStateStyle = new GUIStyle(EditorStyles.wordWrappedLabel)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    stretchHeight = true
-                };
+            // Start a scroll view to display the list of save stores
+            _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
 
-                // Display a message indicating that the window is only available in play mode
-                GUILayout.Box("The Save Store Tracker window is only available in play mode.", emptyStateStyle);
-            }
-            else
-            {
-                // Start a scroll view to display the list of save stores
-                _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
+            // Add a space between the label and the list of save stores
+            EditorGUILayout.Separator();
 
-                // Add a space between the label and the list of save stores
-                EditorGUILayout.Separator();
+            // Draw the store tracker GUI
+            StoreTrackerGUI();
 
-                // Draw the store tracker GUI
-                StoreTrackerGUI();
+            // End the scroll view
+            EditorGUILayout.EndScrollView();
 
-                // End the scroll view
-                EditorGUILayout.EndScrollView();
-            }
+            //// Push the refresh button to the right side of the toolbar
+            //GUILayout.FlexibleSpace();
 
             //// Begin a horizontal layout for the section toolbar and refresh button
             //EditorGUILayout.BeginHorizontal();
 
             // Draw the section toolbar
             SectionToolbar(dataSectionRect.width - (HorizontalLayout ? 6 : 0));
-
-            //// Push the refresh button to the right side of the toolbar
-            //GUILayout.FlexibleSpace();
-
-            //// Get the GuiContent for the refresh button
-            //var refreshContent = EditorGUIUtility.IconContent("d_Refresh");
-            //refreshContent.tooltip = "Refresh the list of save stores";
-
-            //// Add a button to refresh the list of save stores
-            //if (GUILayout.Button(refreshContent, GUILayout.Width(30))) registeredStores = Convert(SaveStoreRegistry.GetRegisteredStores());
 
             //// End the horizontal layout for the section toolbar and refresh button
             //EditorGUILayout.EndHorizontal();
@@ -1044,23 +1012,30 @@ namespace Sanctuary.Editor.Core
         private void StoreTrackerGUI()
         {
             // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
-            if (registry.Count == 0)
+            if (Registry.Count == 0)
             {
+                // Define a style for the empty state message, which is centered and stretches to fill the available height and width of the window
+                var emptyStateStyle = new GUIStyle(EditorStyles.wordWrappedLabel)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    stretchHeight = true
+                };
+
                 // Display a message indicating that there are no save stores registered
-                EditorGUILayout.LabelField("No save stores registered.");
+                GUILayout.Box("No save stores registered.", emptyStateStyle);
 
                 // Return early to avoid displaying an empty list
                 return;
             }
 
             // If the manager foldouts dictionary is empty, initialize it with the registered managers
-            if (managerFoldouts.Count != registry.Count)
+            if (managerFoldouts.Count != Registry.Count)
             {
                 // Clear the manager foldouts dictionary to avoid stale data
                 managerFoldouts.Clear();
 
                 // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in registry)
+                foreach (var kvp in Registry)
                 {
                     // Get the save manager from the registered stores
                     var manager = kvp.Key;
@@ -1071,7 +1046,7 @@ namespace Sanctuary.Editor.Core
             }
 
             // Display the list of save stores here
-            foreach (var kvp in registry)
+            foreach (var kvp in Registry)
             {
                 // Get the save store and its associated manager from the dictionary
                 var manager = kvp.Key;
@@ -1111,29 +1086,6 @@ namespace Sanctuary.Editor.Core
                 EditorGUILayout.Separator();
             }
         }
-
-        private void SyncRegistry()
-        {
-            // Clear the registry to ensure it only contains currently registered save managers and their associated stores
-            registry.Clear();
-
-            // Iterate through the registered stores and re-register them to ensure the registry is up-to-date
-            foreach (var kvp in registry)
-            {
-                // Get the save manager and its associated store from the dictionary
-                var manager = kvp.Key;
-                var store = kvp.Value;
-
-                // Re-register the save manager and its associated store to ensure the registry is up-to-date
-                Register(manager, store);
-            }
-        }
-
-        private void Register(SaveManager manager, ShardStoreSource source) => registry.Add(manager, source);
-
-        private void Unregister(SaveManager manager) => registry.Remove(manager);
-
-        private void ClearRegistry() => registry.Clear();
 
         #endregion
 

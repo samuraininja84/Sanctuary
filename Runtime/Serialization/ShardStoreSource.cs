@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEditor.Graphs;
 using Object = UnityEngine.Object;
 
 namespace Sanctuary.Serialization
@@ -75,12 +76,14 @@ namespace Sanctuary.Serialization
 
     public static class ShardStoreSourceExtensions
     {
-        public static Task SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => manager.SaveAsync(source.Name, source.Store, token);
+        public static async Task SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.SaveAsync(source.Name, source.Store, token);
 
-        public static Task LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => manager.LoadAsync(source.Name, token);
+        public static async Task LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.LoadAsync(source.Name, token);
 
-        public static Task DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => manager.DeleteAsync(source.Name, token);
+        public static async Task<ShardStore> LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => (await manager.LoadAsync(source.Name, token)).AsShardStore();
 
-        public static Task<bool> ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => manager.ExistsAsync(source.Name, token);
+        public static async Task DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.DeleteAsync(source.Name, token);
+
+        public static async Task<bool> ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.ExistsAsync(source.Name, token);
     }
 }
