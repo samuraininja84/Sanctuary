@@ -19,12 +19,16 @@
         /// Invoked before the data is saved to the memory.
         /// </summary>
         /// <param name="manager">The save mananger that provides context or state required for the save operation. Cannot be null.</param>
+        [System.Obsolete("This method will be changed into a registration method that adds the handler to the save manager.")]
         void Save(SaveManager manager);
 
         /// <summary>
         /// Invoked after the data is loaded from the memory.
         /// </summary>
         /// <param name="manager">The save mananger that provides context or state required for the load operation. Cannot be null.</param>
+        [System.Obsolete("This method will be changed into a registration method that removes the handler from the save manager.")]
         void Load(SaveManager manager);
+
+        // Need to add OnBeforeSave and OnAfterLoad virtual methods to allow for pre- and post-processing of data during save and load operations.
     }
 }

@@ -7,8 +7,7 @@ namespace Sanctuary
 	/// Fluent builder for <see cref="SaveManager"/>. Configures the serializer, the layout
 	/// (either <see cref="ISaveLayout"/> or <see cref="IManagedSaveLayout"/>), and migrations
 	/// supplied as a ready <see cref="MigrationRegistry"/> or a <see cref="MigrationRegistryBuilder"/>.
-	/// Pure sugar over the <see cref="SaveManager"/> constructors — the resulting manager still
-	/// binds the serializer into the registry itself.
+	/// Pure sugar over the <see cref="SaveManager"/> constructors — the resulting manager still binds the serializer into the registry itself.
 	/// </summary>
 	public sealed class SaveManagerBuilder
 	{

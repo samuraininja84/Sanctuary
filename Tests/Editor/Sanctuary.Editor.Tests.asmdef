@@ -2,11 +2,11 @@
     "name": "Sanctuary.Editor.Tests",
     "rootNamespace": "",
     "references": [
-        "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner",
         "Sanctuary",
         "Sanctuary.Editor",
-        "Sanctuary.Serialization.Newtonsoft"
+        "Sanctuary.Serialization.Newtonsoft",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
     ],
     "includePlatforms": [
         "Editor"

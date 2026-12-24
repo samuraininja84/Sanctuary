@@ -15,12 +15,12 @@ namespace Sanctuary
 		/// <returns>Deterministic Guid.</returns>
 		public static SerializableGuid Compute(string key) => Compute((ReadOnlySpan<char>)key);
 
-		/// <summary>
-		/// Deterministic way of generating Guid. The same span outputs the same Guid.
-		/// </summary>
-		/// <param name="span">Input span.</param>
-		/// <returns>Deterministic Guid.</returns>
-		public static unsafe SerializableGuid Compute(ReadOnlySpan<char> span)
+        /// <summary>
+        /// Deterministic way of generating Guid. The same span outputs the same Guid.
+        /// </summary>
+        /// <param name="span">Input span.</param>
+        /// <returns>Deterministic Guid.</returns>
+        public static unsafe SerializableGuid Compute(ReadOnlySpan<char> span)
 		{
 			Hash128 hash;
 

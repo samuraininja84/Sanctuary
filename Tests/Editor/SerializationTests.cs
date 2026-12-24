@@ -1,16 +1,18 @@
 using System;
 using System.Threading.Tasks;
-using UnityEngine;
+using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
+using Sanctuary.Extensions;
 using Sanctuary.Serialization;
 using Sanctuary.Serialization.Newtonsoft;
 
-namespace Sanctuary.Tests
+namespace Sanctuary.Editor.Tests
 {
-    public class TestSaves
+    public class SerializationTests
     {
         public const string TestFolderName = "Save_Data_Tests";
         public const string TestRegistryFile = "test";
@@ -115,6 +117,35 @@ namespace Sanctuary.Tests
             .WithLayout(new SingleFileSaveLayout(new FileStorage(path, TestExtension)))
             .Build();
 
+        [Test]
+        public async Task TestUnitySaveBrowser()
+        {
+            var (manager, browser) = CreateUnityManagementPair(DefaultPath);
+
+            var store = new ShardStore();
+            var playerId = Guid.NewGuid();
+            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
+
+            await manager.SaveAsync("slot-1", store);
+
+            List<SaveSlotInfo> slots = new();
+            await browser.PopulateAsync(slots);
+            foreach (var slot in slots) Debug.Log($"{slot.Slot}: {slot.TotalBytes.GetReadableFileSize()}, {slot.KeyCount} keys, {slot.ModifiedUtc}");
+
+            var header = await browser.ReadHeaderAsync(slots[0].Slot);
+            if (header.Status == SaveSlotStatus.Valid) Debug.Log($"{header.RecordCount} shards, written {header.WrittenUtc}");
+
+            // Delete the save slot after testing
+            await manager.DeleteAsync("slot-1");
+        }
+
+        private (SaveManager manager, SaveSlotBrowser browser) CreateUnityManagementPair(string path)
+        {
+            var storage = new FileStorage(path, TestExtension);
+            var serializer = new UnityJsonSerializer(true);
+            return SaveManagement.CreateSingleManagementPair(serializer, storage);
+        }
+
 #if PERSISTENCE_HAS_NEWTONSOFT
 
         [Test]
@@ -213,6 +244,36 @@ namespace Sanctuary.Tests
                 Formatting = Newtonsoft.Json.Formatting.Indented,
                 NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
             };
+        }
+
+        [Test]
+        public async Task TestNewtonsoftSaveBrowser()
+        {
+            var (manager, browser) = CreateNewtonsoftManagementPair(DefaultPath);
+
+            var store = new ShardStore();
+            var playerId = Guid.NewGuid();
+
+            store.Add(new PlayerShard(playerId) { level = 3, health = 87.5f });
+
+            await manager.SaveAsync("slot-1", store);
+
+            List<SaveSlotInfo> slots = new();
+            await browser.PopulateAsync(slots);
+            foreach (var slot in slots) Debug.Log($"{slot.Slot}: {slot.TotalBytes.GetReadableFileSize()}, {slot.KeyCount} keys, {slot.ModifiedUtc}");
+
+            var header = await browser.ReadHeaderAsync(slots[0].Slot);
+            if (header.Status == SaveSlotStatus.Valid) Debug.Log($"{header.RecordCount} shards, written {header.WrittenUtc}");
+
+            // Delete the save slot after testing
+            await manager.DeleteAsync("slot-1");
+        }
+
+        private (SaveManager manager, SaveSlotBrowser browser) CreateNewtonsoftManagementPair(string path)
+        {
+            var storage = new FileStorage(path, TestExtension);
+            var serializer = new NewtonsoftJsonSerializer(CreateNewtonsoftSettings());
+            return SaveManagement.CreateSingleManagementPair(serializer, storage);
         }
 
 #endif

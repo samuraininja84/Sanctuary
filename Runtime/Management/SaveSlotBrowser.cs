@@ -50,16 +50,15 @@ namespace Sanctuary
 		private readonly SlotThenKeyComparer _comparer;
 
 		/// <param name="storage">
-		/// Where the keys live. Must also implement <see cref="IListableStorage"/> for
-		/// <see cref="PopulateAsync"/>; header reads work with any storage.
+		/// Where the keys live. 
+		/// Must also implement <see cref="IListableStorage"/> for <see cref="PopulateAsync"/>; header reads work with any storage.
 		/// </param>
 		/// <param name="mapper">
-		/// Usually the layout in use — both <see cref="SingleFileSaveLayout"/> and
-		/// <see cref="MultiFileSaveLayout"/> implement it.
+		/// Usually the layout in use — both <see cref="SingleFileSaveLayout"/> and <see cref="MultiFileSaveLayout"/> implement it.
 		/// </param>
 		/// <remarks>
-		/// Needs no coordination with the <see cref="SaveManager"/> writing these slots, and takes
-		/// none. Serialising a read against a concurrent write happens one layer down, inside the
+		/// Needs no coordination with the <see cref="SaveManager"/> writing these slots, and takes none. 
+		/// Serialising a read against a concurrent write happens one layer down, inside the
 		/// storage, keyed by the resource itself — so it holds even when the writer is a different
 		/// storage instance, or another window entirely, which is the case a shared object could
 		/// never have covered.
