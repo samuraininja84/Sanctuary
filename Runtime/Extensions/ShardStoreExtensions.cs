@@ -21,5 +21,5 @@ namespace Sanctuary
 		/// Loads a slot and returns the shards as a queryable <see cref="ShardStore"/> instead of a bare list. Convenience over <c>LoadAsync(...).AsShardStore()</c>.
 		/// </summary>
 		public static async ShardStoreTask LoadAsStoreAsync(this SaveManager manager, string slot, CancellationToken cancellation = default) => (await manager.LoadAsync(slot, cancellation)).AsShardStore();
-	}
+    }
 }

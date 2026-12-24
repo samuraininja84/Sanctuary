@@ -9,8 +9,13 @@ using Sanctuary.Storage;
 
 public class TestTracker : MonoBehaviour
 {
+    [Header("Save Management Settings")]
     [Range(0, 100)]
     public int slotIndex = 42;
+    [Range(1, 100)]
+    public int iterations = 50;
+
+    [Header("Tracked Objects")]
     public List<GameObject> sourceObjects = new();
 
     private SaveManagerIdentifier identifier;
@@ -21,16 +26,39 @@ public class TestTracker : MonoBehaviour
     public const string DefaultSlotIdentifier = "slot";
     public static string DefaultPath => System.IO.Path.Combine(Application.persistentDataPath, DefaultFolder);
 
-    [Sirenix.OdinInspector.Title("Save Management")]
-    [Sirenix.OdinInspector.Button("Initialize")]
-    public void Initialize()
+    private void OnValidate() => UpdateSource();
+
+    private void UpdateSource()
     {
         // Create a save manager for the default path
-        identifier = SaveManagerIdentifier.Prefix(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier);
+        if (!identifier.Initialized) identifier = SaveManagerIdentifier.Prefix(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier);
 
-        // Update the store source with the current source objects and a test shard
-        UpdateSource();
+        // Unregister the current manager and store source from the SaveManagement registry
+        SaveManagement.Unregister(identifier);
+
+        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
+        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
+
+        // Create a test shard with some sample data
+        var shards = new List<PlayerShard>();
+
+        // Update the shard data with random values for level and health for a specified number of iterations
+        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid())
+        {
+            level = UnityEngine.Random.Range(1, 100),
+            health = UnityEngine.Random.Range(5, 100)
+        });
+
+        // Create a store source for the test slot
+        storeSource = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, trackedObjects).AddShards(shards);
+
+        // Update the registry with the new store source for the manager
+        SaveManagement.Register(identifier, storeSource);
     }
+
+    [Sirenix.OdinInspector.Title("Save Management")]
+    [Sirenix.OdinInspector.Button("Initialize")]
+    public void Initialize() => UpdateSource();
 
     [Sirenix.OdinInspector.Button("Dispose")]
     private void Dispose() => SaveManagement.Unregister(identifier);
@@ -54,24 +82,6 @@ public class TestTracker : MonoBehaviour
 
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete() => await Manager?.DeleteAsync(storeSource);
-
-    private void UpdateSource()
-    {
-        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
-        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
-
-        // Create a test shard with some sample data
-        var shard = new PlayerShard(Guid.NewGuid()) { level = 3, health = 87.5f };
-
-        // Unregister the current manager and store source from the SaveManagement registry
-        if (identifier != null) SaveManagement.Unregister(identifier);
-
-        // Create a store source for the test slot
-        storeSource = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, trackedObjects).AddShard(shard);
-
-        // Update the registry with the new store source for the manager
-        SaveManagement.Register(identifier, storeSource);
-    }
 
     public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()
         .WithSerializer(new UnityJsonSerializer(true))

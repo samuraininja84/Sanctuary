@@ -132,6 +132,25 @@ namespace Sanctuary.Serialization
             return this;
         }
 
+        public ShardStoreSource AddShards(IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be added
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot add a null collection of shards to the ShardStore.");
+
+            // Add each shard in the collection to the underlying ShardStore associated with this ShardStoreSource
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be added
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+                //  Add the shard to the underlying ShardStore associated with this ShardStoreSource
+                _store.Add(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
         public ShardStoreSource RemoveShard(IDataShard shard)
         {
             // If the shard is null, throw an exception to indicate that a null shard cannot be removed
@@ -144,6 +163,25 @@ namespace Sanctuary.Serialization
             return this;
         }
 
+        public ShardStoreSource RemoveShards(IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be removed
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot remove a null collection of shards from the ShardStore.");
+
+            // Remove each shard in the collection from the underlying ShardStore associated with this ShardStoreSource
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be removed
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot remove a null shard from the ShardStore.");
+
+                // Remove the shard from the underlying ShardStore associated with this ShardStoreSource
+                _store.Remove(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
         public ShardStoreSource RemoveShard(SerializableGuid guid)
         {
             // If the shard is null, throw an exception to indicate that a null shard cannot be removed
@@ -151,6 +189,25 @@ namespace Sanctuary.Serialization
 
             // Remove the shard from the underlying ShardStore associated with this ShardStoreSource
             _store.Remove(guid);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public ShardStoreSource RemoveShards(IEnumerable<SerializableGuid> guids)
+        {
+            // If the guids collection is null, throw an exception to indicate that a null collection cannot be removed
+            if (guids == null) throw new ArgumentNullException(nameof(guids), "Cannot remove a null collection of shards from the ShardStore.");
+
+            // Remove each shard in the collection from the underlying ShardStore associated with this ShardStoreSource
+            foreach (var guid in guids)
+            {
+                // If the guid is null, throw an exception to indicate that a null shard cannot be removed
+                if (guid == null) throw new ArgumentNullException(nameof(guid), "Cannot remove a null shard from the ShardStore.");
+
+                // Remove the shard from the underlying ShardStore associated with this ShardStoreSource
+                _store.Remove(guid);
+            }
 
             // Return the current instance to allow for method chaining
             return this;

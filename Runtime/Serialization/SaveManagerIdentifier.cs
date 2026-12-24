@@ -15,6 +15,8 @@ namespace Sanctuary.Serialization
 
         public IdentifierType Type => _identifierType;
 
+        public bool Initialized => _manager != null && !string.IsNullOrEmpty(_identifier);
+
         public static SaveManagerIdentifier Prefix(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Prefix);
         public static SaveManagerIdentifier Suffix(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Suffix);
         public static SaveManagerIdentifier Contains(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Contains);
