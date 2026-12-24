@@ -22,10 +22,6 @@ namespace Sanctuary.Editor.Core
     /// </remarks>
     public class SanctuaryEditor : EditorWindow
     {
-        // Registered stores
-        private static readonly Dictionary<SaveManager, List<ISaveHandler>> registeredStores = new();
-        private static readonly Dictionary<SaveManager, bool> controllerFoldouts = new();
-
         #region Save Management Variables
 
         // Registered saves
@@ -33,6 +29,13 @@ namespace Sanctuary.Editor.Core
         [NonSerialized] private List<SerializableGuid> _identifiers;
         [NonSerialized] private SaveSlotHeader _selectedHeader;
         [NonSerialized] private List<SaveSlotInfo> _slots;
+
+        // Registered stores
+        [NonSerialized] private readonly Dictionary<SaveManager, ShardStoreSource> registeredStores = new();
+        [NonSerialized] private readonly Dictionary<SaveManager, bool> managerFoldouts = new();
+
+        // Data caches
+        [NonSerialized] private readonly Dictionary<string, string> _chunkNames = new();
 
         #endregion
 
@@ -103,9 +106,6 @@ namespace Sanctuary.Editor.Core
             "Configuration" 
         };
 
-        // Data caches
-        private static readonly Dictionary<string, string> _chunkNames = new();
-
         // Toolbar event
         private static event Action OnDrawToolbar = delegate { };
 
@@ -123,17 +123,7 @@ namespace Sanctuary.Editor.Core
         }
 
         [MenuItem("Window/Sanctuary/Clear Cache")]
-        public static void ClearCache()
-        {
-            // Clear the registered stores dictionary
-            registeredStores.Clear();
-
-            // Clear the controller foldouts dictionary
-            controllerFoldouts.Clear();
-
-            // Clear the chunk names cache
-            _chunkNames.Clear();
-        }
+        public static void ClearCache() { }
 
         private async void OnEnable()
         {
@@ -540,7 +530,7 @@ namespace Sanctuary.Editor.Core
                 };
 
                 // Display a message when no saves are found
-                GUILayout.Box("No existing save controllers found.\nOnce created, they'll appear in this window.", emptyStateStyle);
+                GUILayout.Box("No existing save managers found.\nOnce created, they'll appear in this window.", emptyStateStyle);
             }
             else
             {
@@ -714,20 +704,20 @@ namespace Sanctuary.Editor.Core
             //// Disable GUI if there are no saves
             //GUI.enabled = HasSaves;
 
-            //// If there are saves, draw the save controller dropdown, otherwise show a disabled popup indicating no saves are available
+            //// If there are saves, draw the save manager dropdown, otherwise show a disabled popup indicating no saves are available
             //if (HasSaves)
             //{
-            //    // If filtering files, draw the save controller dropdown
+            //    // If filtering files, draw the save manager dropdown
             //    if (FilterFiles)
             //    {
-            //        // Dropdown to select the save controller
+            //        // Dropdown to select the save manager
             //        // _currentIndex = EditorGUILayout.Popup(_currentIndex, saveManagers.Select(save => save.Name).ToArray());
             //    }
             //    else
             //    {
             //        // Draw disabled popup when not filtering files
             //        EditorGUI.BeginDisabledGroup(true);
-            //        EditorGUILayout.Popup(0, new string[] { "Composite Save Data (All Controllers)" });
+            //        EditorGUILayout.Popup(0, new string[] { "Composite Save Data (All managers)" });
             //        EditorGUI.EndDisabledGroup();
             //    }
             //}
@@ -925,7 +915,16 @@ namespace Sanctuary.Editor.Core
                 if (data.TryGet(key, out var value))
                 {
 #if PERSISTENCE_HAS_NEWTONSOFT
-                    var formatted = Newtonsoft.Json.JsonConvert.SerializeObject(value, Newtonsoft.Json.Formatting.Indented);
+                    // Configure the JsonSerializerSettings for formatting and type handling
+                    Newtonsoft.Json.JsonSerializerSettings settings = new()
+                    {
+                        TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto,
+                        Formatting = Newtonsoft.Json.Formatting.Indented,
+                        NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
+                    };
+
+                    // Convert the data to a formatted JSON string for display
+                    var formatted = Newtonsoft.Json.JsonConvert.SerializeObject(value, settings);
 #else
                     // Convert the data to a string for display
                     var formatted = JsonUtility.ToJson(value, true);
@@ -1052,134 +1051,73 @@ namespace Sanctuary.Editor.Core
                 return;
             }
 
-            // If the controller foldouts dictionary is empty, initialize it with the registered controllers
-            if (controllerFoldouts.Count != registeredStores.Count)
+            // If the manager foldouts dictionary is empty, initialize it with the registered managers
+            if (managerFoldouts.Count != registeredStores.Count)
             {
-                // Clear the controller foldouts dictionary to avoid stale data
-                controllerFoldouts.Clear();
+                // Clear the manager foldouts dictionary to avoid stale data
+                managerFoldouts.Clear();
 
-                // Iterate through the registered stores to initialize the controller foldouts
+                // Iterate through the registered stores to initialize the manager foldouts
                 foreach (var kvp in registeredStores)
                 {
-                    // Get the save controller from the registered stores
-                    var controller = kvp.Key;
+                    // Get the save manager from the registered stores
+                    var manager = kvp.Key;
 
-                    // Initialize the foldout state for the controller to false (collapsed)
-                    controllerFoldouts[controller] = false;
+                    // Initialize the foldout state for the manager to false (collapsed)
+                    managerFoldouts[manager] = false;
                 }
             }
 
             // Display the list of save stores here
             foreach (var kvp in registeredStores)
             {
-                // Get the save store and its associated controller from the dictionary
-                var controller = kvp.Key;
-                var stores = kvp.Value;
+                // Get the save store and its associated manager from the dictionary
+                var manager = kvp.Key;
+                var store = kvp.Value;
 
-                // Display the name of the controller associated with the save store
-                if (controller != null)
+                // Display the name of the manager associated with the save store
+                if (manager != null)
                 {
-                    // Create a string that combines the controller's name and its type for display
-                    string controllerName = controller.GetType().Name + " (" + controller.GetType().Name + ")";
+                    // Create a string that combines the manager's name and its type for display
+                    string managerName = manager.GetType().Name + " (" + manager.GetType().Name + ")";
 
-                    // Draw a foldout for the list of save stores associated with the current controller
-                    controllerFoldouts[controller] = EditorGUILayout.Foldout(controllerFoldouts[controller], controllerName, true);
+                    // Draw a foldout for the list of save stores associated with the current manager
+                    managerFoldouts[manager] = EditorGUILayout.Foldout(managerFoldouts[manager], managerName, true);
 
                     // Indent the foldout for better readability
                     EditorGUI.indentLevel++;
 
-                    // If the foldout is expanded and there are save stores associated with the controller, display the list of save stores
-                    if (controllerFoldouts[controller] && stores != null)
+                    // If the foldout is expanded and there are save stores associated with the manager, display the list of save stores
+                    if (managerFoldouts[manager])
                     {
-                        // Iterate through the list of save stores for the current controller
-                        for (var i = 0; i < stores.Count; i++)
-                        {
-                            // Get the current save store from the list of stores
-                            var store = stores[i];
+                        // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                        string storeName = store.Source != null ? store.Source.name : store.GetType().Name;
 
-                            // Skip null stores to avoid displaying them
-                            if (store == null) continue;
+                        // If the store name doesn't match the search string, skip displaying it
+                        if (!string.IsNullOrEmpty(searchString) && !storeName.ToLower().Contains(searchString.ToLower())) continue;
 
-                            // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                            string storeName = store.Source != null ? store.Source.name : store.GetType().Name;
-
-                            // If the store name doesn't match the search string, skip displaying it
-                            if (!string.IsNullOrEmpty(searchString) && !storeName.ToLower().Contains(searchString.ToLower())) continue;
-
-                            // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
-                            if (store.Source != null) EditorGUILayout.ObjectField(store.Source, typeof(UnityEngine.Object), true);
-                            else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
-                        }
+                        // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
+                        if (store.Source != null) EditorGUILayout.ObjectField(store.Source, typeof(UnityEngine.Object), true);
+                        else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
                     }
 
                     // Reset the indent level after displaying the list of save stores
                     EditorGUI.indentLevel--;
                 }
 
-                // Add a space between the list of save stores for each controller
+                // Add a space between the list of save stores for each manager
                 EditorGUILayout.Separator();
             }
         }
 
         #region Store Tracker Methods
 
-        private void Register(ISaveHandler store, SaveManager controller)
-        {
-            // Check if the controller is already registered in the dictionary, if not, add it with an empty list of stores
-            if (!registeredStores.ContainsKey(controller)) registeredStores[controller] = new List<ISaveHandler>();
+        private void Register(SaveManager manager, ShardStoreSource source) => registeredStores.Add(manager, source);
 
-            // Add the store to the list of stores for the specified controller
-            registeredStores[controller].Add(store);
-        }
-
-        private void Unregister(ISaveHandler store)
-        {
-            // Iterate through the registered stores dictionary to find the controller associated with the store to be unregistered
-            foreach (var kvp in registeredStores)
-            {
-                // Check if the list of stores for this controller contains the store to be unregistered
-                if (kvp.Value.Contains(store))
-                {
-                    // Remove the store from the list of stores for this controller
-                    kvp.Value.Remove(store);
-
-                    // If the list of stores for this controller is now empty, remove the controller from the dictionary
-                    if (kvp.Value.Count == 0) registeredStores.Remove(kvp.Key);
-
-                    // Exit the loop after removing the store to avoid modifying the collection while iterating
-                    break;
-                }
-            }
-        }
-
-        private static Dictionary<SaveManager, List<ISaveHandler>> Convert(Dictionary<ISaveHandler, SaveManager> source)
-        {
-            // Create a new dictionary to hold the converted data
-            var target = new Dictionary<SaveManager, List<ISaveHandler>>();
-
-            // Sort the source dictionary by the controller's name and the list of stores for each controller by the store's name
-            var sortedSource = source.OrderBy(kvp => kvp.Key.Source.name).ToList();
-
-            // Iterate through the sorted source dictionary to convert it into the target dictionary
-            foreach (var kvp in sortedSource)
-            {
-                // Get the save store and its associated controller from the source dictionary
-                var store = kvp.Key;
-                var controller = kvp.Value;
-
-                // Check if the controller is already registered in the target dictionary, if not, add it with an empty list of stores
-                if (!target.ContainsKey(controller)) target[controller] = new List<ISaveHandler>();
-
-                // Add the store to the list of stores for the specified controller in the target dictionary
-                target[controller].Add(store);
-            }
-
-            // Return the converted dictionary that maps SaveControllerBase to a list of ISaveStore
-            return target;
-        }
+        private void Unregister(SaveManager manager) => registeredStores.Remove(manager);
 
         #endregion
-        
+
         #endregion
 
         #region Save Slot Options
