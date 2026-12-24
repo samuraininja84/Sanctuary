@@ -25,7 +25,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveManager, ShardStoreSource> Registry => SaveManagement.registry;
+        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveManagement.registry;
 
         [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
 
@@ -500,6 +500,10 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.EndHorizontal();
         }
 
+        #endregion
+
+        #region Helper Methods
+
         // Create a new save (To be implemented: Add support for custom paths)
         public void Create()
         {
@@ -537,14 +541,11 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("DeleteAll called. This operation is not yet implemented.");
         }
 
-        #endregion
-
-        #region Helper Methods
-
         private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
         {
-            manager = Registry.FirstOrDefault(kvp => kvp.Value.Name == slotName).Key;
-            store = manager != null ? Registry[manager].Store : null;
+            var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
+            manager = key != null ? key.Manager : null;
+            store = manager != null ? Registry[key].Store : null;
             return manager != null && store != null;
         }
 
@@ -1116,10 +1117,10 @@ namespace Sanctuary.Editor.Core
                 foreach (var kvp in Registry)
                 {
                     // Get the save manager from the registered stores
-                    var manager = kvp.Key;
+                    var id = kvp.Key;
 
                     // Initialize the foldout state for the manager to false (collapsed)
-                    managerFoldouts[manager] = false;
+                    managerFoldouts[id.Manager] = false;
                 }
             }
 
@@ -1127,14 +1128,17 @@ namespace Sanctuary.Editor.Core
             foreach (var kvp in Registry)
             {
                 // Get the save store and its associated manager from the dictionary
-                var manager = kvp.Key;
+                var id = kvp.Key;
                 var store = kvp.Value;
 
                 // Display the name of the manager associated with the save store
-                if (manager != null)
+                if (id != null)
                 {
+                    // Get the manager associated with the save store
+                    var manager = id.Manager;
+
                     // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
-                    string managerName = store.Name + " (" + manager.GetType().Name + ")";
+                    string managerName = store.Name + " (" + id.GetType().Name + ")";
 
                     // Draw a foldout for the list of save stores associated with the current manager
                     managerFoldouts[manager] = EditorGUILayout.Foldout(managerFoldouts[manager], managerName, true);

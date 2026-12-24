@@ -13,11 +13,11 @@ namespace Sanctuary
     public static class SaveManagement
     {
         // Registry to hold the mapping between SaveManager instances and their corresponding ShardStoreSource instances
-        public static readonly Dictionary<SaveManager, ShardStoreSource> registry = new();
+        public static readonly Dictionary<SaveManagerIdentifier, ShardStoreSource> registry = new();
 
         // Events for registry changes
-        public static Action<SaveManager, ShardStoreSource> OnStoreRegistered = delegate { };
-        public static Action<SaveManager> OnStoreUnregistered = delegate { };
+        public static Action<SaveManagerIdentifier, ShardStoreSource> OnStoreRegistered = delegate { };
+        public static Action<SaveManagerIdentifier> OnStoreUnregistered = delegate { };
         public static Action OnRegistryCleared = delegate { };
 
         // Events for save, load, and delete operations
@@ -25,13 +25,13 @@ namespace Sanctuary
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
 
-        public static void Register(SaveManager manager, ShardStoreSource source)
+        public static void Register(SaveManagerIdentifier manager, ShardStoreSource source)
         {
             if (!registry.ContainsKey(manager)) registry.Add(manager, source);
             OnStoreRegistered.Invoke(manager, source);
         }
 
-        public static void Unregister(SaveManager manager)
+        public static void Unregister(SaveManagerIdentifier manager)
         {
             if (registry.ContainsKey(manager)) registry.Remove(manager);
             OnStoreUnregistered.Invoke(manager);

@@ -21,7 +21,7 @@ namespace Sanctuary.Serialization
 
         public static SaveManagerIdentifier Create(string identifier, IdentifierType identifierType, SaveManager manager) => new(manager, identifier, identifierType);
 
-        public SaveManagerIdentifier(SaveManager manager, string identifier, IdentifierType identifierType) => (_manager, _identifier, _identifierType) = (manager, identifier, identifierType);
+        private SaveManagerIdentifier(SaveManager manager, string identifier, IdentifierType identifierType) => (_manager, _identifier, _identifierType) = (manager, identifier, identifierType);
 
         public bool Matches(string id) => _identifierType switch
         {
