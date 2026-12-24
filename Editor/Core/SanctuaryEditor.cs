@@ -196,6 +196,47 @@ namespace Sanctuary.Editor.Core
             DrawSection(_selectedSectionIndex);
         }
 
+        private async void Refresh()
+        {
+            // Await the semaphore to ensure that only one refresh operation is running at a time
+            await refreshLock.WaitAsync();
+
+            // Refresh the list of save slots from the default path (To be implemented: Add support for custom paths)
+            try
+            {
+                // Refresh the list of save slots from the default path
+                _slots = await RefreshSlots(DefaultPath);
+
+                // If the currently selected slot is no longer in the refreshed list, clear the selection
+                if (_slots == null || !_slots.Any(s => s.Slot == selectedSlotId))
+                {
+                    selectedSlotId = null;
+                    _selectedShard = null;
+                    _identifiers = null;
+                    _currentChunk = null;
+                    _currentLocation = null;
+                }
+                else
+                {
+                    // If the selected slot is still valid, reload its shard store
+                    _selectedShard = await LoadCurrentShardStore(selectedSlotId, DefaultPath);
+                    _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
+
+                    // Clear the current chunk and location when the slot changes
+                    _currentChunk = null;
+                    _currentLocation = null;
+                }
+            }
+            finally
+            {
+                // Release the semaphore to allow other refresh operations to proceed
+                refreshLock.Release();
+            }
+
+            // Repaint the window when it gains focus
+            Repaint();
+        }
+
         #region Draw Action Menu 
 
         private void DrawActionMenu()
@@ -338,10 +379,19 @@ namespace Sanctuary.Editor.Core
                     DrawSaveSlot(info, slotID);
 
                     // If this save slot is selected, draw the save slot options
-                    if (selectedSlotId == slotID && TryGetSlotInfo(slotID, out var manager, out var store))
+                    if (selectedSlotId == slotID)
                     {
-                        // Draw the save slot options for the selected save slot
-                        DrawSaveSlotOptions(manager, slotID, store);
+                        // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
+                        if (TryGetSlotInfo(slotID, out var manager, out var store))
+                        {
+                            // Draw the save slot options for the selected save slot
+                            DrawSaveSlotOptions(manager, slotID, store);
+                        }
+                        else
+                        {
+                            // Show the help box indicating that the save slot could not be found
+                            EditorGUILayout.HelpBox($"Save slot '{slotID}' could not be found in the registry.\n Please register the save manager in the registry.", MessageType.Warning);
+                        }
                     }
                 }
             }
@@ -414,7 +464,6 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        // Finish the save options for the selected save slot, sync with the registry
         private async void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
         {
             // If has no save hide the save slot options
@@ -439,33 +488,17 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.BeginHorizontal();
 
             // Draw a mini button to overwrite this save
-            if (GUILayout.Button(overwriteContent, _miniButtonStyle))
-            {
-                if (manager == null) return;
-                await manager.SaveAsync(id, store);
-            }
+            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(manager, id, store);
 
             // Draw a mini button to load this save
-            if (GUILayout.Button(loadContent, _miniButtonStyle))
-            {
-                if (manager == null) return;
-                await manager.LoadAsync(id);
-            }
+            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(manager, id);
 
             // Draw a mini button to delete this save
-            if (GUILayout.Button(deleteContent, _miniButtonStyle))
-            {
-                if (manager == null) return;
-                await manager.DeleteAsync(id);
-            }
+            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(manager, id);
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
         }
-
-        #endregion
-
-        #region Helper Methods
 
         // Create a new save (To be implemented: Add support for custom paths)
         public void Create()
@@ -477,52 +510,36 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("Create called. This operation is not yet implemented.");
         }
 
+        private async void Save(SaveManager manager, string id, ShardStore store)
+        {
+            if (manager == null) return;
+            await manager.SaveAsync(id, store);
+            Refresh();
+        }
+
+        private async void Load(SaveManager manager, string id)
+        {
+            if (manager == null) return;
+            await manager.LoadAsync(id);
+            Repaint();
+        }
+
+        private async void Delete(SaveManager manager, string id)
+        {
+            if (manager == null) return;
+            await manager.DeleteAsync(id);
+            Refresh();
+        }
+
         // Delete all saves in the default path (To be implemented: Add support for custom paths)
         public async void DeleteAll()
         {
             Debug.LogError("DeleteAll called. This operation is not yet implemented.");
         }
 
-        private async void Refresh()
-        {
-            // Await the semaphore to ensure that only one refresh operation is running at a time
-            await refreshLock.WaitAsync();
+        #endregion
 
-            // Refresh the list of save slots from the default path (To be implemented: Add support for custom paths)
-            try
-            {
-                // Refresh the list of save slots from the default path
-                _slots = await RefreshSlots(DefaultPath);
-
-                // If the currently selected slot is no longer in the refreshed list, clear the selection
-                if (_slots == null || !_slots.Any(s => s.Slot == selectedSlotId))
-                {
-                    selectedSlotId = null;
-                    _selectedShard = null;
-                    _identifiers = null;
-                    _currentChunk = null;
-                    _currentLocation = null;
-                }
-                else
-                {
-                    // If the selected slot is still valid, reload its shard store
-                    _selectedShard = await LoadCurrentShardStore(selectedSlotId, DefaultPath);
-                    _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
-
-                    // Clear the current chunk and location when the slot changes
-                    _currentChunk = null;
-                    _currentLocation = null;
-                }
-            }
-            finally
-            {
-                // Release the semaphore to allow other refresh operations to proceed
-                refreshLock.Release();
-            }
-
-            // Repaint the window when it gains focus
-            Repaint();
-        }
+        #region Helper Methods
 
         private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
         {
