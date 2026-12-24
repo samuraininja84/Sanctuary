@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using Sanctuary.Core;
 using Sanctuary.Layout;
+using Sanctuary.Serialization;
 
 namespace Sanctuary
 {
@@ -9,6 +12,29 @@ namespace Sanctuary
     /// <remarks>Only includes methods for creating pairs with the default layouts. Custom layouts can be used by creating the manager and browser separately.</remarks>
     public static class SaveManagement
     {
+        public static readonly Dictionary<SaveManager, ShardStoreSource> registry = new();
+        public static Action<SaveManager, ShardStoreSource> OnStoreRegistered = delegate { };
+        public static Action<SaveManager> OnStoreUnregistered = delegate { };
+        public static Action OnRegistryCleared = delegate { };
+
+        public static void Register(SaveManager manager, ShardStoreSource source)
+        {
+            registry.Add(manager, source);
+            OnStoreRegistered.Invoke(manager, source);
+        }
+
+        public static void Unregister(SaveManager manager)
+        {
+            registry.Remove(manager);
+            OnStoreUnregistered.Invoke(manager);
+        }
+
+        public static void ClearRegistry()
+        {
+            registry.Clear();
+            OnRegistryCleared.Invoke();
+        }
+
         #region Single-File Management Pair
 
         public static (SaveManager manager, SaveSlotBrowser browser) CreateSingleManagementPair(ISerializer serializer, IStorage storage)

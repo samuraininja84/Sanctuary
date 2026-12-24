@@ -22,6 +22,10 @@ namespace Sanctuary.Editor.Core
     /// </remarks>
     public class SanctuaryEditor : EditorWindow
     {
+        private const string MenuPath = "Window/Sanctuary/";
+
+        private readonly Dictionary<SaveManager, ShardStoreSource> registry = new();
+
         #region Save Management Variables
 
         // Registered saves
@@ -31,7 +35,6 @@ namespace Sanctuary.Editor.Core
         [NonSerialized] private List<SaveSlotInfo> _slots;
 
         // Registered stores
-        [NonSerialized] private readonly Dictionary<SaveManager, ShardStoreSource> registeredStores = new();
         [NonSerialized] private readonly Dictionary<SaveManager, bool> managerFoldouts = new();
 
         // Data caches
@@ -109,7 +112,7 @@ namespace Sanctuary.Editor.Core
         // Toolbar event
         private static event Action OnDrawToolbar = delegate { };
 
-        [MenuItem("Window/Sanctuary/Editor")]
+        [MenuItem(MenuPath + "Editor")]
         private static void Open()
         {
             // Get or create the Sanctuary Editor window
@@ -122,14 +125,15 @@ namespace Sanctuary.Editor.Core
             window.titleContent = new GUIContent("Sanctuary", icon);
         }
 
-        [MenuItem("Window/Sanctuary/Clear Cache")]
-        public static void ClearCache() { }
+        [MenuItem(MenuPath + "Clear Cache")]
+        public static void ClearCache() => SaveManagement.ClearRegistry();
 
         private async void OnEnable()
         {
-            //// Register the event handlers for when a save store is registered or unregistered
-            //SaveStoreRegistry.OnStoreRegistered += Register;
-            //SaveStoreRegistry.OnStoreUnregistered += Unregister;
+            // Register the event handlers for when a save store is registered or unregistered
+            SaveManagement.OnStoreRegistered += Register;
+            SaveManagement.OnStoreUnregistered += Unregister;
+            SaveManagement.OnRegistryCleared += ClearRegistry;
 
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
@@ -156,18 +160,16 @@ namespace Sanctuary.Editor.Core
 
         private void OnDisable()
         {
-            //// Unregister the event handlers for when a save store is registered or unregistered
-            //SaveStoreRegistry.OnStoreRegistered -= Register;
-            //SaveStoreRegistry.OnStoreUnregistered -= Unregister;
+            // Unregister the event handlers for when a save store is registered or unregistered
+            SaveManagement.OnStoreRegistered -= Register;
+            SaveManagement.OnStoreUnregistered -= Unregister;
+            SaveManagement.OnRegistryCleared -= ClearRegistry;
 
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
 
             // Clear the data caches
             ClearCache();
-
-            //// Clear styles
-            //ClearStyles();
         }
 
         private void OnFocus()
@@ -1042,7 +1044,7 @@ namespace Sanctuary.Editor.Core
         private void StoreTrackerGUI()
         {
             // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
-            if (registeredStores.Count == 0)
+            if (registry.Count == 0)
             {
                 // Display a message indicating that there are no save stores registered
                 EditorGUILayout.LabelField("No save stores registered.");
@@ -1052,13 +1054,13 @@ namespace Sanctuary.Editor.Core
             }
 
             // If the manager foldouts dictionary is empty, initialize it with the registered managers
-            if (managerFoldouts.Count != registeredStores.Count)
+            if (managerFoldouts.Count != registry.Count)
             {
                 // Clear the manager foldouts dictionary to avoid stale data
                 managerFoldouts.Clear();
 
                 // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in registeredStores)
+                foreach (var kvp in registry)
                 {
                     // Get the save manager from the registered stores
                     var manager = kvp.Key;
@@ -1069,7 +1071,7 @@ namespace Sanctuary.Editor.Core
             }
 
             // Display the list of save stores here
-            foreach (var kvp in registeredStores)
+            foreach (var kvp in registry)
             {
                 // Get the save store and its associated manager from the dictionary
                 var manager = kvp.Key;
@@ -1110,13 +1112,28 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        #region Store Tracker Methods
+        private void SyncRegistry()
+        {
+            // Clear the registry to ensure it only contains currently registered save managers and their associated stores
+            registry.Clear();
 
-        private void Register(SaveManager manager, ShardStoreSource source) => registeredStores.Add(manager, source);
+            // Iterate through the registered stores and re-register them to ensure the registry is up-to-date
+            foreach (var kvp in registry)
+            {
+                // Get the save manager and its associated store from the dictionary
+                var manager = kvp.Key;
+                var store = kvp.Value;
 
-        private void Unregister(SaveManager manager) => registeredStores.Remove(manager);
+                // Re-register the save manager and its associated store to ensure the registry is up-to-date
+                Register(manager, store);
+            }
+        }
 
-        #endregion
+        private void Register(SaveManager manager, ShardStoreSource source) => registry.Add(manager, source);
+
+        private void Unregister(SaveManager manager) => registry.Remove(manager);
+
+        private void ClearRegistry() => registry.Clear();
 
         #endregion
 
