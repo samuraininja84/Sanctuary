@@ -61,7 +61,7 @@ namespace Sanctuary.Editor.Core
         private int _selectedSectionIndex;
 
         // Scroll positions for the two main data viewing sections
-        private Vector2 _chunkScrollPos;
+        private Vector2 _shardsScrollPos;
         private Vector2 _dataScrollPos;
 
         // Scroll position for the store tracker section
@@ -424,6 +424,9 @@ namespace Sanctuary.Editor.Core
 
                     // Show the save slot options when selecting a new slot
                     showingSaveSlotOptions = true;
+
+                    // Scroll to the top of the shards scroll view when selecting a new slot
+                    _shardsScrollPos.y = 0f;
                 }
 
                 // Load the selected shard store for the selected slot
@@ -663,17 +666,14 @@ namespace Sanctuary.Editor.Core
             // Draw the tracking header for the store tracker section
             DrawTrackingHeader();
 
-            // Start a scroll view to display the list of save stores
-            _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
-
             // Add a space between the label and the list of save stores
             EditorGUILayout.Separator();
 
             // Draw the store tracker GUI
             StoreTrackerGUI();
 
-            // End the scroll view
-            EditorGUILayout.EndScrollView();
+            // Push the section toolbar to the bottom of the section
+            GUILayout.FlexibleSpace();
 
             // Draw the section toolbar
             SectionToolbar(dataSectionRect.width - (HorizontalLayout ? 6 : 0));
@@ -736,48 +736,6 @@ namespace Sanctuary.Editor.Core
             // Draw a button to open the saves folder
             if (GUILayout.Button(openSavesFolderContent, _toolButtonStyle)) SavesFolderOpener.OpenSavesFolder();
 
-            //// Create toggle button content
-            //GUIContent toggleContent = (SanctuaryEditorProcessor.filterFiles ? "ToggleOn" : "ToggleOff").ToGUIContent();
-            //toggleContent.tooltip = SanctuaryEditorProcessor.filterFiles ? "Filtering files enabled. Click to disable." : "Filtering files disabled. Click to enable.";
-
-            //// Draw the toggle button
-            //if (GUILayout.Button(toggleContent, _toolButtonStyle))
-            //{
-            //    // Toggle the filterFiles state
-            //    SanctuaryEditorProcessor.filterFiles = !SanctuaryEditorProcessor.filterFiles;
-
-            //    // Save the new value to EditorPrefs
-            //    EditorPrefs.SetBool(SanctuaryEditorProcessor.filterFilesKey, SanctuaryEditorProcessor.filterFiles);
-            //}
-
-            //// Disable GUI if there are no saves
-            //GUI.enabled = HasSaves;
-
-            //// If there are saves, draw the save manager dropdown, otherwise show a disabled popup indicating no saves are available
-            //if (HasSaves)
-            //{
-            //    // If filtering files, draw the save manager dropdown
-            //    if (FilterFiles)
-            //    {
-            //        // Dropdown to select the save manager
-            //        // _currentIndex = EditorGUILayout.Popup(_currentIndex, saveManagers.Select(save => save.Name).ToArray());
-            //    }
-            //    else
-            //    {
-            //        // Draw disabled popup when not filtering files
-            //        EditorGUI.BeginDisabledGroup(true);
-            //        EditorGUILayout.Popup(0, new string[] { "Composite Save Data (All managers)" });
-            //        EditorGUI.EndDisabledGroup();
-            //    }
-            //}
-            //else
-            //{
-            //    // Draw a disabled popup with a message indicating no save files found
-            //    EditorGUI.BeginDisabledGroup(true);
-            //    EditorGUILayout.Popup(0, new string[] { "No Save Files Available" });
-            //    EditorGUI.EndDisabledGroup();
-            //}
-
             // Add some space between the buttons and the search field
             GUILayout.Space(3f);
 
@@ -790,9 +748,6 @@ namespace Sanctuary.Editor.Core
 
             // Draw a search field with a toolbar style
             searchString = EditorGUILayout.TextField(searchString, searchField);
-
-            // Add some space between the edge and the search field
-            GUILayout.Space(3f);
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -821,23 +776,23 @@ namespace Sanctuary.Editor.Core
             // Calculate the y position for the data section, accounting for the header and spacing
             float yPosition = header + spacing;
 
-            // Start the area for the chunks section
-            var chunkRect = SaveSlotDrawerHelper.StartLocationArea(HorizontalLayout, dataSplit, yPosition, height);
+            // Start the area for the shards section
+            var shardsRect = SaveSlotDrawerHelper.StartLocationArea(HorizontalLayout, dataSplit, yPosition, height);
 
-            // Render the chunks GUI
+            // Render the shards GUI
             ShardsGUI(data);
 
-            // End the area for the chunks section
+            // End the area for the shards section
             GUILayout.EndArea();
 
-            // Create a draggable splitter at the right edge of the chunks and locations section for the data section
-            SaveSlotDrawerHelper.CreateDataSplitter(this, HorizontalLayout, dataSectionRect, new Vector2(chunkRect.width, chunkRect.y), minDataSplit, spacing, height, ref dataSplit, ref resizingData);
+            // Create a draggable splitter at the right edge of the shards and locations section for the data section
+            SaveSlotDrawerHelper.CreateDataSplitter(this, HorizontalLayout, dataSectionRect, new Vector2(shardsRect.width, shardsRect.y), minDataSplit, spacing, height, ref dataSplit, ref resizingData);
 
             // Start a vertical layout for the data section that expands to fill the remaining width
             EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
 
             // Create an area for the data section
-            SaveSlotDrawerHelper.StartDataArea(HorizontalLayout, dataSectionRect, dataSplit, yPosition, chunkRect.width, height, spacing);
+            SaveSlotDrawerHelper.StartDataArea(HorizontalLayout, dataSectionRect, dataSplit, yPosition, shardsRect.width, height, spacing);
 
             // Render the data GUI
             DataGUI(data);
@@ -858,7 +813,7 @@ namespace Sanctuary.Editor.Core
             Header("Chunks / Locations");
 
             // Set up a scroll view for the chunks list
-            _chunkScrollPos = EditorGUILayout.BeginScrollView(_chunkScrollPos);
+            _shardsScrollPos = EditorGUILayout.BeginScrollView(_shardsScrollPos);
 
             // Iterate through each chunk ID in the save data
             foreach (var shard in data)
@@ -915,7 +870,7 @@ namespace Sanctuary.Editor.Core
             Header("Shards");
 
             // Set up a scroll view for the chunks list
-            _chunkScrollPos = EditorGUILayout.BeginScrollView(_chunkScrollPos);
+            _shardsScrollPos = EditorGUILayout.BeginScrollView(_shardsScrollPos);
 
             // Iterate through each chunk ID in the save data
             foreach (var shard in data)
@@ -1015,7 +970,7 @@ namespace Sanctuary.Editor.Core
                     var scrollPosition = Mathf.Max(0, nextIndex * EditorGUIUtility.singleLineHeight);
 
                     // Scroll the locations list to ensure the selected location is visible
-                    _chunkScrollPos = new Vector2(_chunkScrollPos.x, scrollPosition);
+                    _shardsScrollPos = new Vector2(_shardsScrollPos.x, scrollPosition);
 
                     // Repaint the window to reflect the change in selection
                     Repaint();
@@ -1035,7 +990,7 @@ namespace Sanctuary.Editor.Core
                     var scrollPosition = Mathf.Max(0, nextIndex * EditorGUIUtility.singleLineHeight);
 
                     // Scroll the locations list to ensure the selected location is visible
-                    _chunkScrollPos = new Vector2(_chunkScrollPos.x, scrollPosition);
+                    _shardsScrollPos = new Vector2(_shardsScrollPos.x, scrollPosition);
 
                     // Repaint the window to reflect the change in selection
                     Repaint();
@@ -1078,9 +1033,6 @@ namespace Sanctuary.Editor.Core
             // Draw a search field with a toolbar style
             searchString = EditorGUILayout.TextField(searchString, searchField);
 
-            // Add some space between the edge and the search field
-            GUILayout.Space(3f);
-
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
 
@@ -1110,6 +1062,24 @@ namespace Sanctuary.Editor.Core
                 return;
             }
 
+            // Add some space between the label and the list of save stores
+            if (!HorizontalLayout) GUILayout.Space(3f);
+
+            // Get the height of the header to account for it in the layout
+            float header = EditorGUIUtility.singleLineHeight;
+
+            // Space for the header and any additional spacing
+            float gap = 25f;
+
+            // Define the spacing between the chunks and data sections
+            float spacing = 3f;
+
+            // Calculate the height for the data section, accounting for the header and spacing
+            float height = dataSectionRect.height - (header + gap + spacing);
+
+            // Create an area for the tracker section
+            SaveSlotDrawerHelper.StartTrackerArea(dataSectionRect, header + spacing, height);
+
             // If the manager foldouts dictionary is empty, initialize it with the registered managers
             if (managerFoldouts.Count != Registry.Count)
             {
@@ -1126,6 +1096,9 @@ namespace Sanctuary.Editor.Core
                     if (id.Manager != null) managerFoldouts[id.Manager] = false;
                 }
             }
+
+            // Start a scroll view to display the list of save stores
+            _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
 
             // Display the list of save stores here
             foreach (var kvp in Registry)
@@ -1174,6 +1147,12 @@ namespace Sanctuary.Editor.Core
                 // Add a space between the list of save stores for each manager
                 EditorGUILayout.Separator();
             }
+
+            // End the scroll view
+            EditorGUILayout.EndScrollView();
+
+            // End the area for the tracker section
+            GUILayout.EndArea();
         }
 
         #endregion
@@ -1424,16 +1403,17 @@ namespace Sanctuary.Editor.Core
         /// <param name="horizontal">Whether the layout uses the horizontal split dimension.</param>
         /// <param name="split">The width and height values used to calculate the layout area.</param>
         /// <param name="height">The height of the layout area.</param>
-        public static Rect StartLocationArea(bool horizontal, Vector2 split, float y, float height)
+        /// <param name="padding">The padding applied to the layout area.</param>
+        public static Rect StartLocationArea(bool horizontal, Vector2 split, float y, float height, float padding = 3f)
         {
-            // Get the rect for the chunks section
-            var chunkRect = new Rect(0, y, horizontal ? split.x : split.y, height);
+            // Get the rect for the location area
+            var locationRect = new Rect(padding, y, horizontal ? split.x : split.y, height);
 
-            // Create an area for the chunks section
-            GUILayout.BeginArea(chunkRect, EditorStyles.objectFieldThumb);
+            // Create an area for the location area
+            GUILayout.BeginArea(locationRect, EditorStyles.objectFieldThumb);
 
-            // Return the rect for the chunks section so that it can be used for further layout calculations
-            return chunkRect;
+            // Return the rect for the location area so that it can be used for further layout calculations
+            return locationRect;
         }
 
         /// <summary>
@@ -1449,7 +1429,7 @@ namespace Sanctuary.Editor.Core
         public static void StartDataArea(bool horizontal, Rect rect, Vector2 split, float y, float width, float height, float padding = 3f)
         {
             // Get the rect for the data section
-            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding + 5), height);
+            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding * 2), height);
 
             // Create an area for the data section
             GUILayout.BeginArea(dataRect, EditorStyles.objectFieldThumb);
@@ -1504,6 +1484,22 @@ namespace Sanctuary.Editor.Core
                 // Stop resizing on mouse up
                 if (Event.current.type == EventType.MouseUp) resizing = false;
             }
+        }
+
+        /// <summary>
+        /// Begins the area for tracker data.
+        /// </summary>
+        /// <param name="rect">The rectangle that defines the available layout area.</param>
+        /// <param name="y">The vertical position of the tracker area.</param>
+        /// <param name="height">The height of the tracker area.</param>
+        /// <param name="padding">The horizontal padding for the tracker area.</param>
+        public static void StartTrackerArea(Rect rect, float y, float height, float padding = 3f)
+        {
+            // Get the rect for the data section
+            var trackerRect = new Rect(padding, y, rect.width - (padding * 2), height);
+
+            // Create an area for the data section
+            GUILayout.BeginArea(trackerRect, EditorStyles.objectFieldThumb);
         }
 
         /// <summary>
