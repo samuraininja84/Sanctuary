@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace Sanctuary.Editor.Core
         private const string MenuPath = "Window/Sanctuary/";
 
         private Dictionary<SaveManager, ShardStoreSource> Registry => SaveManagement.registry;
+
+        private readonly SemaphoreSlim refreshLock = new(1, 1);
 
         #region Save Management Variables
 
@@ -127,8 +130,12 @@ namespace Sanctuary.Editor.Core
         [MenuItem(MenuPath + "Clear Cache")]
         public static void ClearCache() => SaveManagement.ClearRegistry();
 
-        private async void OnEnable()
+        private void OnEnable()
         {
+            // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
+            SaveManagement.OnSaveCompleted += Refresh;
+            SaveManagement.OnDeleteCompleted += Refresh;
+
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
 
@@ -146,14 +153,15 @@ namespace Sanctuary.Editor.Core
             }
 
             // Refresh the list of save slots when the window is enabled
-            _slots = await RefreshSlots(DefaultPath);
-
-            // Repaint the window when it gains focus
-            Repaint();
+            Refresh();
         }
 
         private void OnDisable()
         {
+            // Unsubscribe from the OnSaveCompleted and OnDeleteCompleted events to avoid memory leaks
+            SaveManagement.OnSaveCompleted -= Refresh;
+            SaveManagement.OnDeleteCompleted -= Refresh;
+
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
 
@@ -366,6 +374,10 @@ namespace Sanctuary.Editor.Core
 
                 // Get the identifiers for the selected shard store
                 _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
+
+                // Clear the current chunk and location when the slot changes
+                _currentChunk = null;
+                _currentLocation = null;
             }
         }
 
@@ -395,7 +407,7 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        // Finish the save options for the selected save slot
+        // Finish the save options for the selected save slot, sync with the registry
         private async void DrawSaveSlotOptions(SaveManager manager, string id)
         {
             // If has no save hide the save slot options
@@ -459,7 +471,46 @@ namespace Sanctuary.Editor.Core
 
         public async void DeleteAll() => Debug.LogError("DeleteAll called. This operation is not yet implemented.");
 
-        private async void Refresh() => _slots = await RefreshSlots(DefaultPath);
+        private async void Refresh()
+        {
+            // Await the semaphore to ensure that only one refresh operation is running at a time
+            await refreshLock.WaitAsync();
+
+            // Refresh the list of save slots from the default path (To be implemented: Add support for custom paths)
+            try
+            {
+                // Refresh the list of save slots from the default path
+                _slots = await RefreshSlots(DefaultPath);
+
+                // If the currently selected slot is no longer in the refreshed list, clear the selection
+                if (_slots == null || !_slots.Any(s => s.Slot == selectedSlotId))
+                {
+                    selectedSlotId = null;
+                    _selectedShard = null;
+                    _identifiers = null;
+                    _currentChunk = null;
+                    _currentLocation = null;
+                }
+                else
+                {
+                    // If the selected slot is still valid, reload its shard store
+                    _selectedShard = await LoadCurrentShardStore(selectedSlotId, DefaultPath);
+                    _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
+
+                    // Clear the current chunk and location when the slot changes
+                    _currentChunk = null;
+                    _currentLocation = null;
+                }
+            }
+            finally
+            {
+                // Release the semaphore to allow other refresh operations to proceed
+                refreshLock.Release();
+            }
+
+            // Repaint the window when it gains focus
+            Repaint();
+        }
 
         private async Task<ShardStore> LoadCurrentShardStore(string slotName, string path, string extension = DefaultExtension)
         {

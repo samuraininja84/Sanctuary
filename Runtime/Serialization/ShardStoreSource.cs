@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 using IDataShard = Sanctuary.Core.IDataShard;
-using Sanctuary.Core;
+using SerializableGuid = Sanctuary.Core.SerializableGuid;
 
 namespace Sanctuary.Serialization
 {
@@ -177,7 +177,7 @@ namespace Sanctuary.Serialization
             return hashCode.ToHashCode();
         }
 
-        public (string name, ShardStore store) Deconstruct() => (_name, _store);
+        public (string name, ShardStore store, HashSet<Object> sources) Deconstruct() => (_name, _store, _sources);
 
         public override string ToString() => $"ShardStoreSource(Name: {_name}, Sources: {_sources}, Store: {_store})";
     }
@@ -188,13 +188,30 @@ namespace Sanctuary.Serialization
 
         public static HashSet<Object> ToHashset(this IEnumerable<Object> objects) => objects != null ? new HashSet<Object>(objects) : new();
 
-        public static async Task SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.SaveAsync(source.Name, source.Store, token);
+        public static async Task SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        {
+            await manager.SaveAsync(source.Name, source.Store, token);
+            SaveManagement.OnSaveCompleted.Invoke();
+        }
 
-        public static async Task LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.LoadAsync(source.Name, token);
+        public static async Task LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        {
+            await manager.LoadAsync(source.Name, token);
+            SaveManagement.OnLoadCompleted.Invoke();
+        }
 
-        public static async Task<ShardStore> LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => (await manager.LoadAsync(source.Name, token)).AsShardStore();
+        public static async Task<ShardStore> LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        {
+            var shardStore = (await manager.LoadAsync(source.Name, token)).AsShardStore();
+            SaveManagement.OnLoadCompleted.Invoke();
+            return shardStore;
+        }
 
-        public static async Task DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.DeleteAsync(source.Name, token);
+        public static async Task DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        {
+            await manager.DeleteAsync(source.Name, token);
+            SaveManagement.OnDeleteCompleted.Invoke();
+        }
 
         public static async Task<bool> ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.ExistsAsync(source.Name, token);
     }

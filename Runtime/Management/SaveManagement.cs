@@ -16,6 +16,9 @@ namespace Sanctuary
         public static Action<SaveManager, ShardStoreSource> OnStoreRegistered = delegate { };
         public static Action<SaveManager> OnStoreUnregistered = delegate { };
         public static Action OnRegistryCleared = delegate { };
+        public static Action OnSaveCompleted = delegate { };
+        public static Action OnLoadCompleted = delegate { };
+        public static Action OnDeleteCompleted = delegate { };
 
         public static void Register(SaveManager manager, ShardStoreSource source)
         {
