@@ -263,6 +263,59 @@ namespace Sanctuary.Editor.Core
             GUILayout.EndArea();
         }
 
+        private void DrawSaveSlots(List<SaveSlotInfo> slots)
+        {
+            // Draw a save slot button for the current save slot
+            GUILayout.Box("Save Slots", _sectionStyle);
+
+            // Start a scroll view for the save slots if there are more than the minimum save slots
+            _slotsScrollPos = GUILayout.BeginScrollView(_slotsScrollPos);
+
+            // Disable GUI if there are no existing saves
+            GUI.enabled = HasSaves;
+
+            // If there are no save slots, display a help box indicating that no save slots were found
+            if (slots == null || slots.Count == 0)
+            {
+                // Show the help box indicating no save slots found
+                EditorGUILayout.HelpBox("No save slots found. Please create a new save slot or load existing data.", MessageType.Info);
+            }
+            else
+            {
+                // Draw the save slots
+                foreach (var info in slots)
+                {
+                    // Get the slot ID for the current save slot
+                    string slotID = info.Slot;
+
+                    // Draw the save slot button for the current save slot
+                    DrawSaveSlot(info, slotID);
+
+                    // If this save slot is selected, draw the save slot options
+                    if (selectedSlotId == slotID)
+                    {
+                        // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
+                        if (TryGetSlotInfo(slotID, out var manager, out var store))
+                        {
+                            // Draw the save slot options for the selected save slot
+                            DrawSaveSlotOptions(manager, slotID, store);
+                        }
+                        else
+                        {
+                            // Show the help box indicating that the save slot could not be found
+                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
+                        }
+                    }
+                }
+            }
+
+            // End the scroll view if there are more than the minimum save slots
+            GUILayout.EndScrollView();
+
+            // Re-enable GUI
+            GUI.enabled = true;
+        }
+
         private void DrawSaveSlotActions()
         {
             // Disable GUI if there are no existing saves
@@ -349,59 +402,6 @@ namespace Sanctuary.Editor.Core
         }
 
         #region Save Slot Methods
-
-        private void DrawSaveSlots(List<SaveSlotInfo> slots)
-        {
-            // Start a scroll view for the save slots if there are more than the minimum save slots
-            _slotsScrollPos = GUILayout.BeginScrollView(_slotsScrollPos);
-
-            // Draw a save slot button for the current save slot
-            GUILayout.Box("Save Slots", _sectionStyle);
-
-            // Disable GUI if there are no existing saves
-            GUI.enabled = HasSaves;
-
-            // If there are no save slots, display a help box indicating that no save slots were found
-            if (slots == null || slots.Count == 0)
-            {
-                // Show the help box indicating no save slots found
-                EditorGUILayout.HelpBox("No save slots found. Please create a new save slot or load existing data.", MessageType.Info);
-            }
-            else
-            {
-                // Draw the save slots
-                foreach (var info in slots)
-                {
-                    // Get the slot ID for the current save slot
-                    string slotID = info.Slot;
-
-                    // Draw the save slot button for the current save slot
-                    DrawSaveSlot(info, slotID);
-
-                    // If this save slot is selected, draw the save slot options
-                    if (selectedSlotId == slotID)
-                    {
-                        // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
-                        if (TryGetSlotInfo(slotID, out var manager, out var store))
-                        {
-                            // Draw the save slot options for the selected save slot
-                            DrawSaveSlotOptions(manager, slotID, store);
-                        }
-                        else
-                        {
-                            // Show the help box indicating that the save slot could not be found
-                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
-                        }
-                    }
-                }
-            }
-
-            // End the scroll view if there are more than the minimum save slots
-            GUILayout.EndScrollView();
-
-            // Re-enable GUI
-            GUI.enabled = true;
-        }
 
         private async void DrawSaveSlot(SaveSlotInfo info, string id)
         {
@@ -882,7 +882,7 @@ namespace Sanctuary.Editor.Core
                 _currentLocation ??= id;
 
                 // Get a readable name for the location
-                var name = id; // ShowLocation ? $"{data.GetChunkName(id)}: {id}" : data.GetChunkName(id);
+                var name = !string.IsNullOrEmpty(shard.Name) ? ShowLocation ? $"{shard.Name}: {id}" : shard.Name : id;
 
                 // Filter locations based on the search string
                 if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower())) continue;

@@ -27,7 +27,7 @@ namespace Sanctuary.Editor.Core
         /// <summary>
         /// Determines if all save types (global, scene, and temporary) are enabled for saving and loading in the editor. 
         /// </summary>
-        public static bool saveToAll => saveToGlobal && saveToTemporary;
+        public static bool SaveToAll => saveToGlobal && saveToTemporary;
 
         /// <summary>
         /// The menu path for accessing Sanctuary's preferences in Unity's Preferences window.
@@ -230,9 +230,9 @@ namespace Sanctuary.Editor.Core
                 menu.AddSeparator("");
 
                 // Add a menu item for saving to all, which toggles all save types at once
-                menu.AddItem(new GUIContent("Save to All"), saveToAll, () =>
+                menu.AddItem(new GUIContent("Save to All"), SaveToAll, () =>
                 {
-                    bool newValue = !saveToAll;
+                    bool newValue = !SaveToAll;
                     saveToGlobal = newValue;
                     saveToTemporary = newValue;
                 });

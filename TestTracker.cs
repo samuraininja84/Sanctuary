@@ -42,8 +42,11 @@ public class TestTracker : MonoBehaviour
         // Create a test shard with some sample data
         var shards = new List<PlayerShard>();
 
+        // Create a list of sample names for the test shards
+        var names = new List<string> { "Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Heidi", "Ivan", "Judy" };
+
         // Update the shard data with random values for level and health for a specified number of iterations
-        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid())
+        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid(), names[i % names.Count])
         {
             level = UnityEngine.Random.Range(1, 100),
             health = UnityEngine.Random.Range(5, 100)
@@ -92,6 +95,7 @@ public class TestTracker : MonoBehaviour
     [ShardSchema(1)]
     public class PlayerShard : IDataShard
     {
+        [SerializeField] private string name = "PlayerShard";
         [SerializeField] private SerializableGuid id;
         [SerializeField] public int level;
         [SerializeField] public float health;
@@ -99,9 +103,10 @@ public class TestTracker : MonoBehaviour
         [NonSerialized] private bool _dirty = true;
 
         public PlayerShard() { }
-        public PlayerShard(Guid guid) => id = guid;
+        public PlayerShard(Guid guid, string name) => (id, this.name) = (guid, name);
 
         public SerializableGuid Identifier => id;
+        public string Name => name;
         public bool IsDirty => _dirty;
         public void ClearDirty() => _dirty = false;
         public void MarkDirty() => _dirty = true;
