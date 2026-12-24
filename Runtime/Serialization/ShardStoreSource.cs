@@ -180,14 +180,7 @@ namespace Sanctuary.Serialization
             return true;
         }
 
-        public override int GetHashCode()
-        {
-            var hashCode = new HashCode();
-            hashCode.Add(_name);
-            hashCode.Add(_sources);
-            hashCode.Add(_store);
-            return hashCode.ToHashCode();
-        }
+        public override int GetHashCode() => HashCode.Combine(_name, _sources, _store);
 
         public static bool operator ==(ShardStoreSource left, ShardStoreSource right) => left.Equals(right);
 

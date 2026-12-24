@@ -38,6 +38,7 @@ public class TestTracker : MonoBehaviour
     [Sirenix.OdinInspector.Button("Clear All")]
     private void Clear() => SaveManagement.ClearRegistry();
 
+    [Sirenix.OdinInspector.Title("Save / Load / Delete")]
     [Sirenix.OdinInspector.Button("Save")]
     private async void Save()
     {

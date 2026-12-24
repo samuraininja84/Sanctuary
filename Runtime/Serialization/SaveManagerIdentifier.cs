@@ -1,4 +1,5 @@
 ﻿using System;
+using static Sanctuary.Serialization.SaveManagerIdentifier;
 
 namespace Sanctuary.Serialization
 {
@@ -36,22 +37,9 @@ namespace Sanctuary.Serialization
 
         public override bool Equals(object obj) => obj is SaveManagerIdentifier other && Equals(other);
 
-        public bool Equals(SaveManagerIdentifier other)
-        {
-            if (other._identifier != _identifier) return false;
-            if (other._identifierType != _identifierType) return false;
-            if (!other._manager.Equals(_manager)) return false;
-            return true;
-        }
+        public bool Equals(SaveManagerIdentifier other) => string.Compare(other._identifier, _identifier, StringComparison.OrdinalIgnoreCase) == 0 && other._identifierType == _identifierType;
 
-        public override int GetHashCode()
-        {
-            var hashCode = new HashCode();
-            hashCode.Add(_identifier);
-            hashCode.Add(_identifierType);
-            hashCode.Add(_manager);
-            return hashCode.ToHashCode();
-        }
+        public override int GetHashCode() => HashCode.Combine(_identifier, _identifierType);
 
         public static bool operator ==(SaveManagerIdentifier left, SaveManagerIdentifier right) => left.Equals(right);
 

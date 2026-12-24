@@ -25,16 +25,16 @@ namespace Sanctuary
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
 
-        public static void Register(SaveManagerIdentifier manager, ShardStoreSource source)
+        public static void Register(SaveManagerIdentifier identifier, ShardStoreSource source)
         {
-            if (!registry.ContainsKey(manager)) registry.Add(manager, source);
-            OnStoreRegistered.Invoke(manager, source);
+            if (!registry.ContainsKey(identifier)) registry.Add(identifier, source);
+            OnStoreRegistered.Invoke(identifier, source);
         }
 
-        public static void Unregister(SaveManagerIdentifier manager)
+        public static void Unregister(SaveManagerIdentifier identifier)
         {
-            if (registry.ContainsKey(manager)) registry.Remove(manager);
-            OnStoreUnregistered.Invoke(manager);
+            if (registry.ContainsKey(identifier)) registry.Remove(identifier);
+            OnStoreUnregistered.Invoke(identifier);
         }
 
         public static void ClearRegistry()

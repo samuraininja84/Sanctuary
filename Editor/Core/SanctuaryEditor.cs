@@ -1091,7 +1091,7 @@ namespace Sanctuary.Editor.Core
         private void StoreTrackerGUI()
         {
             // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
-            if (Registry.Count == 0)
+            if (Registry == null || Registry.Count == 0)
             {
                 // Define a style for the empty state message, which is centered and stretches to fill the available height and width of the window
                 var emptyStateStyle = new GUIStyle(EditorStyles.wordWrappedLabel)
@@ -1102,6 +1102,9 @@ namespace Sanctuary.Editor.Core
 
                 // Display a message indicating that there are no save stores registered
                 GUILayout.Box("No save stores registered with the Sanctuary system.\nOnce created, they'll appear in this window.", emptyStateStyle);
+
+                // Clear the current manager foldouts to reset the state of the manager list
+                managerFoldouts.Clear();
 
                 // Return early to avoid displaying an empty list
                 return;
@@ -1120,7 +1123,7 @@ namespace Sanctuary.Editor.Core
                     var id = kvp.Key;
 
                     // Initialize the foldout state for the manager to false (collapsed)
-                    managerFoldouts[id.Manager] = false;
+                    if (id.Manager != null) managerFoldouts[id.Manager] = false;
                 }
             }
 
@@ -1132,7 +1135,7 @@ namespace Sanctuary.Editor.Core
                 var store = kvp.Value;
 
                 // Display the name of the manager associated with the save store
-                if (id != null)
+                if (id.Manager != null)
                 {
                     // Get the manager associated with the save store
                     var manager = id.Manager;
