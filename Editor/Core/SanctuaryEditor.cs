@@ -27,15 +27,15 @@ namespace Sanctuary.Editor.Core
 
         private Dictionary<SaveManager, ShardStoreSource> Registry => SaveManagement.registry;
 
-        private readonly SemaphoreSlim refreshLock = new(1, 1);
+        [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
 
         #region Save Management Variables
 
         // Registered saves
         [NonSerialized] private ShardStore _selectedShard;
-        [NonSerialized] private List<SerializableGuid> _identifiers;
         [NonSerialized] private SaveSlotHeader _selectedHeader;
         [NonSerialized] private List<SaveSlotInfo> _slots;
+        [NonSerialized] private List<SerializableGuid> _identifiers;
 
         // Registered stores
         [NonSerialized] private readonly Dictionary<SaveManager, bool> managerFoldouts = new();
@@ -331,11 +331,18 @@ namespace Sanctuary.Editor.Core
                 // Draw the save slots
                 foreach (var info in slots)
                 {
+                    // Get the slot ID for the current save slot
+                    string slotID = info.Slot;
+
                     // Draw the save slot button for the current save slot
-                    DrawSaveSlot(info, info.Slot);
+                    DrawSaveSlot(info, slotID);
 
                     // If this save slot is selected, draw the save slot options
-                    if (selectedSlotId == info.Slot) DrawSaveSlotOptions(null, info.Slot);
+                    if (selectedSlotId == slotID && TryGetSlotInfo(slotID, out var manager, out var store))
+                    {
+                        // Draw the save slot options for the selected save slot
+                        DrawSaveSlotOptions(manager, slotID, store);
+                    }
                 }
             }
 
@@ -408,7 +415,7 @@ namespace Sanctuary.Editor.Core
         }
 
         // Finish the save options for the selected save slot, sync with the registry
-        private async void DrawSaveSlotOptions(SaveManager manager, string id)
+        private async void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -435,7 +442,7 @@ namespace Sanctuary.Editor.Core
             if (GUILayout.Button(overwriteContent, _miniButtonStyle))
             {
                 if (manager == null) return;
-                await manager.SaveAsync(id, null);
+                await manager.SaveAsync(id, store);
             }
 
             // Draw a mini button to load this save
@@ -460,6 +467,7 @@ namespace Sanctuary.Editor.Core
 
         #region Helper Methods
 
+        // Create a new save (To be implemented: Add support for custom paths)
         public void Create()
         {
             //// Open create new save window
@@ -469,7 +477,11 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("Create called. This operation is not yet implemented.");
         }
 
-        public async void DeleteAll() => Debug.LogError("DeleteAll called. This operation is not yet implemented.");
+        // Delete all saves in the default path (To be implemented: Add support for custom paths)
+        public async void DeleteAll()
+        {
+            Debug.LogError("DeleteAll called. This operation is not yet implemented.");
+        }
 
         private async void Refresh()
         {
@@ -510,6 +522,13 @@ namespace Sanctuary.Editor.Core
 
             // Repaint the window when it gains focus
             Repaint();
+        }
+
+        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
+        {
+            manager = Registry.FirstOrDefault(kvp => kvp.Value.Name == slotName).Key;
+            store = manager != null ? Registry[manager].Store : null;
+            return manager != null && store != null;
         }
 
         private async Task<ShardStore> LoadCurrentShardStore(string slotName, string path, string extension = DefaultExtension)

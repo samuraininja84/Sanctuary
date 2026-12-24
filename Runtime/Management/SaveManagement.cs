@@ -12,10 +12,15 @@ namespace Sanctuary
     /// <remarks>Only includes methods for creating pairs with the default layouts. Custom layouts can be used by creating the manager and browser separately.</remarks>
     public static class SaveManagement
     {
+        // Registry to hold the mapping between SaveManager instances and their corresponding ShardStoreSource instances
         public static readonly Dictionary<SaveManager, ShardStoreSource> registry = new();
+
+        // Events for registry changes
         public static Action<SaveManager, ShardStoreSource> OnStoreRegistered = delegate { };
         public static Action<SaveManager> OnStoreUnregistered = delegate { };
         public static Action OnRegistryCleared = delegate { };
+
+        // Events for save, load, and delete operations
         public static Action OnSaveCompleted = delegate { };
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
