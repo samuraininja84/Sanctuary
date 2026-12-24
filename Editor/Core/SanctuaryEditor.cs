@@ -548,7 +548,7 @@ namespace Sanctuary.Editor.Core
                 if (data == null)
                 {
                     // Show the help box indicating no save data found
-                    EditorGUILayout.HelpBox("No save data found for the selected slot. Please create a snapshot or load existing data.", MessageType.Warning);
+                    EditorGUILayout.HelpBox("No save data found for the selected slot.\nPlease create a snapshot or load existing data.", MessageType.Warning);
                 }
                 else
                 {
@@ -587,17 +587,8 @@ namespace Sanctuary.Editor.Core
             // End the scroll view
             EditorGUILayout.EndScrollView();
 
-            //// Push the refresh button to the right side of the toolbar
-            //GUILayout.FlexibleSpace();
-
-            //// Begin a horizontal layout for the section toolbar and refresh button
-            //EditorGUILayout.BeginHorizontal();
-
             // Draw the section toolbar
             SectionToolbar(dataSectionRect.width - (HorizontalLayout ? 6 : 0));
-
-            //// End the horizontal layout for the section toolbar and refresh button
-            //EditorGUILayout.EndHorizontal();
 
             // End the area for the right section, if using horizontal layout
             GUILayout.EndArea();
@@ -1022,7 +1013,7 @@ namespace Sanctuary.Editor.Core
                 };
 
                 // Display a message indicating that there are no save stores registered
-                GUILayout.Box("No save stores registered.", emptyStateStyle);
+                GUILayout.Box("No save stores registered with the Sanctuary system.\nOnce created, they'll appear in this window.", emptyStateStyle);
 
                 // Return early to avoid displaying an empty list
                 return;
@@ -1055,8 +1046,8 @@ namespace Sanctuary.Editor.Core
                 // Display the name of the manager associated with the save store
                 if (manager != null)
                 {
-                    // Create a string that combines the manager's name and its type for display
-                    string managerName = manager.GetType().Name + " (" + manager.GetType().Name + ")";
+                    // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
+                    string managerName = store.Name + " (" + manager.GetType().Name + ")";
 
                     // Draw a foldout for the list of save stores associated with the current manager
                     managerFoldouts[manager] = EditorGUILayout.Foldout(managerFoldouts[manager], managerName, true);
@@ -1067,15 +1058,19 @@ namespace Sanctuary.Editor.Core
                     // If the foldout is expanded and there are save stores associated with the manager, display the list of save stores
                     if (managerFoldouts[manager])
                     {
-                        // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                        string storeName = store.Source != null ? store.Source.name : store.GetType().Name;
+                        // Iterate through the sources of the save store and display them
+                        foreach (var source in store.Sources)
+                        {
+                            // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                            string sourceName = source != null ? source.name : store.GetType().Name;
 
-                        // If the store name doesn't match the search string, skip displaying it
-                        if (!string.IsNullOrEmpty(searchString) && !storeName.ToLower().Contains(searchString.ToLower())) continue;
+                            // If the store name doesn't match the search string, skip displaying it
+                            if (!string.IsNullOrEmpty(searchString) && !sourceName.ToLower().Contains(searchString.ToLower())) continue;
 
-                        // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
-                        if (store.Source != null) EditorGUILayout.ObjectField(store.Source, typeof(UnityEngine.Object), true);
-                        else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
+                            // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
+                            if (source != null) EditorGUILayout.ObjectField(source, typeof(UnityEngine.Object), true);
+                            else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
+                        }
                     }
 
                     // Reset the indent level after displaying the list of save stores
