@@ -83,14 +83,20 @@ public class TestTracker : MonoBehaviour
         UpdateSource();
 
         // Save the current state of the store source using the save manager
-        await Manager?.SaveAsync(storeSource);
+        if (Manager != null) await Manager.SaveAsync(storeSource);
     }
 
     [Sirenix.OdinInspector.Button("Load")]
-    private async void Load() => await Manager?.LoadAsync(storeSource);
+    private async void Load()
+    {
+        if (Manager != null) await Manager.LoadAsync(storeSource);
+    }
 
     [Sirenix.OdinInspector.Button("Delete")]
-    private async void Delete() => await Manager?.DeleteAsync(storeSource);
+    private async void Delete()
+    {
+        if (Manager != null) await Manager.DeleteAsync(storeSource);
+    }
 
     public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()
         .WithSerializer(new UnityJsonSerializer(true))
