@@ -38,9 +38,6 @@ namespace Sanctuary.Editor.Core
         [NonSerialized] private List<SaveSlotInfo> _slots;
         [NonSerialized] private List<SerializableGuid> _identifiers;
 
-        // Registered stores
-        [NonSerialized] private readonly Dictionary<SaveManager, bool> managerFoldouts = new();
-
         // Data caches
         [NonSerialized] private readonly Dictionary<string, string> _chunkNames = new();
 
@@ -49,7 +46,8 @@ namespace Sanctuary.Editor.Core
         #region GUI Variables
 
         // Reorderable list for the store tracker section
-        private ReorderableList trackerList;
+        [NonSerialized] private ReorderableList trackerList = null;
+        [NonSerialized] private readonly Dictionary<SaveManager, bool> foldouts = new();
 
         // Search string for filtering locations
         private string searchString = string.Empty;
@@ -471,7 +469,7 @@ namespace Sanctuary.Editor.Core
             }
         }
 
-        private async void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
+        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -1046,6 +1044,18 @@ namespace Sanctuary.Editor.Core
 
         private void StoreTrackerGUI()
         {
+            // Disable GUI if there are no registered save stores
+            if (!ValidateRegistry()) return;
+
+            // Add some space between the label and the list of save stores
+            if (!HorizontalLayout) GUILayout.Space(3f);
+
+            // Draw the list of registered save stores in a reorderable list format
+            DrawTrackerList();
+        }
+
+        private bool ValidateRegistry()
+        {
             // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
             if (Registry == null || Registry.Count == 0)
             {
@@ -1060,15 +1070,35 @@ namespace Sanctuary.Editor.Core
                 GUILayout.Box("No save stores registered with the Sanctuary system.\nOnce created, they'll appear in this window.", emptyStateStyle);
 
                 // Clear the current manager foldouts to reset the state of the manager list
-                managerFoldouts.Clear();
+                foldouts.Clear();
 
                 // Return early to avoid displaying an empty list
-                return;
+                return false;
             }
 
-            // Add some space between the label and the list of save stores
-            if (!HorizontalLayout) GUILayout.Space(3f);
+            // If the manager foldouts dictionary is empty, initialize it with the registered managers
+            if (foldouts.Count != Registry.Count)
+            {
+                // Clear the manager foldouts dictionary to avoid stale data
+                foldouts.Clear();
 
+                // Iterate through the registered stores to initialize the manager foldouts
+                foreach (var kvp in Registry)
+                {
+                    // Get the save manager from the registered stores
+                    var id = kvp.Key;
+
+                    // Initialize the foldout state for the manager to false (collapsed)
+                    if (id.Manager != null) foldouts[id.Manager] = false;
+                }
+            }
+
+            // Return true to indicate that the registry is valid and can be displayed
+            return true;
+        }
+
+        private void DrawTrackerList()
+        {
             // Get the height of the header to account for it in the layout
             float header = EditorGUIUtility.singleLineHeight;
 
@@ -1084,104 +1114,194 @@ namespace Sanctuary.Editor.Core
             // Create an area for the tracker section
             SaveSlotDrawerHelper.StartTrackerArea(dataSectionRect, header + spacing, height);
 
-            // If the manager foldouts dictionary is empty, initialize it with the registered managers
-            if (managerFoldouts.Count != Registry.Count)
-            {
-                // Clear the manager foldouts dictionary to avoid stale data
-                managerFoldouts.Clear();
-
-                // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in Registry)
-                {
-                    // Get the save manager from the registered stores
-                    var id = kvp.Key;
-
-                    // Initialize the foldout state for the manager to false (collapsed)
-                    if (id.Manager != null) managerFoldouts[id.Manager] = false;
-                }
-            }
-
             // Start a scroll view to display the list of save stores
             _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
 
-            // Display the list of save stores here
-            foreach (var kvp in Registry)
-            {
-                // Get the save store and its associated manager from the dictionary
-                var id = kvp.Key;
-                var store = kvp.Value;
+            /// If the tracker list is null, create a new tracker list to display the registered save stores
+            if (trackerList == null) CreateTrackerList();
 
-                // Display the name of the manager associated with the save store
-                if (id.Manager != null)
-                {
-                    // Get the manager associated with the save store
-                    var manager = id.Manager;
-
-                    // Get the sources associated with the save store
-                    var sources = id.Sources;
-
-                    // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
-                    string managerName = store.Name + " (" + manager.GetType().Name + ")" + " | " + "Source Count: " + sources.Count;
-
-                    // Draw a foldout for the list of save stores associated with the current manager
-                    managerFoldouts[manager] = Foldout(managerName, managerFoldouts[manager]);
-
-                    // Indent the foldout for better readability
-                    EditorGUI.indentLevel++;
-
-                    // If the foldout is expanded and there are save stores associated with the manager, display the list of save stores
-                    if (managerFoldouts[manager])
-                    {
-                        // Initialize an index variable to keep track of the current save store being displayed
-                        int index = 0;
-
-                        // Iterate through the sources of the save store and display them
-                        foreach (var source in sources)
-                        {
-                            // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                            string sourceName = source != null ? source.name : store.GetType().Name;
-
-                            // If the store name doesn't match the search string, skip displaying it
-                            if (!string.IsNullOrEmpty(searchString) && !sourceName.ToLower().Contains(searchString.ToLower()))
-                            {
-                                // Increment the index for the next save store
-                                index++;
-
-                                // Skip displaying this save store since it doesn't match the search criteria
-                                continue;
-                            }
-
-                            // Begin a horizontal layout for the save store list item
-                            EditorGUILayout.BeginHorizontal();
-
-                            // Draw a label for the index
-                            EditorGUILayout.LabelField("Element " + index, GUILayout.Width(EditorGUIUtility.labelWidth));
-
-                            // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
-                            if (source != null) EditorGUILayout.ObjectField(source, typeof(UnityEngine.Object), true);
-                            else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
-
-                            // End the horizontal layout for the save store list item
-                            EditorGUILayout.EndHorizontal();
-
-                            // Increment the index for the next save store
-                            index++;
-                        }
-                    }
-
-                    // Reset the indent level after displaying the list of save stores
-                    EditorGUI.indentLevel--;
-                }
-
-                // Add a space between the list of save stores for each manager
-                EditorGUILayout.Separator();
-            }
+            // Draw the tracker list, which displays the registered save stores in a reorderable list format
+            trackerList?.DoLayoutList();
 
             // End the scroll view
             EditorGUILayout.EndScrollView();
 
             // End the area for the tracker section
             GUILayout.EndArea();
+        }
+
+        private void CreateTrackerList()
+        {
+            // Get the list of identifiers from the registry keys and convert it to a list
+            var identifiers = Registry.Keys.ToList();
+
+            // Define a method to filter identifiers based on the search string
+            bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
+
+            // Create a ReorderableList for the identifiers property
+            trackerList = new ReorderableList(identifiers, typeof(SaveManagerIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            {
+                // Define how the header of the list should be drawn
+                drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
+
+                // Dynamically calculate the height of each element based on its properties
+                elementHeightCallback = index =>
+                {
+                    // Get the identifier at the current index
+                    var id = identifiers.ElementAt(index);
+
+                    // Get the corresponding identifier object from the registry
+                    var manager = id.Manager;
+
+                    // If the manager is null, return a single line height for the element
+                    if (manager == null) return EditorGUIUtility.singleLineHeight;
+
+                    // Get the store associated with the identifier from the registry
+                    var store = Registry[id];
+
+                    // Get the sources associated with the identifier
+                    var sourceCount = 0;
+
+                    // Iterate through the sources of the identifier to count how many match the search criteria
+                    foreach (var source in id.Sources)
+                    {
+                        // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                        string sourceName = source != null ? source.name : store.GetType().Name;
+
+                        // Skip source names that do not match the search string, if a search string is provided
+                        if (Filtered(sourceName)) continue;
+
+                        // Increment the count of valid sources that match the search criteria
+                        sourceCount++;
+                    }
+
+                    // Determine if the identifier is folded (collapsed) in the UI, which will set the height to a single line
+                    bool unfolded = foldouts[manager];
+
+                    // Get the count of sources associated with the identifier
+                    int validSourceCount = Mathf.Max(1, sourceCount);
+
+                    // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
+                    float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+                    // If the identifier is closed and has no sources, return a single line height for the element
+                    return height * (unfolded ? validSourceCount + 1 : 1);
+                },
+
+                // Define how each element in the list should be drawn
+                drawElementCallback = (rect, index, isActive, isFocused) =>
+                {
+                    // Get the identifier at the current index
+                    var id = identifiers.ElementAt(index);
+
+                    // Get the corresponding identifier object from the registry
+                    var manager = id.Manager;
+
+                    // If the manager is null, return early to avoid drawing the element
+                    if (manager == null) return;
+
+                    // Adjust the rect for better spacing
+                    rect.y += 2;
+
+                    // Calculate the indent for the foldout properties, which will be used to offset the property fields when the identifier is folded
+                    int indent = 20;
+
+                    // Calculate the width for the property fields, accounting for the indent and some additional spacing
+                    float width = rect.width - indent - 3f;
+
+                    // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
+                    float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+                    #region Identifier Properties
+
+                    // Get the store associated with the identifier from the registry
+                    var store = Registry[id];
+
+                    // Get the sources associated with the identifier
+                    var sources = id.Sources;
+
+                    // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
+                    string managerName = store.Name + " (" + manager.GetType().Name + ")" + " | " + "Source Count: " + sources.Count;
+
+                    // Get the rects for each property field, offsetting them based on the foldout state and spacing
+                    var idRect = new Rect(rect.x + indent, rect.y, width, EditorGUIUtility.singleLineHeight);
+
+                    // Draw the properties
+                    EditorGUI.LabelField(idRect, managerName);
+
+                    #endregion
+
+                    #region Foldout Properties
+
+                    // Adjust this value for the width of the buttons
+                    int buttonWidth = 25;
+
+                    // Create a rect for the foldout, positioned to the left of the property fields
+                    var foldoutRect = new Rect(rect.x, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+                    // Draw a foldout for the identifier properties, allowing the user to expand or collapse the identifier details
+                    foldouts[manager] = EditorGUI.Foldout(foldoutRect, foldouts[manager], string.Empty);
+
+                    // Draw the foldout properties if the identifier is unfolded
+                    if (foldouts[manager])
+                    {
+                        // If there are no sources associated with the save store, display a message indicating that there are no sources for the current save store
+                        if (sources.Count == 0)
+                        {
+                            // Get the rect for the source property, offsetting it based on the foldout state and spacing
+                            var sourceRect = new Rect(rect.x + indent, rect.y + height, width, EditorGUIUtility.singleLineHeight);
+
+                            // Display a message indicating that there are no sources for the current save store
+                            EditorGUI.LabelField(sourceRect, "Source: N/A | Type: " + store.GetType().Name);
+                        }
+                        else
+                        {
+                            // Initialize an index variable to keep track of the current save store being displayed
+                            int elementIndex = 0, positionIndex = 0;
+
+                            // Iterate through the sources of the save store and display them
+                            foreach (var source in sources)
+                            {
+                                // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                                string sourceName = source != null ? source.name : store.GetType().Name;
+
+                                // If the store name doesn't match the search string, skip displaying it
+                                if (Filtered(sourceName))
+                                {
+                                    // Increment the index for the next save store
+                                    elementIndex++;
+
+                                    // Skip displaying this save store since it doesn't match the search criteria
+                                    continue;
+                                }
+
+                                // Calculate the y position for the source property, offsetting it based on the foldout state and spacing
+                                var sourceHeight = rect.y + ((positionIndex + 1) * height);
+
+                                // Get the rect for the source label, offsetting it based on the foldout state and spacing
+                                var elementRect = new Rect(rect.x + indent, sourceHeight, EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+
+                                // Draw a label for the element index, which indicates the position of the source in the list
+                                EditorGUI.LabelField(elementRect, "Element " + elementIndex);
+
+                                // Get the rect for the source property, offsetting it based on the foldout state and spacing
+                                var sourceRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, sourceHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+
+                                // Display the source object of the save store
+                                EditorGUI.ObjectField(sourceRect, source, typeof(UnityEngine.Object), true);
+
+                                // Increment the index for the next element in the list
+                                elementIndex++;
+
+                                // Increment the index for the next save store
+                                positionIndex++;
+                            }
+                        }
+                    }
+
+                    #endregion
+                }
+            };
         }
 
         #endregion
@@ -1199,380 +1319,6 @@ namespace Sanctuary.Editor.Core
         private void HorizontalLine() => EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
-
-        private void CreateTrackerList(Dictionary<SaveManagerIdentifier, ShardStoreSource> registry)
-        {
-            // Return early if the handle is null
-            if (registry == null || !registry.Any()) return;
-
-            //// Create a serialized object for the AreaHandle
-            //SerializedObject serializedObject = new(registry);
-
-            //// Update the serialized object to reflect the current state of the AreaHandle
-            //serializedObject.Update();
-
-            //// Find the connections property in the serialized object
-            //SerializedProperty connectionsProperty = serializedObject.FindProperty(nameof(AreaHandle.connections));
-
-            //// Define a method to filter connections based on the search string
-            //bool Filtered(Connection connection) => !string.IsNullOrEmpty(searchString) && !connection.connectionName.ToLower().Contains(searchString.ToLower());
-
-            //// Create a ReorderableList for the connections property, temporarily disabling the add and remove buttons because the seem to be causing issues with the serialized object and the connections list not updating correctly
-            //trackerList = new ReorderableList(serializedObject, connectionsProperty, true, true, displayAddButton: true, displayRemoveButton: true)
-            //{
-            //    // Define how the header of the list should be drawn
-            //    drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Connections"),
-
-            //    // Define what happens when the add button is clicked
-            //    onAddCallback = (ReorderableList l) =>
-            //    {
-            //        // Apply the modified properties to the serialized object
-            //        serializedObject.ApplyModifiedProperties();
-
-            //        // Refresh the editor window to reflect the changes in the connections list
-            //        Refresh();
-            //    },
-
-            //    // Define what happens when the remove button is clicked
-            //    onRemoveCallback = (ReorderableList l) =>
-            //    {
-            //        //// Record the removal of the selected connection for undo functionality
-            //        //Undo.RecordObject(handle, "Removed Connection At Index " + l.index);
-
-            //        // Mark the serialized object as dirty to ensure changes are saved
-            //        serializedObject.SetIsDifferentCacheDirty();
-
-            //        // Apply the modified properties to the serialized object
-            //        serializedObject.ApplyModifiedProperties();
-
-            //        // Refresh the editor window to reflect the changes in the connections list
-            //        Refresh();
-            //    },
-
-            //    // Define what happens when the list is reordered
-            //    onReorderCallback = (ReorderableList l) =>
-            //    {
-            //        //// Record the reordering of the connections list for undo functionality
-            //        //Undo.RecordObject(handle, "Reordered Connections");
-
-            //        // Mark the serialized object as dirty to ensure changes are saved
-            //        serializedObject.SetIsDifferentCacheDirty();
-
-            //        // Apply the modified properties to the serialized object
-            //        serializedObject.ApplyModifiedProperties();
-
-            //        // Refresh the editor window to reflect the changes in the connections list
-            //        Refresh();
-            //    },
-
-            //    // Dynamically calculate the height of each element based on its properties
-            //    elementHeightCallback = (int index) =>
-            //    {
-            //        // Get the connection at the current index
-            //        var connection = handle.connections[index];
-
-            //        // Check if the connection is null, if so, skip to the next connection
-            //        if (connection == null) return EditorGUIUtility.singleLineHeight;
-
-            //        // Skip connections that do not match the search string, if a search string is provided
-            //        if (Filtered(connection)) return EditorGUIUtility.singleLineHeight + 5;
-
-            //        // Check if the connection is closed
-            //        bool connectionClosed = connection.Closed();
-
-            //        // Check if the connection has a destination or an endpoint
-            //        bool hasDestination = connection.HasDestination();
-            //        bool hasEndpoint = connection.HasEndpoint();
-
-            //        // Determine if the connection has either a destination or an endpoint
-            //        bool hasEither = hasDestination || hasEndpoint;
-
-            //        // Determine if the connection is folded (collapsed) in the UI, which will set the height to a single line
-            //        bool unfolded = foldouts[Connections.IndexOf(connection)];
-
-            //        // If the connection is closed and has no destination or endpoint, draw a smaller height
-            //        return EditorGUIUtility.singleLineHeight * (unfolded ? connectionClosed ? hasEither ? 7 : 4 : 5 : 1) + (unfolded ? 12 : 5);
-            //    },
-
-            //    // Define how each element in the list should be drawn
-            //    drawElementCallback = (rect, index, isActive, isFocused) =>
-            //    {
-            //        // Get the connection at the current index
-            //        var connection = handle.connections[index];
-
-            //        // Check if the connection is null, if so, skip to the next connection
-            //        if (connection == null) return;
-
-            //        // Skip connections that do not match the search string, if a search string is provided
-            //        if (Filtered(connection))
-            //        {
-            //            // Draw a label indicating that the connection is filtered out
-            //            EditorGUI.LabelField(rect, $"Connection '{connection.connectionName}' filtered out by search.");
-
-            //            // Add a space for better UI spacing
-            //            return;
-            //        }
-
-            //        // Get the element at the current index
-            //        var element = new SerializedObject(connection);
-
-            //        #region Connection Properties
-
-            //        // Adjust the rect for better spacing
-            //        rect.y += 2;
-
-            //        // Adjust this value for more or less spacing
-            //        int spacing = 2;
-
-            //        // Adjust this value for the width of the buttons
-            //        int buttonWidth = 25;
-
-            //        // Calculate the indent for the foldout properties, which will be used to offset the property fields when the connection is folded
-            //        int indent = 20;
-
-            //        // Calculate the width for the property fields, leaving space for buttons and arrow icon
-            //        float width = rect.width - buttonWidth - indent - spacing;
-
-            //        // Get the serialized property for the current connection at the specified index
-            //        var current = connectionsList.serializedProperty.GetArrayElementAtIndex(index);
-
-            //        // Check if the current property is null, if so, skip to the next connection
-            //        if (current == null) return;
-
-            //        // Get the properties of the Connection object
-            //        var type = element.FindProperty(nameof(Connection.connectionType));
-            //        var destination = element.FindProperty(nameof(Connection.destination));
-            //        var transitionIn = element.FindProperty(nameof(Connection.transitionIn));
-            //        var transitionOut = element.FindProperty(nameof(Connection.transitionOut));
-
-            //        #endregion
-
-            //        #region Element Header
-
-            //        // Create a separate width for the property fields, leaving space for three buttons on the right side of the element, which will be used for connection actions
-            //        var elementWidth = rect.width - indent - ((buttonWidth - spacing) * 3.5f);
-
-            //        // Get the rects for each property field, offsetting them based on the foldout state and spacing
-            //        var elementRect = new Rect(rect.x + indent, rect.y, elementWidth, EditorGUIUtility.singleLineHeight);
-
-            //        // Check if the connection is valid before allowing us to load the scene
-            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
-
-            //        // Draw the properties
-            //        EditorGUI.PropertyField(elementRect, current);
-
-            //        // Reset the color if the connection was marked it invalid
-            //        if (!connection.IsValid) GUI.contentColor = Color.white;
-
-            //        #endregion
-
-            //        #region Element Buttons
-
-            //        // Create a style for the mini buttons used for connection actions
-            //        var buttonStyle = new GUIStyle(EditorStyles.miniButton)
-            //        {
-            //            // Set the padding for the button
-            //            padding = new RectOffset(0, 0, 1, 1),
-
-            //            // Set fixed height and width for the button
-            //            fixedHeight = EditorGUIUtility.singleLineHeight,
-            //            fixedWidth = buttonWidth
-            //        };
-
-            //        // Create a style for the select button based on the mini button style
-            //        var selectStyle = new GUIStyle(buttonStyle) { padding = new RectOffset(0, 2, 0, 2) };
-
-            //        // Create GUIContent for the select button
-            //        var selectContent = new GUIContent(_selectContent)
-            //        {
-            //            tooltip = "Select the connection object"
-            //        };
-
-            //        // Calculate the rect for the select button, positioned to the right of the property fields
-            //        var selectRect = new Rect(rect.x + indent + elementWidth + spacing, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
-
-            //        // Add a button to select the connection object
-            //        if (GUI.Button(selectRect, selectContent, selectStyle)) Selection.activeObject = connection;
-
-            //        // Create GUIContent for the load area button
-            //        var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for {connection.connectionName}");
-
-            //        // Check if the connection is valid before allowing us to load the scene
-            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
-
-            //        // Calculate the rect for the load area button, positioned to the right of the select button
-            //        var loadRect = new Rect(rect.x + indent + elementWidth + spacing + buttonWidth + spacing, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
-
-            //        // Draw a load area button to test loading the area for the impassable handle
-            //        if (GUI.Button(loadRect, loadContent, buttonStyle)) LoadArea(handle, connection);
-
-            //        // Reset the color if the connection was marked it invalid
-            //        if (!connection.IsValid) GUI.contentColor = Color.white;
-
-            //        // Get the icon and tooltip for the load destination button
-            //        var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadDestination")), $"Load the destination area for this {connection.connectionName}");
-
-            //        // Check if the connection is valid before allowing us to load the scene
-            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
-
-            //        // Calculate the rect for the load destination button, positioned to the right of the load area button
-            //        var loadDestinationRect = new Rect(rect.x + indent + elementWidth + spacing + (buttonWidth + spacing) * 2, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
-
-            //        // Add a button to load the destination when clicked
-            //        if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) LoadDestination(connection);
-
-            //        // Reset the color if the connection was marked it invalid
-            //        if (!connection.IsValid) GUI.contentColor = Color.white;
-
-            //        #endregion
-
-            //        #region Connection Foldout
-
-            //        // Check if the connection is closed
-            //        bool connectionClosed = connection.Closed();
-
-            //        // Determine if the connection is folded (collapsed) in the UI, which will set the height to a single line
-            //        int foldoutIndex = Connections.IndexOf(connection);
-
-            //        // Create a rect for the foldout, positioned to the left of the property fields
-            //        var foldoutRect = new Rect(rect.x, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
-
-            //        // Draw a foldout for the connection properties, allowing the user to expand or collapse the connection details
-            //        foldouts[foldoutIndex] = EditorGUI.Foldout(foldoutRect, foldouts[foldoutIndex], string.Empty);
-
-            //        // Draw the foldout properties if the connection is unfolded
-            //        if (foldouts[foldoutIndex])
-            //        {
-            //            // Create rects for the connection type, transition in, transition out, and destination properties, positioned below the foldout
-            //            var typeRect = new Rect(rect.x + indent, rect.y + EditorGUIUtility.singleLineHeight + spacing, width, EditorGUIUtility.singleLineHeight);
-            //            var destinationRect = typeRect.AddY(EditorGUIUtility.singleLineHeight + spacing);
-            //            var transitionInRect = destinationRect.AddY(connectionClosed ? 0 : EditorGUIUtility.singleLineHeight + spacing);
-            //            var transitionOutRect = transitionInRect.AddY(EditorGUIUtility.singleLineHeight + spacing);
-
-            //            // Draw the connection type, transition in, and transition out properties
-            //            EditorGUI.PropertyField(typeRect, type);
-            //            EditorGUI.PropertyField(transitionInRect, transitionIn);
-            //            EditorGUI.PropertyField(transitionOutRect, transitionOut);
-
-            //            // If the connection is closed, do not allow editing of the destination and endpoint properties
-            //            if (!connectionClosed) EditorGUI.PropertyField(destinationRect, destination);
-
-            //            #region Connection Action Buttons
-
-            //            // Create rects for the buttons, positioned to the right of the property fields
-            //            var buttonRect = new Rect(rect.x + indent + width + spacing, rect.y + EditorGUIUtility.singleLineHeight + spacing, buttonWidth, EditorGUIUtility.singleLineHeight);
-
-            //            // Draw a button to select the destination area for the connection, which will highlight the area in the World Traveler window
-            //            if (GUI.Button(buttonRect, _selectContent, selectStyle)) SelectAreaHandle(AreaHandles.IndexOf(connection.destination.Area));
-
-            //            // Move the buttonRect down for the next button
-            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
-
-            //            // Display buttons to set a two-way connection
-            //            var refreshContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Sync")))
-            //            {
-            //                tooltip = "Set Two-Way Connection"
-            //            };
-
-            //            // Draw a button to set the connection to a two-way connection, which will sync the endpoint link
-            //            if (GUI.Button(buttonRect, refreshContent, buttonStyle))
-            //            {
-            //                // Sync the endpoint link to set the connection to a two-way connection
-            //                connection.SyncEndpointLink();
-
-            //                // Apply the modified properties to the serialized object
-            //                element.ApplyModifiedProperties();
-            //            }
-
-            //            // Move the buttonRect down for the next button
-            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
-
-            //            // Get the GUIContent for the close button and set its tooltip
-            //            var closeSingleContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("OneWay")))
-            //            {
-            //                tooltip = "Set Endpoint to Closed"
-            //            };
-
-            //            // Draw a button to set the endpoint to closed, which will set the connection type to closed 
-            //            if (GUI.Button(buttonRect, closeSingleContent, buttonStyle))
-            //            {
-            //                // Get the endpoint connection for the current connection
-            //                var endpointConnection = connection.GetEndpoint();
-
-            //                // Set the connection type to closed, which will prevent the connection from being used
-            //                endpointConnection.SetConnectionType(ConnectionType.Closed);
-
-            //                // Apply the modified properties to the serialized object for the endpoint connection
-            //                var endpointElement = new SerializedObject(endpointConnection);
-
-            //                // Apply the modified properties to the serialized object
-            //                endpointElement.ApplyModifiedProperties();
-            //            }
-
-            //            // Move the buttonRect down for the next button
-            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
-
-            //            // Get the GUIContent for the refresh button and set its tooltip
-            //            var refreshSingleContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Refresh")))
-            //            {
-            //                tooltip = "Refresh Connection"
-            //            };
-
-            //            // Draw a button to refresh the connection, which will update the destination and endpoint properties
-            //            if (GUI.Button(buttonRect, refreshSingleContent, buttonStyle))
-            //            {
-            //                // Refresh the connection to update the destination and endpoint properties
-            //                connection.Refresh();
-
-            //                // Apply the modified properties to the serialized object
-            //                element.ApplyModifiedProperties();
-            //            }
-
-            //            // If the connection is closed but still has a destination or endpoint, display a warning message
-            //            if (connectionClosed && (connection.HasDestination() || connection.HasEndpoint()))
-            //            {
-            //                // Create strings to determine if the connection has a destination or endpoint for the warning message
-            //                string hasDestination = connection.HasDestination() ? "has a destination" : string.Empty;
-            //                string hasEndpoint = connection.HasEndpoint() ? "has a endpoint" : string.Empty;
-            //                string and = (connection.HasDestination() && connection.HasEndpoint()) ? " and " : string.Empty;
-            //                string isPlural = (connection.HasDestination() && connection.HasEndpoint()) ? "them" : "it";
-
-            //                // Create a rect for the warning message, positioned below the property fields and buttons
-            //                var warningRect = new Rect(rect.x + indent, rect.y + (EditorGUIUtility.singleLineHeight + spacing) * 4, width, EditorGUIUtility.singleLineHeight * 2);
-
-            //                // Display a warning message if the connection is closed
-            //                EditorGUI.HelpBox(warningRect, $"This connection is closed but {hasDestination}{and}{hasEndpoint}.\nPlease clear {isPlural} to avoid issues with unwanted loading.", MessageType.Warning);
-
-            //                // Create a rect for the clear button, positioned below the warning message
-            //                var clearButtonRect = new Rect(rect.x + indent, warningRect.y + warningRect.height + spacing, width, EditorGUIUtility.singleLineHeight);
-
-            //                // Display a button to clear the destination
-            //                if (GUI.Button(clearButtonRect, "Clear Destination"))
-            //                {
-            //                    // Clear the destination in the connection
-            //                    connection.destination = ConnectionReference.None;
-
-            //                    // Refresh the connection to update the destination and endpoint properties
-            //                    connection.Refresh();
-
-            //                    // Apply the modified properties to the serialized object
-            //                    element.ApplyModifiedProperties();
-            //                }
-            //            }
-
-            //            #endregion
-            //        }
-
-            //        #endregion
-
-            //        // Apply the modified properties to the serialized object
-            //        element.ApplyModifiedProperties();
-            //    }
-            //};
-
-            //// Apply the modified properties to the serialized object
-            //serializedObject.ApplyModifiedProperties();
-        }
 
         private bool Foldout(string label, bool foldout)
         {
