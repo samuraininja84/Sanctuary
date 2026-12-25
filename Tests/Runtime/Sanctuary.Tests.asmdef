@@ -8,6 +8,7 @@
         "Unity.Collections",
         "Unity.Mathematics",
         "UnityEngine.TestRunner",
+        "UniTask",
         "Saesentsessis.Persistence.MessagePack",
         "Saesentsessis.Persistence.MemoryPack",
         "Saesentsessis.Persistence.ProtobufNet",
