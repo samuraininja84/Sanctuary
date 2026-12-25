@@ -48,8 +48,11 @@ public class TestTracker : MonoBehaviour
         // Create a list of sample names for the test shards
         var names = new List<string> { "Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Heidi", "Ivan", "Judy" };
 
+        // Helper function to shift the name index based on the iteration count and the number of names available so the names are randomized and not repeated in a predictable pattern
+        static int NameShift(int index, int count) => UnityEngine.Random.Range(index, index + count) % count;
+
         // Update the shard data with random values for level and health for a specified number of iterations
-        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid(), names[i % names.Count])
+        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid(), names[NameShift(i, names.Count)])
         {
             level = UnityEngine.Random.Range(1, 100),
             health = UnityEngine.Random.Range(5, 100)

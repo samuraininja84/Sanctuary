@@ -338,7 +338,7 @@ namespace Sanctuary.Editor.Core
             string combinedInfo = SaveSlotDrawerHelper.CompileAllInfo(info.Slot, header.WrittenUtc, info.ModifiedUtc, 0, info.TotalBytes, info.KeyCount, header.FormatVersion);
 
             // Draw the button
-            if (GUILayout.Button(combinedInfo, _expandedSaveSlotStyle)) await HandleSelection(info);
+            if (GUILayout.Button(combinedInfo, _saveSlotStyle)) await HandleSelection(info);
         }
 
         private async Task HandleSelection(SaveSlotInfo info)
@@ -1700,15 +1700,15 @@ namespace Sanctuary.Editor.Core
         {
             // Extract the relevant information from the save slot
             string sourceName = "ID: " + name;
-            string startedAt = "Started At: " + creation.ToLocalTime().ToString("g");
+            // string startedAt = "Started At: " + creation.ToLocalTime().ToString("g");
             string lastModified = "Last Modified: " + lastWrite.ToLocalTime().ToString("g");
-            string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
+            // string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
             string size = "File Size: " + Sanctuary.Extensions.StringExtensions.GetReadableFileSize(fileSize);
             string keys = "Key Count: " + keyCount;
             string version = "Schema Version: " + schemaVersion;
 
             // Combine the info into a string
-            return $"{sourceName}\n{startedAt}\n{lastModified}\n{playTime}\n{size} | {keys}\n{version}";
+            return $"{sourceName} | {version} \n{lastModified}\n{size} | {keys}";
         }
     }
 
