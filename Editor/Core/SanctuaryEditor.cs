@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
+using UnityEditorInternal;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
@@ -46,6 +47,9 @@ namespace Sanctuary.Editor.Core
         #endregion
 
         #region GUI Variables
+
+        // Reorderable list for the store tracker section
+        private ReorderableList trackerList;
 
         // Search string for filtering locations
         private string searchString = string.Empty;
@@ -1195,6 +1199,380 @@ namespace Sanctuary.Editor.Core
         private void HorizontalLine() => EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
+
+        private void CreateTrackerList(Dictionary<SaveManagerIdentifier, ShardStoreSource> registry)
+        {
+            // Return early if the handle is null
+            if (registry == null || !registry.Any()) return;
+
+            //// Create a serialized object for the AreaHandle
+            //SerializedObject serializedObject = new(registry);
+
+            //// Update the serialized object to reflect the current state of the AreaHandle
+            //serializedObject.Update();
+
+            //// Find the connections property in the serialized object
+            //SerializedProperty connectionsProperty = serializedObject.FindProperty(nameof(AreaHandle.connections));
+
+            //// Define a method to filter connections based on the search string
+            //bool Filtered(Connection connection) => !string.IsNullOrEmpty(searchString) && !connection.connectionName.ToLower().Contains(searchString.ToLower());
+
+            //// Create a ReorderableList for the connections property, temporarily disabling the add and remove buttons because the seem to be causing issues with the serialized object and the connections list not updating correctly
+            //trackerList = new ReorderableList(serializedObject, connectionsProperty, true, true, displayAddButton: true, displayRemoveButton: true)
+            //{
+            //    // Define how the header of the list should be drawn
+            //    drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Connections"),
+
+            //    // Define what happens when the add button is clicked
+            //    onAddCallback = (ReorderableList l) =>
+            //    {
+            //        // Apply the modified properties to the serialized object
+            //        serializedObject.ApplyModifiedProperties();
+
+            //        // Refresh the editor window to reflect the changes in the connections list
+            //        Refresh();
+            //    },
+
+            //    // Define what happens when the remove button is clicked
+            //    onRemoveCallback = (ReorderableList l) =>
+            //    {
+            //        //// Record the removal of the selected connection for undo functionality
+            //        //Undo.RecordObject(handle, "Removed Connection At Index " + l.index);
+
+            //        // Mark the serialized object as dirty to ensure changes are saved
+            //        serializedObject.SetIsDifferentCacheDirty();
+
+            //        // Apply the modified properties to the serialized object
+            //        serializedObject.ApplyModifiedProperties();
+
+            //        // Refresh the editor window to reflect the changes in the connections list
+            //        Refresh();
+            //    },
+
+            //    // Define what happens when the list is reordered
+            //    onReorderCallback = (ReorderableList l) =>
+            //    {
+            //        //// Record the reordering of the connections list for undo functionality
+            //        //Undo.RecordObject(handle, "Reordered Connections");
+
+            //        // Mark the serialized object as dirty to ensure changes are saved
+            //        serializedObject.SetIsDifferentCacheDirty();
+
+            //        // Apply the modified properties to the serialized object
+            //        serializedObject.ApplyModifiedProperties();
+
+            //        // Refresh the editor window to reflect the changes in the connections list
+            //        Refresh();
+            //    },
+
+            //    // Dynamically calculate the height of each element based on its properties
+            //    elementHeightCallback = (int index) =>
+            //    {
+            //        // Get the connection at the current index
+            //        var connection = handle.connections[index];
+
+            //        // Check if the connection is null, if so, skip to the next connection
+            //        if (connection == null) return EditorGUIUtility.singleLineHeight;
+
+            //        // Skip connections that do not match the search string, if a search string is provided
+            //        if (Filtered(connection)) return EditorGUIUtility.singleLineHeight + 5;
+
+            //        // Check if the connection is closed
+            //        bool connectionClosed = connection.Closed();
+
+            //        // Check if the connection has a destination or an endpoint
+            //        bool hasDestination = connection.HasDestination();
+            //        bool hasEndpoint = connection.HasEndpoint();
+
+            //        // Determine if the connection has either a destination or an endpoint
+            //        bool hasEither = hasDestination || hasEndpoint;
+
+            //        // Determine if the connection is folded (collapsed) in the UI, which will set the height to a single line
+            //        bool unfolded = foldouts[Connections.IndexOf(connection)];
+
+            //        // If the connection is closed and has no destination or endpoint, draw a smaller height
+            //        return EditorGUIUtility.singleLineHeight * (unfolded ? connectionClosed ? hasEither ? 7 : 4 : 5 : 1) + (unfolded ? 12 : 5);
+            //    },
+
+            //    // Define how each element in the list should be drawn
+            //    drawElementCallback = (rect, index, isActive, isFocused) =>
+            //    {
+            //        // Get the connection at the current index
+            //        var connection = handle.connections[index];
+
+            //        // Check if the connection is null, if so, skip to the next connection
+            //        if (connection == null) return;
+
+            //        // Skip connections that do not match the search string, if a search string is provided
+            //        if (Filtered(connection))
+            //        {
+            //            // Draw a label indicating that the connection is filtered out
+            //            EditorGUI.LabelField(rect, $"Connection '{connection.connectionName}' filtered out by search.");
+
+            //            // Add a space for better UI spacing
+            //            return;
+            //        }
+
+            //        // Get the element at the current index
+            //        var element = new SerializedObject(connection);
+
+            //        #region Connection Properties
+
+            //        // Adjust the rect for better spacing
+            //        rect.y += 2;
+
+            //        // Adjust this value for more or less spacing
+            //        int spacing = 2;
+
+            //        // Adjust this value for the width of the buttons
+            //        int buttonWidth = 25;
+
+            //        // Calculate the indent for the foldout properties, which will be used to offset the property fields when the connection is folded
+            //        int indent = 20;
+
+            //        // Calculate the width for the property fields, leaving space for buttons and arrow icon
+            //        float width = rect.width - buttonWidth - indent - spacing;
+
+            //        // Get the serialized property for the current connection at the specified index
+            //        var current = connectionsList.serializedProperty.GetArrayElementAtIndex(index);
+
+            //        // Check if the current property is null, if so, skip to the next connection
+            //        if (current == null) return;
+
+            //        // Get the properties of the Connection object
+            //        var type = element.FindProperty(nameof(Connection.connectionType));
+            //        var destination = element.FindProperty(nameof(Connection.destination));
+            //        var transitionIn = element.FindProperty(nameof(Connection.transitionIn));
+            //        var transitionOut = element.FindProperty(nameof(Connection.transitionOut));
+
+            //        #endregion
+
+            //        #region Element Header
+
+            //        // Create a separate width for the property fields, leaving space for three buttons on the right side of the element, which will be used for connection actions
+            //        var elementWidth = rect.width - indent - ((buttonWidth - spacing) * 3.5f);
+
+            //        // Get the rects for each property field, offsetting them based on the foldout state and spacing
+            //        var elementRect = new Rect(rect.x + indent, rect.y, elementWidth, EditorGUIUtility.singleLineHeight);
+
+            //        // Check if the connection is valid before allowing us to load the scene
+            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
+
+            //        // Draw the properties
+            //        EditorGUI.PropertyField(elementRect, current);
+
+            //        // Reset the color if the connection was marked it invalid
+            //        if (!connection.IsValid) GUI.contentColor = Color.white;
+
+            //        #endregion
+
+            //        #region Element Buttons
+
+            //        // Create a style for the mini buttons used for connection actions
+            //        var buttonStyle = new GUIStyle(EditorStyles.miniButton)
+            //        {
+            //            // Set the padding for the button
+            //            padding = new RectOffset(0, 0, 1, 1),
+
+            //            // Set fixed height and width for the button
+            //            fixedHeight = EditorGUIUtility.singleLineHeight,
+            //            fixedWidth = buttonWidth
+            //        };
+
+            //        // Create a style for the select button based on the mini button style
+            //        var selectStyle = new GUIStyle(buttonStyle) { padding = new RectOffset(0, 2, 0, 2) };
+
+            //        // Create GUIContent for the select button
+            //        var selectContent = new GUIContent(_selectContent)
+            //        {
+            //            tooltip = "Select the connection object"
+            //        };
+
+            //        // Calculate the rect for the select button, positioned to the right of the property fields
+            //        var selectRect = new Rect(rect.x + indent + elementWidth + spacing, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+            //        // Add a button to select the connection object
+            //        if (GUI.Button(selectRect, selectContent, selectStyle)) Selection.activeObject = connection;
+
+            //        // Create GUIContent for the load area button
+            //        var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for {connection.connectionName}");
+
+            //        // Check if the connection is valid before allowing us to load the scene
+            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
+
+            //        // Calculate the rect for the load area button, positioned to the right of the select button
+            //        var loadRect = new Rect(rect.x + indent + elementWidth + spacing + buttonWidth + spacing, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+            //        // Draw a load area button to test loading the area for the impassable handle
+            //        if (GUI.Button(loadRect, loadContent, buttonStyle)) LoadArea(handle, connection);
+
+            //        // Reset the color if the connection was marked it invalid
+            //        if (!connection.IsValid) GUI.contentColor = Color.white;
+
+            //        // Get the icon and tooltip for the load destination button
+            //        var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadDestination")), $"Load the destination area for this {connection.connectionName}");
+
+            //        // Check if the connection is valid before allowing us to load the scene
+            //        if (!connection.IsValid) GUI.contentColor = InvalidColor;
+
+            //        // Calculate the rect for the load destination button, positioned to the right of the load area button
+            //        var loadDestinationRect = new Rect(rect.x + indent + elementWidth + spacing + (buttonWidth + spacing) * 2, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+            //        // Add a button to load the destination when clicked
+            //        if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) LoadDestination(connection);
+
+            //        // Reset the color if the connection was marked it invalid
+            //        if (!connection.IsValid) GUI.contentColor = Color.white;
+
+            //        #endregion
+
+            //        #region Connection Foldout
+
+            //        // Check if the connection is closed
+            //        bool connectionClosed = connection.Closed();
+
+            //        // Determine if the connection is folded (collapsed) in the UI, which will set the height to a single line
+            //        int foldoutIndex = Connections.IndexOf(connection);
+
+            //        // Create a rect for the foldout, positioned to the left of the property fields
+            //        var foldoutRect = new Rect(rect.x, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+            //        // Draw a foldout for the connection properties, allowing the user to expand or collapse the connection details
+            //        foldouts[foldoutIndex] = EditorGUI.Foldout(foldoutRect, foldouts[foldoutIndex], string.Empty);
+
+            //        // Draw the foldout properties if the connection is unfolded
+            //        if (foldouts[foldoutIndex])
+            //        {
+            //            // Create rects for the connection type, transition in, transition out, and destination properties, positioned below the foldout
+            //            var typeRect = new Rect(rect.x + indent, rect.y + EditorGUIUtility.singleLineHeight + spacing, width, EditorGUIUtility.singleLineHeight);
+            //            var destinationRect = typeRect.AddY(EditorGUIUtility.singleLineHeight + spacing);
+            //            var transitionInRect = destinationRect.AddY(connectionClosed ? 0 : EditorGUIUtility.singleLineHeight + spacing);
+            //            var transitionOutRect = transitionInRect.AddY(EditorGUIUtility.singleLineHeight + spacing);
+
+            //            // Draw the connection type, transition in, and transition out properties
+            //            EditorGUI.PropertyField(typeRect, type);
+            //            EditorGUI.PropertyField(transitionInRect, transitionIn);
+            //            EditorGUI.PropertyField(transitionOutRect, transitionOut);
+
+            //            // If the connection is closed, do not allow editing of the destination and endpoint properties
+            //            if (!connectionClosed) EditorGUI.PropertyField(destinationRect, destination);
+
+            //            #region Connection Action Buttons
+
+            //            // Create rects for the buttons, positioned to the right of the property fields
+            //            var buttonRect = new Rect(rect.x + indent + width + spacing, rect.y + EditorGUIUtility.singleLineHeight + spacing, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+            //            // Draw a button to select the destination area for the connection, which will highlight the area in the World Traveler window
+            //            if (GUI.Button(buttonRect, _selectContent, selectStyle)) SelectAreaHandle(AreaHandles.IndexOf(connection.destination.Area));
+
+            //            // Move the buttonRect down for the next button
+            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
+
+            //            // Display buttons to set a two-way connection
+            //            var refreshContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Sync")))
+            //            {
+            //                tooltip = "Set Two-Way Connection"
+            //            };
+
+            //            // Draw a button to set the connection to a two-way connection, which will sync the endpoint link
+            //            if (GUI.Button(buttonRect, refreshContent, buttonStyle))
+            //            {
+            //                // Sync the endpoint link to set the connection to a two-way connection
+            //                connection.SyncEndpointLink();
+
+            //                // Apply the modified properties to the serialized object
+            //                element.ApplyModifiedProperties();
+            //            }
+
+            //            // Move the buttonRect down for the next button
+            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
+
+            //            // Get the GUIContent for the close button and set its tooltip
+            //            var closeSingleContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("OneWay")))
+            //            {
+            //                tooltip = "Set Endpoint to Closed"
+            //            };
+
+            //            // Draw a button to set the endpoint to closed, which will set the connection type to closed 
+            //            if (GUI.Button(buttonRect, closeSingleContent, buttonStyle))
+            //            {
+            //                // Get the endpoint connection for the current connection
+            //                var endpointConnection = connection.GetEndpoint();
+
+            //                // Set the connection type to closed, which will prevent the connection from being used
+            //                endpointConnection.SetConnectionType(ConnectionType.Closed);
+
+            //                // Apply the modified properties to the serialized object for the endpoint connection
+            //                var endpointElement = new SerializedObject(endpointConnection);
+
+            //                // Apply the modified properties to the serialized object
+            //                endpointElement.ApplyModifiedProperties();
+            //            }
+
+            //            // Move the buttonRect down for the next button
+            //            buttonRect.y += EditorGUIUtility.singleLineHeight + spacing;
+
+            //            // Get the GUIContent for the refresh button and set its tooltip
+            //            var refreshSingleContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Refresh")))
+            //            {
+            //                tooltip = "Refresh Connection"
+            //            };
+
+            //            // Draw a button to refresh the connection, which will update the destination and endpoint properties
+            //            if (GUI.Button(buttonRect, refreshSingleContent, buttonStyle))
+            //            {
+            //                // Refresh the connection to update the destination and endpoint properties
+            //                connection.Refresh();
+
+            //                // Apply the modified properties to the serialized object
+            //                element.ApplyModifiedProperties();
+            //            }
+
+            //            // If the connection is closed but still has a destination or endpoint, display a warning message
+            //            if (connectionClosed && (connection.HasDestination() || connection.HasEndpoint()))
+            //            {
+            //                // Create strings to determine if the connection has a destination or endpoint for the warning message
+            //                string hasDestination = connection.HasDestination() ? "has a destination" : string.Empty;
+            //                string hasEndpoint = connection.HasEndpoint() ? "has a endpoint" : string.Empty;
+            //                string and = (connection.HasDestination() && connection.HasEndpoint()) ? " and " : string.Empty;
+            //                string isPlural = (connection.HasDestination() && connection.HasEndpoint()) ? "them" : "it";
+
+            //                // Create a rect for the warning message, positioned below the property fields and buttons
+            //                var warningRect = new Rect(rect.x + indent, rect.y + (EditorGUIUtility.singleLineHeight + spacing) * 4, width, EditorGUIUtility.singleLineHeight * 2);
+
+            //                // Display a warning message if the connection is closed
+            //                EditorGUI.HelpBox(warningRect, $"This connection is closed but {hasDestination}{and}{hasEndpoint}.\nPlease clear {isPlural} to avoid issues with unwanted loading.", MessageType.Warning);
+
+            //                // Create a rect for the clear button, positioned below the warning message
+            //                var clearButtonRect = new Rect(rect.x + indent, warningRect.y + warningRect.height + spacing, width, EditorGUIUtility.singleLineHeight);
+
+            //                // Display a button to clear the destination
+            //                if (GUI.Button(clearButtonRect, "Clear Destination"))
+            //                {
+            //                    // Clear the destination in the connection
+            //                    connection.destination = ConnectionReference.None;
+
+            //                    // Refresh the connection to update the destination and endpoint properties
+            //                    connection.Refresh();
+
+            //                    // Apply the modified properties to the serialized object
+            //                    element.ApplyModifiedProperties();
+            //                }
+            //            }
+
+            //            #endregion
+            //        }
+
+            //        #endregion
+
+            //        // Apply the modified properties to the serialized object
+            //        element.ApplyModifiedProperties();
+            //    }
+            //};
+
+            //// Apply the modified properties to the serialized object
+            //serializedObject.ApplyModifiedProperties();
+        }
 
         private bool Foldout(string label, bool foldout)
         {
