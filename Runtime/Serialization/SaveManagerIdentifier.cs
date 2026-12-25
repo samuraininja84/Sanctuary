@@ -118,6 +118,24 @@ namespace Sanctuary.Serialization
             return this;
         }
 
+        public bool Contains(Object source) => _sources != null && _sources.Contains(source);
+
+        public bool ContainsAny(IEnumerable<Object> sources)
+        {
+            if (_sources == null || _sources.Count == 0) return false;
+            if (sources == null || sources.Empty()) return false;
+            foreach (var source in sources) if (_sources.Contains(source)) return true;
+            return false;
+        }
+
+        public bool ContainsAll(IEnumerable<Object> sources)
+        {
+            if (_sources == null || _sources.Count == 0) return false;
+            if (sources == null || sources.Empty()) return false;
+            foreach (var source in sources) if (!_sources.Contains(source)) return false;
+            return true;
+        }
+
         public bool Matches(string id) => _identifierType switch
         {
             IdentifierType.Prefix => id.StartsWith(_identifier, StringComparison.OrdinalIgnoreCase),
@@ -139,6 +157,8 @@ namespace Sanctuary.Serialization
         public static bool operator ==(SaveManagerIdentifier left, SaveManagerIdentifier right) => left.Equals(right);
 
         public static bool operator !=(SaveManagerIdentifier left, SaveManagerIdentifier right) => !left.Equals(right);
+
+        public override string ToString() => "Identifier: " + _identifier + " (" + _identifierType.ToString() + ")" + " | " + "Sources: " + (_sources != null ? _sources.Count : 0);
 
         /// <summary>
         /// Specifies how an identifier is matched.
@@ -179,5 +199,7 @@ namespace Sanctuary.Serialization
         public static HashSet<Object> ToHashset(this Object obj) => obj != null ? new HashSet<Object> { obj } : new();
 
         public static HashSet<Object> ToHashset(this IEnumerable<Object> objects) => objects != null ? new HashSet<Object>(objects) : new();
+
+        public static bool Empty<T>(this IEnumerable<T> objects) => objects == null || !objects.GetEnumerator().MoveNext();
     }
 }
