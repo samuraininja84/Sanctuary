@@ -11,8 +11,8 @@ namespace Sanctuary.Editor.Tests
 	/// </summary>
 	public class VersionDefineTests
 	{
+		[TestCase("Sanctuary")]
 		[TestCase("Sanctuary.CloudSave")]
-		[TestCase("Sanctuary.Runtime")]
 		public void CloudSaveGate_RequiresTheVersionWithPlayerFiles(string assembly)
 		{
 			// CloudSaveStorage calls CloudSaveService.Instance.Files.Player (SaveAsync with a Stream among
