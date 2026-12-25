@@ -1,5 +1,6 @@
 ﻿using System;
-using static Sanctuary.Serialization.SaveManagerIdentifier;
+using System.Collections.Generic;
+using Object = UnityEngine.Object;
 
 namespace Sanctuary.Serialization
 {
@@ -8,29 +9,121 @@ namespace Sanctuary.Serialization
         private readonly SaveManager _manager;
         private readonly string _identifier;
         private readonly IdentifierType _identifierType;
+        private readonly HashSet<Object> _sources;
 
+        /// <summary>
+        /// The SaveManager associated with this identifier.
+        /// </summary>
         public SaveManager Manager => _manager;
 
+        /// <summary>
+        /// The identifier used to match save slots and find the appropriate SaveManager for saving and loading data.
+        /// This can be a prefix, suffix, substring, exact match, or regex pattern depending on the IdentifierType.
+        /// </summary>
         public string Identifier => _identifier;
 
+        /// <summary>
+        /// The type of identifier used to match save slots. 
+        /// This can be used to determine how the identifier is compared against save slot IDs when saving or loading data.
+        /// </summary>
         public IdentifierType Type => _identifierType;
+
+        /// <summary>
+        /// The sources associated with this SaveManagerIdentifier. 
+        /// These sources can be used to determine which objects are related to this identifier, and can be used for filtering or other purposes.
+        /// Can be null if the SaveManagerIdentifier was created without any sources.
+        /// </summary>
+        public HashSet<Object> Sources => _sources;
 
         public bool Initialized => _manager != null && !string.IsNullOrEmpty(_identifier);
 
-        public static SaveManagerIdentifier Prefix(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Prefix);
-        public static SaveManagerIdentifier Suffix(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Suffix);
-        public static SaveManagerIdentifier Contains(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Contains);
-        public static SaveManagerIdentifier Pattern(SaveManager manager, string identifier) => new(manager, identifier, IdentifierType.Pattern);
+        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, Object source = null) => new(manager, identifier, identifierType, source.ToHashset());
 
-        public static SaveManagerIdentifier Create(string identifier, IdentifierType identifierType, SaveManager manager) => new(manager, identifier, identifierType);
+        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, IEnumerable<Object> sources) => new(manager, identifier, identifierType, sources.ToHashset());
 
-        private SaveManagerIdentifier(SaveManager manager, string identifier, IdentifierType identifierType) => (_manager, _identifier, _identifierType) = (manager, identifier, identifierType);
+        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, IEnumerable<Object> sources) => (_manager, _identifier, _identifierType, _sources) = (manager, id, type, sources.ToHashset() ?? new HashSet<Object>());
+
+        public SaveManagerIdentifier AddSource(Object source)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be added to this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot add a source to a ShardStoreSource that was created without a source list.");
+
+            // Add the source to the list of sources associated with this ShardStoreSource
+            _sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public SaveManagerIdentifier AddSources(IEnumerable<Object> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be added to this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot add sources to a ShardStoreSource that was created without a source list.");
+
+            // Add the sources to the list of sources associated with this ShardStoreSource
+            foreach (var source in sources) _sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public SaveManagerIdentifier RemoveSource(Object source)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot remove a source from a ShardStoreSource that was created without a source list.");
+
+            // Remove the source from the list of sources associated with this ShardStoreSource
+            _sources.Remove(source);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public SaveManagerIdentifier RemoveSources(IEnumerable<Object> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot remove sources from a ShardStoreSource that was created without a source list.");
+
+            // Remove the sources from the list of sources associated with this ShardStoreSource
+            foreach (var source in sources) _sources.Remove(source);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public SaveManagerIdentifier ReplaceSources(IEnumerable<Object> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be replaced in this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot replace sources in a ShardStoreSource that was created without a source list.");
+
+            // Clear the existing sources and add the new sources to the list of sources associated with this ShardStoreSource
+            _sources.Clear();
+
+            // Add the new sources to the list of sources associated with this ShardStoreSource
+            foreach (var source in sources) _sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public SaveManagerIdentifier ClearSources()
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be cleared from this ShardStoreSource
+            if (_sources == null) throw new InvalidOperationException("Cannot clear sources from a ShardStoreSource that was created without a source list.");
+
+            // Clear the list of sources associated with this ShardStoreSource
+            _sources.Clear();
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
 
         public bool Matches(string id) => _identifierType switch
         {
             IdentifierType.Prefix => id.StartsWith(_identifier, StringComparison.OrdinalIgnoreCase),
             IdentifierType.Suffix => id.EndsWith(_identifier, StringComparison.OrdinalIgnoreCase),
             IdentifierType.Contains => id.Contains(_identifier, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Exact => string.Equals(id, _identifier, StringComparison.OrdinalIgnoreCase),
             IdentifierType.Pattern => System.Text.RegularExpressions.Regex.IsMatch(id, _identifier),
             _ => throw new ArgumentOutOfRangeException()
         };
@@ -69,10 +162,22 @@ namespace Sanctuary.Serialization
             /// </summary>
             Contains,
             /// <summary>
+            /// Checks if the identifier exactly matches the save slot ID.
+            /// Compares OrdinalIgnoreCase and checks if the identifier matches the entire save slot ID.
+            /// </summary>
+            Exact,
+            /// <summary>
             /// Identifier is treated as a regular expression pattern. 
             /// The identifier will be matched against the save slot ID using regex matching.
             /// </summary>
             Pattern
         }
+    }
+
+    public static class SaveManagerIdentifierExtensions
+    {
+        public static HashSet<Object> ToHashset(this Object obj) => obj != null ? new HashSet<Object> { obj } : new();
+
+        public static HashSet<Object> ToHashset(this IEnumerable<Object> objects) => objects != null ? new HashSet<Object>(objects) : new();
     }
 }

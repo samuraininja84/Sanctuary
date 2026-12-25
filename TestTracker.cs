@@ -28,16 +28,19 @@ public class TestTracker : MonoBehaviour
 
     private void OnValidate() => UpdateSource();
 
+    private void OnDestroy() => Dispose();
+
     private void UpdateSource()
     {
+        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
+        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
+
         // Create a save manager for the default path
-        if (!identifier.Initialized) identifier = SaveManagerIdentifier.Prefix(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier);
+        if (!identifier.Initialized) identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
+        else identifier.ReplaceSources(trackedObjects);
 
         // Unregister the current manager and store source from the SaveManagement registry
         SaveManagement.Unregister(identifier);
-
-        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
-        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
 
         // Create a test shard with some sample data
         var shards = new List<PlayerShard>();
@@ -53,7 +56,7 @@ public class TestTracker : MonoBehaviour
         });
 
         // Create a store source for the test slot
-        storeSource = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, trackedObjects).AddShards(shards);
+        storeSource = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex).AddShards(shards);
 
         // Update the registry with the new store source for the manager
         SaveManagement.Register(identifier, storeSource);

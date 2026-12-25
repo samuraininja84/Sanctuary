@@ -1113,11 +1113,14 @@ namespace Sanctuary.Editor.Core
                     // Get the manager associated with the save store
                     var manager = id.Manager;
 
+                    // Get the sources associated with the save store
+                    var sources = id.Sources;
+
                     // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
-                    string managerName = store.Name + " (" + id.GetType().Name + ")";
+                    string managerName = store.Name + " (" + manager.GetType().Name + ")" + " | " + "Source Count: " + sources.Count;
 
                     // Draw a foldout for the list of save stores associated with the current manager
-                    managerFoldouts[manager] = EditorGUILayout.Foldout(managerFoldouts[manager], managerName, true);
+                    managerFoldouts[manager] = Foldout(managerName, managerFoldouts[manager]);
 
                     // Indent the foldout for better readability
                     EditorGUI.indentLevel++;
@@ -1125,18 +1128,40 @@ namespace Sanctuary.Editor.Core
                     // If the foldout is expanded and there are save stores associated with the manager, display the list of save stores
                     if (managerFoldouts[manager])
                     {
+                        // Initialize an index variable to keep track of the current save store being displayed
+                        int index = 0;
+
                         // Iterate through the sources of the save store and display them
-                        foreach (var source in store.Sources)
+                        foreach (var source in sources)
                         {
                             // Create a string that combines the source object's name (if it exists) and the type of the save store for display
                             string sourceName = source != null ? source.name : store.GetType().Name;
 
                             // If the store name doesn't match the search string, skip displaying it
-                            if (!string.IsNullOrEmpty(searchString) && !sourceName.ToLower().Contains(searchString.ToLower())) continue;
+                            if (!string.IsNullOrEmpty(searchString) && !sourceName.ToLower().Contains(searchString.ToLower()))
+                            {
+                                // Increment the index for the next save store
+                                index++;
+
+                                // Skip displaying this save store since it doesn't match the search criteria
+                                continue;
+                            }
+
+                            // Begin a horizontal layout for the save store list item
+                            EditorGUILayout.BeginHorizontal();
+
+                            // Draw a label for the index
+                            EditorGUILayout.LabelField("Element " + index, GUILayout.Width(EditorGUIUtility.labelWidth));
 
                             // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
                             if (source != null) EditorGUILayout.ObjectField(source, typeof(UnityEngine.Object), true);
                             else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
+
+                            // End the horizontal layout for the save store list item
+                            EditorGUILayout.EndHorizontal();
+
+                            // Increment the index for the next save store
+                            index++;
                         }
                     }
 
@@ -1170,6 +1195,21 @@ namespace Sanctuary.Editor.Core
         private void HorizontalLine() => EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
+
+        private bool Foldout(string label, bool foldout)
+        {
+            // Add an arrow to indicate whether the foldout is expanded or collapsed
+            var updateArrow = foldout ? "▼ " : "▶ ";
+
+            // Create a button for the list item
+            var clicked = GUILayout.Button(updateArrow + label, _listItemStyle);
+
+            // Highlight the foldout label if it is expanded
+            if (foldout) EditorGUI.DrawRect(GUILayoutUtility.GetLastRect(), new Color(1, 1, 1, 0.2f));
+
+            // Return true if the foldout state has changed (i.e., the user clicked on it)
+            return clicked != foldout;
+        }
 
         private bool ListItem<T>(T id, string label, T activeId)
         {
@@ -1407,7 +1447,7 @@ namespace Sanctuary.Editor.Core
         public static Rect StartLocationArea(bool horizontal, Vector2 split, float y, float height, float padding = 3f)
         {
             // Get the rect for the location area
-            var locationRect = new Rect(padding, y, horizontal ? split.x : split.y, height);
+            var locationRect = new Rect(padding, y, (horizontal ? split.x : split.y) - padding, height);
 
             // Create an area for the location area
             GUILayout.BeginArea(locationRect, EditorStyles.objectFieldThumb);
@@ -1429,7 +1469,7 @@ namespace Sanctuary.Editor.Core
         public static void StartDataArea(bool horizontal, Rect rect, Vector2 split, float y, float width, float height, float padding = 3f)
         {
             // Get the rect for the data section
-            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding * 2), height);
+            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding * 3), height);
 
             // Create an area for the data section
             GUILayout.BeginArea(dataRect, EditorStyles.objectFieldThumb);

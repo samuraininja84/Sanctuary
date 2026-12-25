@@ -92,30 +92,6 @@ namespace Sanctuary.Editor.Core
         }
 
         [SanctuaryToolbarButton]
-        private static void LoadButton()
-        {
-            // Create Open Saves Path Content
-            GUIContent loadContent = EditorGUIUtility.IconContent("Import");
-            loadContent.tooltip = loadOnEnter ? "Disable Load on Enter Play Mode" : "Enable Load on Enter Play Mode";
-
-            // Change GUI color based on loadOnEnter state
-            GUI.contentColor = loadOnEnter ? Color.green : Color.red;
-
-            // Draw a button to load all existing save data from disk
-            if (GUILayout.Button(loadContent, EditorStyles.toolbarButton))
-            {
-                // Switch the loadOnEnter state
-                loadOnEnter = !loadOnEnter;
-
-                // Set the EditorPrefs value for loadOnEnter
-                EditorPrefs.SetBool(loadOnEnterKey, loadOnEnter);
-            }
-
-            // Reset GUI color
-            GUI.contentColor = Color.white;
-        }
-
-        [SanctuaryToolbarButton]
         private static void SaveButton()
         {
             // Create Open Saves Path Content
@@ -133,6 +109,30 @@ namespace Sanctuary.Editor.Core
 
                 // Set the EditorPrefs value for saveOnExit
                 EditorPrefs.SetBool(saveOnExitKey, SaveProvider.saveOnExit);
+            }
+
+            // Reset GUI color
+            GUI.contentColor = Color.white;
+        }
+
+        [SanctuaryToolbarButton]
+        private static void LoadButton()
+        {
+            // Create Open Saves Path Content
+            GUIContent loadContent = EditorGUIUtility.IconContent("Import");
+            loadContent.tooltip = loadOnEnter ? "Disable Load on Enter Play Mode" : "Enable Load on Enter Play Mode";
+
+            // Change GUI color based on loadOnEnter state
+            GUI.contentColor = loadOnEnter ? Color.green : Color.red;
+
+            // Draw a button to load all existing save data from disk
+            if (GUILayout.Button(loadContent, EditorStyles.toolbarButton))
+            {
+                // Switch the loadOnEnter state
+                loadOnEnter = !loadOnEnter;
+
+                // Set the EditorPrefs value for loadOnEnter
+                EditorPrefs.SetBool(loadOnEnterKey, loadOnEnter);
             }
 
             // Reset GUI color

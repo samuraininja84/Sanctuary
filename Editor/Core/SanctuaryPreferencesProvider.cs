@@ -37,22 +37,9 @@ namespace Sanctuary.Editor.Core
 
             // Display the title and description for the Sanctuary Preferences
             GUILayout.Label("Sanctuary Preferences", EditorStyles.boldLabel);
-
-            // Load on Enter Play Mode toggle
-            bool newLoadOnEnter = EditorGUILayout.Toggle("Load on Enter Play Mode", SanctuaryEditorProcessor.loadOnEnter, GUILayout.ExpandWidth(true));
-
-            // Check if the value has changed
-            if (newLoadOnEnter != SanctuaryEditorProcessor.loadOnEnter)
-            {
-                // Update the static field in SanctuaryEditorProcessor
-                SanctuaryEditorProcessor.loadOnEnter = newLoadOnEnter;
-
-                // Save the new value to EditorPrefs
-                EditorPrefs.SetBool(SanctuaryEditorProcessor.loadOnEnterKey, newLoadOnEnter);
-            }
-
+            
             // Save on Exit Play Mode toggle
-            bool newSaveOnExit = EditorGUILayout.Toggle("Save on Exit Play Mode", SaveProvider.saveOnExit, GUILayout.ExpandWidth(true));
+            bool newSaveOnExit = DrawToggle("Save on Exit Play Mode", SaveProvider.saveOnExit, "Automatically save save data when exiting Play Mode.");
 
             // Check if the value has changed
             if (newSaveOnExit != SaveProvider.saveOnExit)
@@ -64,8 +51,21 @@ namespace Sanctuary.Editor.Core
                 EditorPrefs.SetBool(SanctuaryEditorProcessor.saveOnExitKey, newSaveOnExit);
             }
 
+            // Load on Enter Play Mode toggle
+            bool newLoadOnEnter = DrawToggle("Load on Enter Play Mode", SanctuaryEditorProcessor.loadOnEnter, "Automatically load save data when entering Play Mode.");
+
+            // Check if the value has changed
+            if (newLoadOnEnter != SanctuaryEditorProcessor.loadOnEnter)
+            {
+                // Update the static field in SanctuaryEditorProcessor
+                SanctuaryEditorProcessor.loadOnEnter = newLoadOnEnter;
+
+                // Save the new value to EditorPrefs
+                EditorPrefs.SetBool(SanctuaryEditorProcessor.loadOnEnterKey, newLoadOnEnter);
+            }
+
             // Show Location When Named toggle
-            bool newShowLocation = EditorGUILayout.Toggle("Show Location When Named", SanctuaryEditorProcessor.showLocationWhenNamed, GUILayout.ExpandWidth(true));
+            bool newShowLocation = DrawToggle("Show Location When Named", SanctuaryEditorProcessor.showLocationWhenNamed, "Show the location when it is named.");
 
             // Check if the value has changed
             if (newShowLocation != SanctuaryEditorProcessor.showLocationWhenNamed)
@@ -78,7 +78,7 @@ namespace Sanctuary.Editor.Core
             }
 
             // Filter Files toggle
-            bool newFilterFiles = EditorGUILayout.Toggle("Filter Files", SanctuaryEditorProcessor.filterFiles, GUILayout.ExpandWidth(true));
+            bool newFilterFiles = DrawToggle("Filter Files", SanctuaryEditorProcessor.filterFiles, "Filter the files displayed.");
 
             // Check if the value has changed
             if (newFilterFiles != SanctuaryEditorProcessor.filterFiles)
@@ -120,6 +120,39 @@ namespace Sanctuary.Editor.Core
 
             //// Draw a button to refresh the list of evaluated assemblies
             // if (GUILayout.Button("Refresh Evaluated Assemblies", EditorStyles.miniButton)) evaluatedAssemblies = CompletionExtensions.GetEvaluatedAssemblies().Select(assembly => assembly.GetName().Name).ToList();
+        }
+
+        private static bool DrawToggle(string label, bool value, string tooltip = null)
+        {
+            // Start a horizontal layout for the toggle button
+            EditorGUILayout.BeginHorizontal();
+
+            // Create a GUIContent with the provided label and tooltip
+            var content = new GUIContent(label, tooltip);
+
+            // Draw a label for the toggle button with the specified content
+            EditorGUILayout.LabelField(content, EditorStyles.label);
+
+            // Push the toggle button to the right side of the layout
+            GUILayout.FlexibleSpace();
+
+            // Get the size of a single line height for consistent button sizing
+            float size = EditorGUIUtility.singleLineHeight;
+
+            // Create a GUIStyle for the toggle button with fixed width and height
+            var miniButtonStyle = new GUIStyle(EditorStyles.radioButton) { fixedWidth = size, fixedHeight = size };
+
+            // Draw a toggle button with the specified content and value
+            bool result = EditorGUILayout.Toggle(value, miniButtonStyle, GUILayout.Width(size), GUILayout.Height(size));
+
+            // Add a space after the toggle button for better layout
+            GUILayout.Space(5);
+
+            // End the horizontal layout
+            EditorGUILayout.EndHorizontal();
+
+            // Return the result of the toggle button
+            return result;
         }
 
         /// <summary>
