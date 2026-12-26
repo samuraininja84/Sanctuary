@@ -5,7 +5,8 @@
         "Sanctuary",
         "Unity.Burst",
         "Unity.Mathematics",
-        "Unity.Collections"
+        "Unity.Collections",
+        "UniTask"
     ],
     "includePlatforms": [
         "Editor"

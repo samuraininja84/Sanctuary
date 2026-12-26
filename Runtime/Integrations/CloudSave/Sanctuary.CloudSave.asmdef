@@ -1,6 +1,6 @@
 {
     "name": "Sanctuary.CloudSave",
-    "rootNamespace": "",
+    "rootNamespace": "Sanctuary.CloudSave",
     "references": [
         "Sanctuary",
         "UniTask",

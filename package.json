@@ -18,9 +18,9 @@
     ],
     "version": "0.7.1",
     "unity": "2022.3",
-    "documentationUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
-    "changelogUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
-    "licensesUrl": "https://https://github.com/samuraininja84/Sanctuary/blob/main/LICENSE.md",
+    "documentationUrl": "https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
+    "changelogUrl": "https://github.com/samuraininja84/Sanctuary/blob/main/README.md",
+    "licensesUrl": "https://github.com/samuraininja84/Sanctuary/blob/main/LICENSE.md",
     "description": "A Dynamic Save System For Unity.",
     "dependencies": {
         "com.unity.collections": "2.1.4",

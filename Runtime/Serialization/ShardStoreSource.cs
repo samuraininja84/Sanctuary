@@ -1,21 +1,27 @@
 ﻿using System;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Collections.Generic;
-using Object = UnityEngine.Object;
 using IDataShard = Sanctuary.Core.IDataShard;
 using SerializableGuid = Sanctuary.Core.SerializableGuid;
+#if PERSISTENCE_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
+using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
+#else
+using TaskType = System.Threading.Tasks.Task;
+using BoolTask = System.Threading.Tasks.Task<bool>;
+using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
+#endif
 
 namespace Sanctuary.Serialization
 {
     /// <summary>
-    /// Identifies a shard slot within a shard store.
+    /// Combines a name and a ShardStore to create a unique identifier for saving and loading data.
     /// </summary>
     public readonly struct ShardStoreSource : IComparable<ShardStoreSource>, IEquatable<ShardStoreSource>
     {
         private readonly string _name;
         private readonly ShardStore _store;
-        private readonly HashSet<Object> _sources;
 
         /// <summary>
         /// The name to be used to identify the slot to save to.
@@ -27,20 +33,11 @@ namespace Sanctuary.Serialization
         /// </summary>
         public ShardStore Store => _store;
 
-        /// <summary>
-        /// The source objects that this store is associated with. 
-        /// Can be null if the store is not associated with a specific object.
-        /// </summary>
-        public HashSet<Object> Sources => _sources;
-
         #region Factory Methods
 
         public static ShardStoreSource Create(string name) => new(name);
-        public static ShardStoreSource Create(string name, Object source) => new(name, source);
-        public static ShardStoreSource Create(string name, IEnumerable<Object> sources) => new(name, sources);
+
         public static ShardStoreSource Create(string name, ShardStore store) => new(name, store);
-        public static ShardStoreSource Create(string name, ShardStore store, Object source) => new(name, store, source);
-        public static ShardStoreSource Create(string name, ShardStore store, IEnumerable<Object> sources) => new(name, store, sources);
 
         #endregion
 
@@ -50,70 +47,12 @@ namespace Sanctuary.Serialization
         {
             _name = name;
             _store = new ShardStore();
-            _sources = new();
-        }
-
-        private ShardStoreSource(string name, Object source)
-        {
-            _name = name;
-            _store = new ShardStore();
-            _sources = source != null ? source.ToHashset() : new();
-        }
-
-        public ShardStoreSource(string name, IEnumerable<Object> sources)
-        {
-            _name = name;
-            _store = new ShardStore();
-            _sources = sources != null ? sources.ToHashset() : new();
         }
 
         private ShardStoreSource(string name, ShardStore store)
         {
             _name = name;
             _store = store ?? new ShardStore();
-            _sources = new();
-        }
-
-        private ShardStoreSource(string name, ShardStore store, Object source)
-        {
-            _name = name;
-            _store = store ?? new ShardStore();
-            _sources = source != null ? source.ToHashset() : new();
-        }
-
-        private ShardStoreSource(string name, ShardStore store, IEnumerable<Object> sources)
-        {
-            _name = name;
-            _store = store ?? new ShardStore();
-            _sources = sources != null ? sources.ToHashset() : new();
-        }
-
-        #endregion
-
-        #region Source Management
-
-        public ShardStoreSource AddSource(Object source)
-        {
-            // If the source list is null, throw an exception to indicate that sources cannot be added to this ShardStoreSource
-            if (_sources == null) throw new InvalidOperationException("Cannot add a source to a ShardStoreSource that was created without a source list.");
-
-            // Add the source to the list of sources associated with this ShardStoreSource
-            _sources.Add(source);
-
-            // Return the current instance to allow for method chaining
-            return this;
-        }
-
-        public ShardStoreSource RemoveSource(Object source)
-        {
-            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ShardStoreSource
-            if (_sources == null) throw new InvalidOperationException("Cannot remove a source from a ShardStoreSource that was created without a source list.");
-
-            // Remove the source from the list of sources associated with this ShardStoreSource
-            _sources.Remove(source);
-
-            // Return the current instance to allow for method chaining
-            return this;
         }
 
         #endregion
@@ -225,60 +164,55 @@ namespace Sanctuary.Serialization
 
         public int CompareTo(ShardStoreSource other) => GetHashCode().CompareTo(other.GetHashCode());
 
-        public (string name, ShardStore store, HashSet<Object> sources) Deconstruct() => (_name, _store, _sources);
+        public (string name, ShardStore store) Deconstruct() => (_name, _store);
 
         public override bool Equals(object obj) => obj is ShardStoreSource other && Equals(other);
 
         public bool Equals(ShardStoreSource other)
         {
             if (other._name != _name) return false;
-            if (other._sources != _sources) return false;
             if (!other._store.Equals(_store)) return false;
             return true;
         }
 
-        public override int GetHashCode() => HashCode.Combine(_name, _sources, _store);
+        public override int GetHashCode() => HashCode.Combine(_name, _store);
 
         public static bool operator ==(ShardStoreSource left, ShardStoreSource right) => left.Equals(right);
 
         public static bool operator !=(ShardStoreSource left, ShardStoreSource right) => !left.Equals(right);
 
-        public override string ToString() => $"ShardStoreSource(Name: {_name}, Sources: {_sources}, Store: {_store})";
+        public override string ToString() => $"ShardStoreSource(Name: {_name}, Store: {_store})";
 
         #endregion
     }
 
     public static class ShardStoreSourceExtensions
     {
-        public static HashSet<Object> ToHashset(this Object obj) => obj != null ? new HashSet<Object> { obj } : new();
-
-        public static HashSet<Object> ToHashset(this IEnumerable<Object> objects) => objects != null ? new HashSet<Object>(objects) : new();
-
-        public static async Task SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.SaveAsync(source.Name, source.Store, token);
             SaveManagement.OnSaveCompleted.Invoke();
         }
 
-        public static async Task LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        public static async TaskType LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.LoadAsync(source.Name, token);
             SaveManagement.OnLoadCompleted.Invoke();
         }
 
-        public static async Task<ShardStore> LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        public static async ShardStoreTask LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             var shardStore = (await manager.LoadAsync(source.Name, token)).AsShardStore();
             SaveManagement.OnLoadCompleted.Invoke();
             return shardStore;
         }
 
-        public static async Task DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        public static async TaskType DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.DeleteAsync(source.Name, token);
             SaveManagement.OnDeleteCompleted.Invoke();
         }
 
-        public static async Task<bool> ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.ExistsAsync(source.Name, token);
+        public static async BoolTask ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.ExistsAsync(source.Name, token);
     }
 }

@@ -2,16 +2,27 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
+using UnityEditorInternal;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
 using Sanctuary.Serialization;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
+#if PERSISTENCE_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
+using SaveSlotHeaderTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveSlotHeader>;
+using SaveSlotInfoListTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.List<Sanctuary.SaveSlotInfo>>;
+#else
+using TaskType = System.Threading.Tasks.Task;
+using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
+using SaveSlotHeaderTask = System.Threading.Tasks.Task<Sanctuary.SaveSlotHeader>;
+using SaveSlotInfoListTask = System.Threading.Tasks.Task<System.Collections.Generic.List<Sanctuary.SaveSlotInfo>>;
+#endif
 
 namespace Sanctuary.Editor.Core
 {
@@ -32,13 +43,10 @@ namespace Sanctuary.Editor.Core
         #region Save Management Variables
 
         // Registered saves
-        [NonSerialized] private ShardStore _selectedShard;
+        [NonSerialized] private ShardStore _selectedStore;
         [NonSerialized] private SaveSlotHeader _selectedHeader;
         [NonSerialized] private List<SaveSlotInfo> _slots;
         [NonSerialized] private List<SerializableGuid> _identifiers;
-
-        // Registered stores
-        [NonSerialized] private readonly Dictionary<SaveManager, bool> managerFoldouts = new();
 
         // Data caches
         [NonSerialized] private readonly Dictionary<string, string> _chunkNames = new();
@@ -47,16 +55,20 @@ namespace Sanctuary.Editor.Core
 
         #region GUI Variables
 
+        // Reorderable list for the store tracker section
+        [NonSerialized] private ReorderableList trackerList, shardsList = null;
+        [NonSerialized] private readonly Dictionary<SaveManager, bool> foldouts = new();
+
         // Search string for filtering locations
         private string searchString = string.Empty;
 
         // Save slot data
         private Vector2 _slotsScrollPos = Vector2.zero;
         private bool showingSaveSlotOptions;
-        private string selectedSlotId;
+        private string _selectedSlotId;
 
         // Current selections
-        private string _currentChunk;
+        private string _currentShards;
         private string _currentLocation;
         private int _selectedSectionIndex;
 
@@ -85,11 +97,12 @@ namespace Sanctuary.Editor.Core
 
         #region GUI Styles
 
+        private GUIStyle _emptyStateStyle;
         private GUIStyle _sectionStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _listItemStyle;
         private GUIStyle _toolButtonStyle;
-        private GUIStyle _saveSlotStyle;
+        private GUIStyle _saveSlotStyle, _expandedSaveSlotStyle;
         private GUIStyle _miniButtonStyle;
 
         #endregion
@@ -207,24 +220,19 @@ namespace Sanctuary.Editor.Core
                 // Refresh the list of save slots from the default path
                 _slots = await RefreshSlots(DefaultPath);
 
-                // If the currently selected slot is no longer in the refreshed list, clear the selection
-                if (_slots == null || !_slots.Any(s => s.Slot == selectedSlotId))
+                // If the currently selected slot is no longer in the refreshed list, clear the selection, otherwise, reload the selected header and shard store for the selected slot
+                if (_slots == null || !_slots.Any(s => s.Slot == _selectedSlotId))
                 {
-                    selectedSlotId = null;
-                    _selectedShard = null;
+                    _selectedSlotId = null;
+                    _selectedStore = null;
                     _identifiers = null;
-                    _currentChunk = null;
+                    _currentShards = null;
                     _currentLocation = null;
                 }
                 else
                 {
-                    // If the selected slot is still valid, reload its shard store
-                    _selectedShard = await LoadCurrentShardStore(selectedSlotId, DefaultPath);
-                    _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
-
-                    // Clear the current chunk and location when the slot changes
-                    _currentChunk = null;
-                    _currentLocation = null;
+                    // Retrieve the save slot information for the currently selected slot to ensure that the displayed information is up-to-date
+                    await RetrieveSaveSlotInformation();
                 }
             }
             finally
@@ -261,6 +269,110 @@ namespace Sanctuary.Editor.Core
 
             // End the area for the actions section
             GUILayout.EndArea();
+        }
+
+        private void DrawSaveSlots(List<SaveSlotInfo> slots)
+        {
+            // Draw a save slot button for the current save slot
+            GUILayout.Box("Save Slots", _sectionStyle);
+
+            // Start a scroll view for the save slots if there are more than the minimum save slots
+            _slotsScrollPos = GUILayout.BeginScrollView(_slotsScrollPos);
+
+            // Disable GUI if there are no existing saves
+            GUI.enabled = HasSaves;
+
+            // If there are no save slots, display a help box indicating that no save slots were found
+            if (slots == null || slots.Count == 0)
+            {
+                // Show the help box indicating no save slots found
+                EditorGUILayout.HelpBox("No save slots found. Please create a new save slot or load existing data.", MessageType.Info);
+            }
+            else
+            {
+                // Draw the save slots
+                foreach (var info in slots)
+                {
+                    // Draw the save slot button for the current save slot
+                    if (_selectedSlotId == info.Slot)
+                    {
+                        // Draw the save slot button for the current save slot with the selected header
+                        DrawSaveSlot(info, _selectedHeader);
+                    }
+                    else
+                    {
+                        // Draw the save slot button for the current save slot
+                        DrawSaveSlot(info);
+                    }
+
+                    // Get the slot ID for the current save slot
+                    var slotID = info.Slot;
+
+                    // If this save slot is selected, draw the save slot options
+                    if (_selectedSlotId == slotID)
+                    {
+                        // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
+                        if (TryGetSlotInfo(slotID, out var manager, out var store))
+                        {
+                            // Draw the save slot options for the selected save slot
+                            DrawSaveSlotOptions(manager, slotID, store);
+                        }
+                        else
+                        {
+                            // Show the help box indicating that the save slot could not be found
+                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
+                        }
+                    }
+                }
+            }
+
+            // End the scroll view if there are more than the minimum save slots
+            GUILayout.EndScrollView();
+
+            // Re-enable GUI
+            GUI.enabled = true;
+        }
+
+        private async void DrawSaveSlot(SaveSlotInfo info)
+        {
+            // Combine the info into a string
+            string combinedInfo = SaveSlotDrawerHelper.CompileSlotInfo(info.Slot, info.ModifiedUtc, info.TotalBytes, info.KeyCount);
+
+            // Draw the button
+            if (GUILayout.Button(combinedInfo, _saveSlotStyle)) await HandleSelection(info);
+        }
+
+        private async void DrawSaveSlot(SaveSlotInfo info, SaveSlotHeader header)
+        {          
+            // Combine the info into a string
+            string combinedInfo = SaveSlotDrawerHelper.CompileAllInfo(info.Slot, header.WrittenUtc, info.ModifiedUtc, 0, info.TotalBytes, info.KeyCount, header.FormatVersion);
+
+            // Draw the button
+            if (GUILayout.Button(combinedInfo, _saveSlotStyle)) await HandleSelection(info);
+        }
+
+        private async TaskType HandleSelection(SaveSlotInfo info)
+        {
+            // Toggle the save slot options
+            if (_selectedSlotId == info.Slot)
+            {
+                // Toggle the save slot options if selecting the same slot
+                showingSaveSlotOptions = !showingSaveSlotOptions;
+            }
+            else
+            {
+                // Set the current save slot ID to this slot's ID
+                _selectedSlotId = info.Slot;
+
+                // Show the save slot options when selecting a new slot
+                showingSaveSlotOptions = true;
+
+                // Scroll to the top of the shards scroll view when selecting a new slot
+                _shardsScrollPos.y = 0f;
+
+                // Retrieve the save slot information for the newly selected slot
+                await RetrieveSaveSlotInformation();
+            }
         }
 
         private void DrawSaveSlotActions()
@@ -330,144 +442,7 @@ namespace Sanctuary.Editor.Core
             GUI.contentColor = Color.white;
         }
 
-        private static void DrawDynamicToolbar()
-        {
-            // Begin the horizontal toolbar layout
-            GUILayout.BeginHorizontal(EditorStyles.toolbar);
-
-            // Add some space at the start of the toolbar
-            GUILayout.FlexibleSpace();
-
-            // Invoke the registered toolbar button method
-            OnDrawToolbar.Invoke();
-
-            // Add some space at the end of the toolbar
-            GUILayout.Space(4);
-
-            // End the horizontal toolbar layout
-            GUILayout.EndHorizontal();
-        }
-
-        #region Save Slot Methods
-
-        private void DrawSaveSlots(List<SaveSlotInfo> slots)
-        {
-            // Start a scroll view for the save slots if there are more than the minimum save slots
-            _slotsScrollPos = GUILayout.BeginScrollView(_slotsScrollPos);
-
-            // Draw a save slot button for the current save slot
-            GUILayout.Box("Save Slots", _sectionStyle);
-
-            // Disable GUI if there are no existing saves
-            GUI.enabled = HasSaves;
-
-            // If there are no save slots, display a help box indicating that no save slots were found
-            if (slots == null || slots.Count == 0)
-            {
-                // Show the help box indicating no save slots found
-                EditorGUILayout.HelpBox("No save slots found. Please create a new save slot or load existing data.", MessageType.Info);
-            }
-            else
-            {
-                // Draw the save slots
-                foreach (var info in slots)
-                {
-                    // Get the slot ID for the current save slot
-                    string slotID = info.Slot;
-
-                    // Draw the save slot button for the current save slot
-                    DrawSaveSlot(info, slotID);
-
-                    // If this save slot is selected, draw the save slot options
-                    if (selectedSlotId == slotID)
-                    {
-                        // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
-                        if (TryGetSlotInfo(slotID, out var manager, out var store))
-                        {
-                            // Draw the save slot options for the selected save slot
-                            DrawSaveSlotOptions(manager, slotID, store);
-                        }
-                        else
-                        {
-                            // Show the help box indicating that the save slot could not be found
-                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
-                        }
-                    }
-                }
-            }
-
-            // End the scroll view if there are more than the minimum save slots
-            GUILayout.EndScrollView();
-
-            // Re-enable GUI
-            GUI.enabled = true;
-        }
-
-        private async void DrawSaveSlot(SaveSlotInfo info, string id)
-        {
-            // Combine the info into a string
-            string combinedInfo = SaveSlotDrawerHelper.CompileSlotInfo(info.Slot, info.ModifiedUtc, info.TotalBytes, info.KeyCount);
-
-            // Draw the button
-            if (GUILayout.Button(combinedInfo, _saveSlotStyle))
-            {
-                // Toggle the save slot options
-                if (selectedSlotId == id)
-                {
-                    // Toggle the save slot options if selecting the same slot
-                    showingSaveSlotOptions = !showingSaveSlotOptions;
-                }
-                else
-                {
-                    // Set the current save slot ID to this slot's ID
-                    selectedSlotId = id;
-
-                    // Show the save slot options when selecting a new slot
-                    showingSaveSlotOptions = true;
-
-                    // Scroll to the top of the shards scroll view when selecting a new slot
-                    _shardsScrollPos.y = 0f;
-                }
-
-                // Load the selected shard store for the selected slot
-                _selectedShard = await LoadCurrentShardStore(selectedSlotId, DefaultPath);
-
-                // Get the identifiers for the selected shard store
-                _identifiers = _selectedShard?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
-
-                // Clear the current chunk and location when the slot changes
-                _currentChunk = null;
-                _currentLocation = null;
-            }
-        }
-
-        // Need to decide if I need the extra information or not
-        private void DrawSaveSlot(SaveSlotHeader header, SaveSlotInfo info)
-        {          
-            // Combine the info into a string
-            string combinedInfo = SaveSlotDrawerHelper.CompileAllInfo(info.Slot, header.WrittenUtc, info.ModifiedUtc, 0, info.TotalBytes, info.KeyCount, header.FormatVersion);
-
-            // Draw the button
-            if (GUILayout.Button(combinedInfo, _saveSlotStyle))
-            {
-                // Toggle the save slot options
-                if (selectedSlotId == info.Slot)
-                {
-                    // Toggle the save slot options if selecting the same slot
-                    showingSaveSlotOptions = !showingSaveSlotOptions;
-                }
-                else
-                {
-                    // Set the current save slot ID to this slot's ID
-                    selectedSlotId = info.Slot;
-
-                    // Show the save slot options when selecting a new slot
-                    showingSaveSlotOptions = true;
-                }
-            }
-        }
-
-        private async void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
+        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -503,74 +478,20 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.EndHorizontal();
         }
 
-        #endregion
-
-        #region Helper Methods
-
-        // Create a new save (To be implemented: Add support for custom paths)
-        public void Create()
+        private static void DrawDynamicToolbar()
         {
-            //// Open create new save window
-            //CreateSaveDataWindow.Show(saveManagers);
+            // Begin the horizontal toolbar layout
+            GUILayout.BeginHorizontal(EditorStyles.toolbar);
 
-            // Log that the Create method was called and that this operation is not yet implemented
-            Debug.LogError("Create called. This operation is not yet implemented.");
+            // Add some space at the start of the toolbar
+            GUILayout.FlexibleSpace();
+
+            // Invoke the registered toolbar button method
+            OnDrawToolbar.Invoke();
+
+            // End the horizontal toolbar layout
+            GUILayout.EndHorizontal();
         }
-
-        private async void Save(SaveManager manager, string id, ShardStore store)
-        {
-            if (manager == null) return;
-            await manager.SaveAsync(id, store);
-            Refresh();
-        }
-
-        private async void Load(SaveManager manager, string id)
-        {
-            if (manager == null) return;
-            await manager.LoadAsync(id);
-            Repaint();
-        }
-
-        private async void Delete(SaveManager manager, string id)
-        {
-            if (manager == null) return;
-            await manager.DeleteAsync(id);
-            Refresh();
-        }
-
-        // Delete all saves in the default path (To be implemented: Add support for custom paths)
-        public async void DeleteAll()
-        {
-            Debug.LogError("DeleteAll called. This operation is not yet implemented.");
-        }
-
-        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
-        {
-            var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
-            manager = key != null ? key.Manager : null;
-            store = manager != null ? Registry[key].Store : null;
-            return manager != null && store != null;
-        }
-
-        private async Task<ShardStore> LoadCurrentShardStore(string slotName, string path, string extension = DefaultExtension)
-        {
-            return await new SaveManagerBuilder()
-            .WithSerializer(new UnityJsonSerializer(true))
-            .WithLayout(new SingleFileSaveLayout(new FileStorage(path, extension)))
-            .Build().LoadAsStoreAsync(slotName);
-        }
-
-        private async Task<List<SaveSlotInfo>> RefreshSlots(string path, string extension = DefaultExtension)
-        {
-            var storage = new FileStorage(path, extension);
-            var layout = new SingleFileSaveLayout(storage);
-            var browser = new SaveSlotBrowser(storage, layout);
-            var slots = new List<SaveSlotInfo>();
-            await browser.PopulateAsync(slots);
-            return slots;
-        }
-
-        #endregion
 
         #endregion
 
@@ -604,15 +525,8 @@ namespace Sanctuary.Editor.Core
             // Handle the empty state when no saves are found
             if (!HasSaves)
             {
-                // Define a style for the empty state message
-                var emptyStateStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    stretchHeight = true
-                };
-
                 // Display a message when no saves are found
-                GUILayout.Box("No existing save managers found.\nOnce created, they'll appear in this window.", emptyStateStyle);
+                GUILayout.Box("No existing save managers found.\nOnce created, they'll appear in this window.", _emptyStateStyle);
             }
             else
             {
@@ -620,20 +534,14 @@ namespace Sanctuary.Editor.Core
                 if (EditorGUI.EndChangeCheck())
                 {
                     // Clear cached formatted data when switching saves
-                    _currentChunk = null;
+                    _currentShards = null;
 
                     // Reset the current location when the chunk changes
                     _currentLocation = null;
                 }
 
-                //// Get the composite save data
-                // SaveData composite = ISaveDataExtensions.Combine(new SaveData(), saveManagers.Select(s => s.Data));
-
-                // Determine the save data to display based on filtering
-                //ISaveData data = null; // FilterFiles ? currentManager.Data : composite;
-
                 // Get the save data for the selected slot
-                ShardStore data = _selectedShard;
+                ShardStore data = _selectedStore;
 
                 // Check if the current save data is null
                 if (data == null)
@@ -822,7 +730,7 @@ namespace Sanctuary.Editor.Core
                 var id = shard.Identifier.ToString();
 
                 // Set the first chunk as the current chunk if none is selected
-                _currentChunk ??= id;
+                _currentShards ??= id;
 
                 // Try to get the chunk name from the cache
                 if (!_chunkNames.TryGetValue(id, out var chunkName))
@@ -838,13 +746,13 @@ namespace Sanctuary.Editor.Core
                 }
 
                 // Add an arrow to indicate whether the chunk is expanded or collapsed
-                string showingLocations = id == _currentChunk && showNestedLocations ? "▼ " : "▶ ";
+                string showingLocations = id == _currentShards && showNestedLocations ? "▼ " : "▶ ";
 
                 // Create a list item for each chunk, if clicked, set it as the current chunk
-                if (ListItem(id, showingLocations + chunkName, _currentChunk))
+                if (ListItem(id, showingLocations + chunkName, _currentShards))
                 {
                     // Set the clicked chunk as the current chunk
-                    _currentChunk = id;
+                    _currentShards = id;
 
                     // Reset the current location when the chunk changes
                     _currentLocation = null;
@@ -866,13 +774,19 @@ namespace Sanctuary.Editor.Core
             // Scroll the locations list based on arrow key input
             ScrollLocations();
 
+            // Draw the shards list
+            DrawShardsList(data);
+        }
+
+        private void DrawShards(ShardStore data)
+        {
             // Display the header for the chunks section
             Header("Shards");
 
             // Set up a scroll view for the chunks list
             _shardsScrollPos = EditorGUILayout.BeginScrollView(_shardsScrollPos);
 
-            // Iterate through each chunk ID in the save data
+            // Iterate through each shard in the save data
             foreach (var shard in data)
             {
                 // Get the chunk ID and name for display
@@ -882,7 +796,7 @@ namespace Sanctuary.Editor.Core
                 _currentLocation ??= id;
 
                 // Get a readable name for the location
-                var name = id; // ShowLocation ? $"{data.GetChunkName(id)}: {id}" : data.GetChunkName(id);
+                var name = !string.IsNullOrEmpty(shard.Name) ? ShowLocation ? $"{shard.Name}: {id}" : shard.Name : id;
 
                 // Filter locations based on the search string
                 if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower())) continue;
@@ -904,49 +818,98 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.EndScrollView();
         }
 
-        private void DataGUI(ShardStore data)
+        private void DrawShardsList(ShardStore data)
         {
-            // Display the header for the data section
-            Header("Data: " + _currentLocation?.ToString());
+            // If the shards list is null, create it
+            if (shardsList == null) CreateShardsList(data);
 
-            // Set up a scroll view for the data display areas
-            _dataScrollPos = EditorGUILayout.BeginScrollView(_dataScrollPos);
+            // Set up a scroll view for the chunks list
+            _shardsScrollPos = EditorGUILayout.BeginScrollView(_shardsScrollPos);
 
-            // Only display data if a location is selected
-            if (!string.IsNullOrEmpty(_currentLocation) && SerializableGuid.TryParse(_currentLocation, out var key))
-            {
-                // Try to get the data for the current location
-                if (data.TryGet(key, out var value))
-                {
-#if PERSISTENCE_HAS_NEWTONSOFT
-                    // Configure the JsonSerializerSettings for formatting and type handling
-                    Newtonsoft.Json.JsonSerializerSettings settings = new()
-                    {
-                        TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto,
-                        Formatting = Newtonsoft.Json.Formatting.Indented,
-                        NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
-                    };
+            // Draw the shards list
+            shardsList?.DoLayoutList();
 
-                    // Convert the data to a formatted JSON string for display
-                    var formatted = Newtonsoft.Json.JsonConvert.SerializeObject(value, settings);
-#else
-                    // Convert the data to a string for display
-                    var formatted = JsonUtility.ToJson(value, true);
-#endif
-
-                    // Disable editing of the text area to prevent focusing the text area and modifying the data
-                    EditorGUI.BeginDisabledGroup(true);
-
-                    // Display the formatted data in a text area
-                    EditorGUILayout.TextArea(formatted, GUILayout.ExpandHeight(true));
-
-                    // Re-enable GUI after displaying the text area
-                    EditorGUI.EndDisabledGroup();
-                }
-            }
+            // Remove a space after the list to remove the unnecessary empty space at the bottom of the list that was for the buttons
+            GUILayout.Space(-EditorGUIUtility.singleLineHeight);
 
             // End the scroll view
             EditorGUILayout.EndScrollView();
+        }
+
+        private void CreateShardsList(ShardStore data)
+        {
+            // If the store is null, return early to avoid null reference exceptions
+            var shards = new List<IDataShard>();
+
+            // Populate the shards list with the shards from the selected store
+            foreach (var shard in data) shards.Add(shard);
+
+            // Define a method to filter identifiers based on the search string
+            bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
+
+            // Create a list of identifiers for the shards, filtering out any that don't match the search string
+            shardsList = new ReorderableList(shards, typeof(IDataShard), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            {
+                // Define how the header of the list should be drawn
+                drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Shards"),
+
+                // Dynamically calculate the height of each element based on its properties
+                elementHeightCallback = index =>
+                {
+                    // Get the shard at the current index
+                    var shard = shards[index];
+
+                    // Get the identifier for the shard
+                    var id = shard.Identifier.ToString();
+
+                    // Get the name of the shard, defaulting to the identifier if no name is set
+                    var name = !string.IsNullOrEmpty(shard.Name) ? ShowLocation ? $"{shard.Name}: {id}" : shard.Name : id;
+
+                    // Skip shard names that do not match the search string, if a search string is provided
+                    if (Filtered(name)) return 0f;
+
+                    // Return the height of a single line for the element
+                    return EditorGUIUtility.singleLineHeight;
+                },
+
+                // Define how each element in the list should be drawn
+                drawElementCallback = (rect, index, isActive, isFocused) =>
+                {
+                    // Check if the index is valid and the identifiers list is not null
+                    if (_identifiers != null && index >= 0 && index < _identifiers.Count)
+                    {
+                        // Get the shard at the current index
+                        var shard = shards[index];
+
+                        // Get the identifier for the shard
+                        var id = shard.Identifier.ToString();
+
+                        // Set the first location as the current location if none is selected
+                        _currentLocation ??= id;
+
+                        // Get the name of the shard, defaulting to the identifier if no name is set
+                        var name = !string.IsNullOrEmpty(shard.Name) ? ShowLocation ? $"{shard.Name}: {id}" : shard.Name : id;
+
+                        // Skip shard names that do not match the search string, if a search string is provided
+                        if (Filtered(name)) return;
+
+                        // Start a horizontal layout for the location list item
+                        EditorGUILayout.BeginHorizontal();
+
+                        // Add an arrow to indicate the current location
+                        string addDot = id == _currentLocation ? "  ● " : "  ";
+
+                        // Calculate the rectangle for the list item element
+                        var elementRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
+
+                        // Create a list item for each location in the chunk, if clicked, set it as the current location
+                        if (ReorderableListItem(elementRect, id, addDot + name, _currentLocation)) _currentLocation = id;
+
+                        // End the horizontal layout for the location list item
+                        EditorGUILayout.EndHorizontal();
+                    }
+                }
+            };
         }
 
         private void ScrollLocations()
@@ -998,6 +961,51 @@ namespace Sanctuary.Editor.Core
             }
         }
 
+        private void DataGUI(ShardStore data)
+        {
+            // Display the header for the data section
+            Header("Data: " + _currentLocation?.ToString());
+
+            // Set up a scroll view for the data display areas
+            _dataScrollPos = EditorGUILayout.BeginScrollView(_dataScrollPos);
+
+            // Only display data if a location is selected
+            if (!string.IsNullOrEmpty(_currentLocation) && SerializableGuid.TryParse(_currentLocation, out var key))
+            {
+                // Try to get the data for the current location
+                if (data.TryGet(key, out var value))
+                {
+#if PERSISTENCE_HAS_NEWTONSOFT
+                    // Configure the JsonSerializerSettings for formatting and type handling
+                    Newtonsoft.Json.JsonSerializerSettings settings = new()
+                    {
+                        TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto,
+                        Formatting = Newtonsoft.Json.Formatting.Indented,
+                        NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
+                    };
+
+                    // Convert the data to a formatted JSON string for display
+                    var formatted = Newtonsoft.Json.JsonConvert.SerializeObject(value, settings);
+#else
+                    // Convert the data to a string for display
+                    var formatted = JsonUtility.ToJson(value, true);
+#endif
+
+                    // Disable editing of the text area to prevent focusing the text area and modifying the data
+                    EditorGUI.BeginDisabledGroup(true);
+
+                    // Display the formatted data in a text area
+                    EditorGUILayout.TextArea(formatted, GUILayout.ExpandHeight(true));
+
+                    // Re-enable GUI after displaying the text area
+                    EditorGUI.EndDisabledGroup();
+                }
+            }
+
+            // End the scroll view
+            EditorGUILayout.EndScrollView();
+        }
+
         #endregion
 
         #region Save Store Tracker
@@ -1042,29 +1050,54 @@ namespace Sanctuary.Editor.Core
 
         private void StoreTrackerGUI()
         {
-            // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
-            if (Registry == null || Registry.Count == 0)
-            {
-                // Define a style for the empty state message, which is centered and stretches to fill the available height and width of the window
-                var emptyStateStyle = new GUIStyle(EditorStyles.wordWrappedLabel)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    stretchHeight = true
-                };
-
-                // Display a message indicating that there are no save stores registered
-                GUILayout.Box("No save stores registered with the Sanctuary system.\nOnce created, they'll appear in this window.", emptyStateStyle);
-
-                // Clear the current manager foldouts to reset the state of the manager list
-                managerFoldouts.Clear();
-
-                // Return early to avoid displaying an empty list
-                return;
-            }
+            // Disable GUI if there are no registered save stores
+            if (!ValidateRegistry()) return;
 
             // Add some space between the label and the list of save stores
             if (!HorizontalLayout) GUILayout.Space(3f);
 
+            // Draw the list of registered save stores in a reorderable list format
+            DrawTrackerList();
+        }
+
+        private bool ValidateRegistry()
+        {
+            // If the registered stores dictionary is empty, display a message indicating that there are no save stores registered
+            if (Registry == null || Registry.Count == 0)
+            {
+                // Display a message indicating that there are no save stores registered
+                GUILayout.Box("No save stores registered with the Sanctuary system.\nOnce created, they'll appear in this window.", _emptyStateStyle);
+
+                // Clear the current manager foldouts to reset the state of the manager list
+                foldouts.Clear();
+
+                // Return early to avoid displaying an empty list
+                return false;
+            }
+
+            // If the manager foldouts dictionary is empty, initialize it with the registered managers
+            if (foldouts.Count != Registry.Count)
+            {
+                // Clear the manager foldouts dictionary to avoid stale data
+                foldouts.Clear();
+
+                // Iterate through the registered stores to initialize the manager foldouts
+                foreach (var kvp in Registry)
+                {
+                    // Get the save manager from the registered stores
+                    var id = kvp.Key;
+
+                    // Initialize the foldout state for the manager to false (collapsed)
+                    if (id.Manager != null) foldouts[id.Manager] = false;
+                }
+            }
+
+            // Return true to indicate that the registry is valid and can be displayed
+            return true;
+        }
+
+        private void DrawTrackerList()
+        {
             // Get the height of the header to account for it in the layout
             float header = EditorGUIUtility.singleLineHeight;
 
@@ -1080,73 +1113,17 @@ namespace Sanctuary.Editor.Core
             // Create an area for the tracker section
             SaveSlotDrawerHelper.StartTrackerArea(dataSectionRect, header + spacing, height);
 
-            // If the manager foldouts dictionary is empty, initialize it with the registered managers
-            if (managerFoldouts.Count != Registry.Count)
-            {
-                // Clear the manager foldouts dictionary to avoid stale data
-                managerFoldouts.Clear();
-
-                // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in Registry)
-                {
-                    // Get the save manager from the registered stores
-                    var id = kvp.Key;
-
-                    // Initialize the foldout state for the manager to false (collapsed)
-                    if (id.Manager != null) managerFoldouts[id.Manager] = false;
-                }
-            }
-
             // Start a scroll view to display the list of save stores
             _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
 
-            // Display the list of save stores here
-            foreach (var kvp in Registry)
-            {
-                // Get the save store and its associated manager from the dictionary
-                var id = kvp.Key;
-                var store = kvp.Value;
+            /// If the tracker list is null, create a new tracker list to display the registered save stores
+            if (trackerList == null) CreateTrackerList();
 
-                // Display the name of the manager associated with the save store
-                if (id.Manager != null)
-                {
-                    // Get the manager associated with the save store
-                    var manager = id.Manager;
+            // Draw the tracker list, which displays the registered save stores in a reorderable list format
+            trackerList?.DoLayoutList();
 
-                    // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
-                    string managerName = store.Name + " (" + id.GetType().Name + ")";
-
-                    // Draw a foldout for the list of save stores associated with the current manager
-                    managerFoldouts[manager] = EditorGUILayout.Foldout(managerFoldouts[manager], managerName, true);
-
-                    // Indent the foldout for better readability
-                    EditorGUI.indentLevel++;
-
-                    // If the foldout is expanded and there are save stores associated with the manager, display the list of save stores
-                    if (managerFoldouts[manager])
-                    {
-                        // Iterate through the sources of the save store and display them
-                        foreach (var source in store.Sources)
-                        {
-                            // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                            string sourceName = source != null ? source.name : store.GetType().Name;
-
-                            // If the store name doesn't match the search string, skip displaying it
-                            if (!string.IsNullOrEmpty(searchString) && !sourceName.ToLower().Contains(searchString.ToLower())) continue;
-
-                            // Display the source object of the save store if it exists, otherwise display "N/A" and the type of the save store
-                            if (source != null) EditorGUILayout.ObjectField(source, typeof(UnityEngine.Object), true);
-                            else EditorGUILayout.LabelField("Source: N/A | Type: " + store.GetType().Name);
-                        }
-                    }
-
-                    // Reset the indent level after displaying the list of save stores
-                    EditorGUI.indentLevel--;
-                }
-
-                // Add a space between the list of save stores for each manager
-                EditorGUILayout.Separator();
-            }
+            // Remove a space after the list to remove the unnecessary empty space at the bottom of the list that was for the buttons
+            GUILayout.Space(-EditorGUIUtility.singleLineHeight);
 
             // End the scroll view
             EditorGUILayout.EndScrollView();
@@ -1155,11 +1132,283 @@ namespace Sanctuary.Editor.Core
             GUILayout.EndArea();
         }
 
+        private void CreateTrackerList()
+        {
+            // Get the list of identifiers from the registry keys and convert it to a list
+            var identifiers = Registry.Keys.ToList();
+
+            // Define a method to filter identifiers based on the search string
+            bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
+
+            // Create a ReorderableList for the identifiers property
+            trackerList = new ReorderableList(identifiers, typeof(SaveManagerIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            {
+                // Define how the header of the list should be drawn
+                drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
+
+                // Dynamically calculate the height of each element based on its properties
+                elementHeightCallback = index =>
+                {
+                    // Get the identifier at the current index
+                    var id = identifiers.ElementAt(index);
+
+                    // Get the corresponding identifier object from the registry
+                    var manager = id.Manager;
+
+                    // If the manager is null, return a single line height for the element
+                    if (manager == null) return EditorGUIUtility.singleLineHeight;
+
+                    // Get the store associated with the identifier from the registry
+                    var store = Registry[id];
+
+                    // Get the sources associated with the identifier
+                    var sourceCount = 0;
+
+                    // Iterate through the sources of the identifier to count how many match the search criteria
+                    foreach (var source in id.Sources)
+                    {
+                        // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                        string sourceName = source != null ? source.name : store.GetType().Name;
+
+                        // Skip source names that do not match the search string, if a search string is provided
+                        if (Filtered(sourceName)) continue;
+
+                        // Increment the count of valid sources that match the search criteria
+                        sourceCount++;
+                    }
+
+                    // Determine if the identifier is folded (collapsed) in the UI, which will set the height to a single line
+                    bool unfolded = foldouts[manager];
+
+                    // Get the count of sources associated with the identifier
+                    int validSourceCount = Mathf.Max(1, sourceCount);
+
+                    // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
+                    float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+                    // If the identifier is closed and has no sources, return a single line height for the element
+                    return height * (unfolded ? validSourceCount + 1 : 1);
+                },
+
+                // Define how each element in the list should be drawn
+                drawElementCallback = (rect, index, isActive, isFocused) =>
+                {
+                    // Get the identifier at the current index
+                    var id = identifiers.ElementAt(index);
+
+                    // Get the corresponding identifier object from the registry
+                    var manager = id.Manager;
+
+                    // If the manager is null, return early to avoid drawing the element
+                    if (manager == null) return;
+
+                    // Adjust the rect for better spacing
+                    rect.y += 2;
+
+                    // Calculate the indent for the foldout properties, which will be used to offset the property fields when the identifier is folded
+                    int indent = 20;
+
+                    // Calculate the width for the property fields, accounting for the indent and some additional spacing
+                    float width = rect.width - indent - 3f;
+
+                    // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
+                    float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+                    #region Identifier Properties
+
+                    // Get the store associated with the identifier from the registry
+                    var store = Registry[id];
+
+                    // Get the sources associated with the identifier
+                    var sources = id.Sources;
+
+                    // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
+                    string trackerItemName = store.Name + " (" + manager.GetType().Name + ")" + " | " + id.ToString();
+
+                    // Get the rects for each property field, offsetting them based on the foldout state and spacing
+                    var idRect = new Rect(rect.x + indent, rect.y, width, EditorGUIUtility.singleLineHeight);
+
+                    // Draw the properties
+                    EditorGUI.LabelField(idRect, trackerItemName);
+
+                    #endregion
+
+                    #region Foldout Properties
+
+                    // Adjust this value for the width of the buttons
+                    int buttonWidth = 25;
+
+                    // Create a rect for the foldout, positioned to the left of the property fields
+                    var foldoutRect = new Rect(rect.x, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+                    // Draw a foldout for the identifier properties, allowing the user to expand or collapse the identifier details
+                    foldouts[manager] = EditorGUI.Foldout(foldoutRect, foldouts[manager], string.Empty);
+
+                    // Draw the foldout properties if the identifier is unfolded
+                    if (foldouts[manager])
+                    {
+                        // If there are no sources associated with the save store, display a message indicating that there are no sources for the current save store
+                        if (sources.Count == 0)
+                        {
+                            // Get the rect for the source property, offsetting it based on the foldout state and spacing
+                            var sourceRect = new Rect(rect.x + indent, rect.y + height, width, EditorGUIUtility.singleLineHeight);
+
+                            // Display a message indicating that there are no sources for the current save store
+                            EditorGUI.LabelField(sourceRect, "Source: N/A | Type: " + store.GetType().Name);
+                        }
+                        else
+                        {
+                            // Initialize an index variable to keep track of the current save store being displayed
+                            int elementIndex = 0, positionIndex = 0;
+
+                            // Iterate through the sources of the save store and display them
+                            foreach (var source in sources)
+                            {
+                                // Create a string that combines the source object's name (if it exists) and the type of the save store for display
+                                string sourceName = source != null ? source.name : store.GetType().Name;
+
+                                // If the store name doesn't match the search string, skip displaying it
+                                if (Filtered(sourceName))
+                                {
+                                    // Increment the index for the next save store
+                                    elementIndex++;
+
+                                    // Skip displaying this save store since it doesn't match the search criteria
+                                    continue;
+                                }
+
+                                // Calculate the y position for the source property, offsetting it based on the foldout state and spacing
+                                var sourceHeight = rect.y + ((positionIndex + 1) * height);
+
+                                // Get the rect for the source label, offsetting it based on the foldout state and spacing
+                                var elementRect = new Rect(rect.x + indent, sourceHeight, EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+
+                                // Draw a label for the element index, which indicates the position of the source in the list
+                                EditorGUI.LabelField(elementRect, "Element " + elementIndex);
+
+                                // Get the rect for the source property, offsetting it based on the foldout state and spacing
+                                var sourceRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, sourceHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+
+                                // Display the source object of the save store
+                                EditorGUI.ObjectField(sourceRect, source, typeof(UnityEngine.Object), true);
+
+                                // Increment the index for the next element in the list
+                                elementIndex++;
+
+                                // Increment the index for the next save store
+                                positionIndex++;
+                            }
+                        }
+                    }
+
+                    #endregion
+                }
+            };
+        }
+
         #endregion
 
         #region Save Slot Options
 
         // This is where I'll handle the configuration setting and possibly any migrations needed
+
+        #endregion
+
+        #region Save Slot Operations
+
+        // Create a new save (To be implemented: Add support for custom paths)
+        public void Create()
+        {
+            //// Open create new save window
+            //CreateSaveDataWindow.Show(saveManagers);
+
+            // Log that the Create method was called and that this operation is not yet implemented
+            Debug.LogError("Create called. This operation is not yet implemented.");
+        }
+
+        private async void Save(SaveManager manager, string id, ShardStore store)
+        {
+            if (manager == null) return;
+            await manager.SaveAsync(id, store);
+            Refresh();
+        }
+
+        private async void Load(SaveManager manager, string id)
+        {
+            if (manager == null) return;
+            await manager.LoadAsync(id);
+            Repaint();
+        }
+
+        private async void Delete(SaveManager manager, string id)
+        {
+            if (manager == null) return;
+            await manager.DeleteAsync(id);
+            Refresh();
+        }
+
+        // Delete all saves in the default path (To be implemented: Add support for custom paths)
+        public async void DeleteAll()
+        {
+            Debug.LogError("DeleteAll called. This operation is not yet implemented.");
+        }
+
+        #endregion
+
+        #region Slot Helper Methods
+
+        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
+        {
+            var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
+            manager = key != null ? key.Manager : null;
+            store = manager != null ? Registry[key].Store : null;
+            return manager != null && store != null;
+        }
+
+        private async TaskType RetrieveSaveSlotInformation()
+        {
+            // Load the selected header for the selected slot
+            _selectedHeader = await GetCurrentHeader(_selectedSlotId, DefaultPath);
+
+            // Load the selected shard store for the selected slot
+            _selectedStore = await LoadCurrentShardStore(_selectedSlotId, DefaultPath);
+
+            // Get the identifiers for the selected shard store
+            _identifiers = _selectedStore?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
+
+            // Clear the shards list 
+            shardsList = null;
+
+            // Clear the current shards and location when the slot changes
+            _currentShards = null;
+            _currentLocation = null;
+        }
+
+        private async ShardStoreTask LoadCurrentShardStore(string slotName, string path, string extension = DefaultExtension)
+        {
+            return await new SaveManagerBuilder()
+                .WithSerializer(new UnityJsonSerializer(true))
+                .WithLayout(new SingleFileSaveLayout(new FileStorage(path, extension)))
+                .Build().LoadAsStoreAsync(slotName);
+        }
+
+        private async SaveSlotHeaderTask GetCurrentHeader(string slotName, string path, string extension = DefaultExtension)
+        {
+            var storage = new FileStorage(path, extension);
+            var layout = new SingleFileSaveLayout(storage);
+            var browser = new SaveSlotBrowser(storage, layout);
+            return await browser.ReadHeaderAsync(slotName);
+        }
+
+        private async SaveSlotInfoListTask RefreshSlots(string path, string extension = DefaultExtension)
+        {
+            var storage = new FileStorage(path, extension);
+            var layout = new SingleFileSaveLayout(storage);
+            var browser = new SaveSlotBrowser(storage, layout);
+            var slots = new List<SaveSlotInfo>();
+            await browser.PopulateAsync(slots);
+            return slots;
+        }
 
         #endregion
 
@@ -1171,6 +1420,21 @@ namespace Sanctuary.Editor.Core
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
 
+        private bool Foldout(string label, bool foldout)
+        {
+            // Add an arrow to indicate whether the foldout is expanded or collapsed
+            var updateArrow = foldout ? "▼ " : "▶ ";
+
+            // Create a button for the list item
+            var clicked = GUILayout.Button(updateArrow + label, _listItemStyle);
+
+            // Highlight the foldout label if it is expanded
+            if (foldout) EditorGUI.DrawRect(GUILayoutUtility.GetLastRect(), new Color(1, 1, 1, 0.2f));
+
+            // Return true if the foldout state has changed (i.e., the user clicked on it)
+            return clicked != foldout;
+        }
+
         private bool ListItem<T>(T id, string label, T activeId)
         {
             // Create a button for the list item
@@ -1178,6 +1442,18 @@ namespace Sanctuary.Editor.Core
 
             // Highlight the active item
             if (id.Equals(activeId)) EditorGUI.DrawRect(GUILayoutUtility.GetLastRect(), new Color(1, 1, 1, 0.2f));
+
+            // Return true if the item was clicked and is not already active
+            return clicked;
+        }
+
+        private bool ReorderableListItem<T>(Rect elementRect, T id, string label, T activeId)
+        {
+            // Create a button for the list item
+            var clicked = GUI.Button(elementRect, label, _listItemStyle);
+
+            // Highlight the active item
+            if (id.Equals(activeId)) EditorGUI.DrawRect(elementRect, new Color(1, 1, 1, 0.2f));
 
             // Return true if the item was clicked and is not already active
             return clicked;
@@ -1233,6 +1509,14 @@ namespace Sanctuary.Editor.Core
 
         private void GetStyles()
         {
+            // Get the empty state style
+            _emptyStateStyle ??= new GUIStyle(EditorStyles.wordWrappedLabel)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                stretchWidth = true,
+                stretchHeight = true
+            };
+
             // Get the section style
             _sectionStyle ??= new GUIStyle(EditorStyles.objectFieldThumb)
             {
@@ -1245,7 +1529,7 @@ namespace Sanctuary.Editor.Core
             // Get the header style
             _headerStyle ??= new GUIStyle(GUI.skin.label)
             {
-                fixedHeight = 32
+                fixedHeight = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing
             };
 
             // Get the list item style
@@ -1269,7 +1553,16 @@ namespace Sanctuary.Editor.Core
             _saveSlotStyle ??= new GUIStyle(EditorStyles.miniButton)
             {
                 padding = new RectOffset(10, 10, 10, 10),
-                fixedHeight = (EditorGUIUtility.singleLineHeight + 3) * 3,
+                fixedHeight = (EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing) * 3,
+                alignment = TextAnchor.MiddleLeft,
+                fontStyle = FontStyle.Bold
+            };
+
+            // Get the content style for the expanded save slot button
+            _expandedSaveSlotStyle ??= new GUIStyle(EditorStyles.miniButton)
+            {
+                padding = new RectOffset(10, 10, 10, 10),
+                fixedHeight = (EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing) * 5,
                 alignment = TextAnchor.MiddleLeft,
                 fontStyle = FontStyle.Bold
             };
@@ -1285,11 +1578,13 @@ namespace Sanctuary.Editor.Core
         private void ClearStyles()
         {
             // Clear all cached styles
+            _emptyStateStyle = null;
             _sectionStyle = null;
             _headerStyle = null;
             _listItemStyle = null;
             _toolButtonStyle = null;
             _saveSlotStyle = null;
+            _expandedSaveSlotStyle = null;
             _miniButtonStyle = null;
         }
 
@@ -1407,7 +1702,7 @@ namespace Sanctuary.Editor.Core
         public static Rect StartLocationArea(bool horizontal, Vector2 split, float y, float height, float padding = 3f)
         {
             // Get the rect for the location area
-            var locationRect = new Rect(padding, y, horizontal ? split.x : split.y, height);
+            var locationRect = new Rect(padding, y, (horizontal ? split.x : split.y) - padding, height);
 
             // Create an area for the location area
             GUILayout.BeginArea(locationRect, EditorStyles.objectFieldThumb);
@@ -1429,7 +1724,7 @@ namespace Sanctuary.Editor.Core
         public static void StartDataArea(bool horizontal, Rect rect, Vector2 split, float y, float width, float height, float padding = 3f)
         {
             // Get the rect for the data section
-            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding * 2), height);
+            var dataRect = new Rect((horizontal ? split.x : split.y) + padding, y, rect.width - width - (padding * 3), height);
 
             // Create an area for the data section
             GUILayout.BeginArea(dataRect, EditorStyles.objectFieldThumb);
@@ -1537,15 +1832,15 @@ namespace Sanctuary.Editor.Core
         {
             // Extract the relevant information from the save slot
             string sourceName = "ID: " + name;
-            string startedAt = "Started At: " + creation.ToString("g");
+            // string startedAt = "Started At: " + creation.ToLocalTime().ToString("g");
             string lastModified = "Last Modified: " + lastWrite.ToLocalTime().ToString("g");
-            string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
+            // string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
             string size = "File Size: " + Sanctuary.Extensions.StringExtensions.GetReadableFileSize(fileSize);
             string keys = "Key Count: " + keyCount;
             string version = "Schema Version: " + schemaVersion;
 
             // Combine the info into a string
-            return $"{sourceName}\n{startedAt}\n{lastModified}\n{playTime}\n{size} | {keys}\n{version}";
+            return $"{sourceName} | {version} \n{lastModified}\n{size} | {keys}";
         }
     }
 

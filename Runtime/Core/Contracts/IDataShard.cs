@@ -9,8 +9,15 @@ namespace Sanctuary.Core
 	/// </summary>
 	public interface IDataShard : IEquatable<IDataShard>
 	{
-		/// <summary>Stable identity that survives serialization round-trips.</summary>
-		SerializableGuid Identifier { get; }
+        /// <summary>
+		/// Stable identity that survives serialization round-trips.
+		/// </summary>
+        SerializableGuid Identifier { get; }
+
+        /// <summary>
+        /// The name of the shard, used for debugging and logging. Defaults to the type name.
+        /// </summary>
+        virtual string Name => GetType().Name;
 
 		/// <summary>
 		/// Whether this shard has unsaved mutations. 
