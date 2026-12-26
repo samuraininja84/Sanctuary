@@ -29,9 +29,7 @@ namespace Sanctuary.Editor.Tests
 			foreach (var guid in AssetDatabase.FindAssets($"{assembly} t:AssemblyDefinitionAsset"))
 			{
 				var path = AssetDatabase.GUIDToAssetPath(guid);
-
-				if (Path.GetFileNameWithoutExtension(path) == assembly)
-					return Path.GetFullPath(path);
+				if (Path.GetFileNameWithoutExtension(path) == assembly) return Path.GetFullPath(path);
 			}
 
 			Assert.Fail($"No assembly definition named {assembly}.");
