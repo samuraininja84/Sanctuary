@@ -46,7 +46,6 @@ namespace Sanctuary.Serialization
             var json = JsonUtility.ToJson(value, _prettyPrint);
             var byteCount = Utf8NoBom.GetByteCount(json);
             var span = writer.GetSpan(byteCount);
-
             writer.Advance(Utf8NoBom.GetBytes(json.AsSpan(), span));
         }
 
