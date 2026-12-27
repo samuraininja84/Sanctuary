@@ -1,0 +1,22 @@
+{
+    "name": "Sanctuary.Samples.Autosave.Requirements",
+    "rootNamespace": "Sanctuary.Samples.Autosave.Requirements",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.saesentsessis.unity-collections-specialized",
+            "expression": "0.4.0",
+            "define": "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
+        }
+    ],
+    "noEngineReferences": true
+}

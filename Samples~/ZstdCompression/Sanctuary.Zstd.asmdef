@@ -1,0 +1,17 @@
+{
+    "name": "Sanctuary.Zstd",
+    "rootNamespace": "Sanctuary.Zstd",
+    "references": [
+        "Unity.Collections",        
+        "Sanctuary"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

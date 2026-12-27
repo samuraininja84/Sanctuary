@@ -1,0 +1,30 @@
+{
+    "name": "Sanctuary.Samples.Autosave.Editor",
+    "rootNamespace": "Sanctuary.Samples.Autosave.Editor",
+    "references": [
+        "Unity.Collections",
+        "Unity.Mathematics",        
+        "Sanctuary",
+        "Sanctuary.Samples.Autosave",
+        "Saesentsessis.Collections",
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.saesentsessis.unity-collections-specialized",
+            "expression": "0.4.0",
+            "define": "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
+        }
+    ],
+    "noEngineReferences": false
+}

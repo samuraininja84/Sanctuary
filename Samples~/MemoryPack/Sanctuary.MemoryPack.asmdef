@@ -1,0 +1,19 @@
+{
+    "name": "Sanctuary.MemoryPack",
+    "rootNamespace": "Sanctuary.MemoryPack",
+    "references": [
+        "Unity.Collections",        
+        "Sanctuary"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "MemoryPack.Core.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

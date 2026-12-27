@@ -1,0 +1,23 @@
+{
+    "name": "Sanctuary.Samples.Demo",
+    "rootNamespace": "Sanctuary.Samples.Demo",
+    "references": [
+        "Sanctuary",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.cysharp.unitask",
+            "expression": "2.0.0",
+            "define": "PERSISTENCE_HAS_UNITASK"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,38 @@
+{
+    "name": "Sanctuary.Samples.Autosave.Tests",
+    "rootNamespace": "Sanctuary.Samples.Autosave.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "Unity.Collections",
+        "Unity.Mathematics",        
+        "Sanctuary.Runtime",
+        "Sanctuary.Samples.Autosave",
+        "Saesentsessis.Collections",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.cysharp.unitask",
+            "expression": "2.0.0",
+            "define": "PERSISTENCE_HAS_UNITASK"
+        },
+        {
+            "name": "com.saesentsessis.unity-collections-specialized",
+            "expression": "0.4.0",
+            "define": "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
+        }
+    ],
+    "noEngineReferences": false
+}

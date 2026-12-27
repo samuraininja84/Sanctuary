@@ -1,0 +1,19 @@
+{
+    "name": "Sanctuary.MessagePack",
+    "rootNamespace": "Sanctuary.MessagePack",
+    "references": [
+        "Unity.Collections",        
+        "Sanctuary"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "MessagePack.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
