@@ -37,7 +37,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveManagement.registry;
+        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
 
         [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
 
@@ -142,13 +142,13 @@ namespace Sanctuary.Editor.Core
         }
 
         [MenuItem(MenuPath + "Clear Cache")]
-        public static void ClearCache() => SaveManagement.ClearRegistry();
+        public static void ClearCache() => SaveableTracking.ClearRegistry();
 
         private void OnEnable()
         {
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
-            SaveManagement.OnSaveCompleted += Refresh;
-            SaveManagement.OnDeleteCompleted += Refresh;
+            SaveableTracking.OnSaveCompleted += Refresh;
+            SaveableTracking.OnDeleteCompleted += Refresh;
 
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
@@ -173,8 +173,8 @@ namespace Sanctuary.Editor.Core
         private void OnDisable()
         {
             // Unsubscribe from the OnSaveCompleted and OnDeleteCompleted events to avoid memory leaks
-            SaveManagement.OnSaveCompleted -= Refresh;
-            SaveManagement.OnDeleteCompleted -= Refresh;
+            SaveableTracking.OnSaveCompleted -= Refresh;
+            SaveableTracking.OnDeleteCompleted -= Refresh;
 
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
@@ -1132,6 +1132,15 @@ namespace Sanctuary.Editor.Core
             // End the scroll view
             EditorGUILayout.EndScrollView();
 
+            // Push the update tracking button to the bottom of the section
+            GUILayout.FlexibleSpace();
+
+            // Create Update Tracking Content
+            var updateContent = new GUIContent("Update Tracking", "Collect and register all MonoBehaviour classes by the type ISaveableBehaviour");
+
+            // Draw a button to collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            if (GUILayout.Button(updateContent)) CollectTrackedBehaviours();
+
             // End the area for the tracker section
             GUILayout.EndArea();
         }
@@ -1308,6 +1317,17 @@ namespace Sanctuary.Editor.Core
                     #endregion
                 }
             };
+        }
+
+        // Remember to add a method to clear dead references
+        private static void CollectTrackedBehaviours()
+        {
+            // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+
+            // Register each saveable behaviour with the Sanctuary system
+            foreach (var saveable in saveables.ToArray()) saveable.Register();
         }
 
         #endregion

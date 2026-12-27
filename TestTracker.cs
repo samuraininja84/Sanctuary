@@ -27,8 +27,6 @@ public class TestTracker : SaveableBehaviour
     public const string DefaultSlotIdentifier = "slot";
     public static string DefaultPath => System.IO.Path.Combine(Application.persistentDataPath, DefaultFolder);
 
-    private void OnDestroy() => Unregister();
-
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
     public override void Register()
@@ -40,8 +38,8 @@ public class TestTracker : SaveableBehaviour
         if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
         else Identifier.ReplaceSources(trackedObjects);
 
-        // Unregister the current manager and store source from the SaveManagement registry
-        SaveManagement.Unregister(Identifier);
+        // Unregister the current manager and store source from the SaveableTracking registry
+        SaveableTracking.Unregister(Identifier);
 
         // Create a test shard with some sample data
         var shards = new List<PlayerShard>();
@@ -63,14 +61,14 @@ public class TestTracker : SaveableBehaviour
         Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex).AddShards(shards);
 
         // Update the registry with the new store source for the manager
-        SaveManagement.Register(Identifier, Source);
+        SaveableTracking.Register(Identifier, Source);
     }
 
     [Sirenix.OdinInspector.Button("Unregister")]
-    public override void Unregister() => SaveManagement.Unregister(Identifier);
+    public override void Unregister() => SaveableTracking.Unregister(Identifier);
 
     [Sirenix.OdinInspector.Button("Clear All")]
-    private void Clear() => SaveManagement.ClearRegistry();
+    private void Clear() => SaveableTracking.ClearRegistry();
 
     [Sirenix.OdinInspector.Title("Save / Load / Delete")]
     [Sirenix.OdinInspector.Button("Save")]
