@@ -7,7 +7,7 @@
     /// Objects implementing this interface should be registered with <see cref="SaveStoreRegistry"/>.
     /// It can be done manually, by adding the <see cref="SaveStoreDispatcher"/> component to the same game object, or by saving directly via <see cref="SaveStoreRegistry"/> methods.
     /// </remarks>
-    [System.Obsolete("This interface needs work for the new save system. It will be replaced with IDataShard once I've resolved the editor issues.")]
+    [System.Obsolete("This interface needs work for the new save system. It will be replaced with a new contract once I've resolved the editor issues.")]
     public interface ISaveHandler 
     {
         /// <summary>
@@ -26,7 +26,7 @@
         /// Invoked after the data is loaded from the memory.
         /// </summary>
         /// <param name="manager">The save mananger that provides context or state required for the load operation. Cannot be null.</param>
-        [System.Obsolete("This method will be changed into a registration method that removes the handler from the save manager.")]
+        [System.Obsolete("This method will be changed into a unregistration method that removes the handler from the save manager.")]
         void Load(SaveManager manager);
 
         // Need to add OnBeforeSave and OnAfterLoad virtual methods to allow for pre- and post-processing of data during save and load operations.

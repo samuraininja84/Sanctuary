@@ -9,6 +9,7 @@ using UnityEditorInternal;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
+using Sanctuary.Tracking;
 using Sanctuary.Serialization;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;

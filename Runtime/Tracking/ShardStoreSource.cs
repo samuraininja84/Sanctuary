@@ -13,7 +13,7 @@ using BoolTask = System.Threading.Tasks.Task<bool>;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 #endif
 
-namespace Sanctuary.Serialization
+namespace Sanctuary.Tracking
 {
     /// <summary>
     /// Combines a name and a ShardStore to create a unique identifier for saving and loading data.

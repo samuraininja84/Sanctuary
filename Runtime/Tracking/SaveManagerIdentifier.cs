@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-namespace Sanctuary.Serialization
+namespace Sanctuary.Tracking
 {
     public readonly struct SaveManagerIdentifier : IComparable<SaveManagerIdentifier>, IEquatable<SaveManagerIdentifier>
     {

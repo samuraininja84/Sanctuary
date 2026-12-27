@@ -1,4 +1,4 @@
-﻿namespace Sanctuary.Serialization
+﻿namespace Sanctuary.Tracking
 {
     /// <summary>
     /// Defines the logical groups used to organize shard store data.

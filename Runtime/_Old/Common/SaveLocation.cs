@@ -1,11 +1,10 @@
-﻿using System;
-
-namespace Sanctuary
+﻿namespace Sanctuary
 {
     /// <summary>
     /// Represents a location in the save data.
     /// </summary>
-    [Serializable]
+    [System.Serializable]
+    //[System.Obsolete("This struct is no longer used in the new save system. It will be removed in a future update.")]
     public struct SaveLocation 
     {
         /// <summary>

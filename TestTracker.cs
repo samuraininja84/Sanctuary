@@ -4,10 +4,11 @@ using UnityEngine;
 using Sanctuary;
 using Sanctuary.Core;
 using Sanctuary.Layout;
-using Sanctuary.Serialization;
 using Sanctuary.Storage;
+using Sanctuary.Tracking;
+using Sanctuary.Serialization;
 
-public class TestTracker : MonoBehaviour
+public class TestTracker : SaveableBehaviour
 {
     [Header("Save Management Settings")]
     [Range(0, 100)]
@@ -18,29 +19,29 @@ public class TestTracker : MonoBehaviour
     [Header("Tracked Objects")]
     public List<GameObject> sourceObjects = new();
 
-    private SaveManagerIdentifier identifier;
-    private ShardStoreSource storeSource;
-    private SaveManager Manager => identifier.Manager;
+    public override SaveManagerIdentifier Identifier { get; set; }
+    public override ShardStoreSource Source { get; set; }
+    private SaveManager Manager => Identifier.Manager;
 
     public const string DefaultFolder = "Save_Data";
     public const string DefaultSlotIdentifier = "slot";
     public static string DefaultPath => System.IO.Path.Combine(Application.persistentDataPath, DefaultFolder);
 
-    private void OnValidate() => UpdateSource();
+    private void OnDestroy() => Unregister();
 
-    private void OnDestroy() => Dispose();
-
-    private void UpdateSource()
+    [Sirenix.OdinInspector.Title("Save Management")]
+    [Sirenix.OdinInspector.Button("Register")]
+    public override void Register()
     {
         // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
         var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
 
         // Create a save manager for the default path
-        if (!identifier.Initialized) identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
-        else identifier.ReplaceSources(trackedObjects);
+        if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
+        else Identifier.ReplaceSources(trackedObjects);
 
         // Unregister the current manager and store source from the SaveManagement registry
-        SaveManagement.Unregister(identifier);
+        SaveManagement.Unregister(Identifier);
 
         // Create a test shard with some sample data
         var shards = new List<PlayerShard>();
@@ -59,18 +60,14 @@ public class TestTracker : MonoBehaviour
         });
 
         // Create a store source for the test slot
-        storeSource = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex).AddShards(shards);
+        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex).AddShards(shards);
 
         // Update the registry with the new store source for the manager
-        SaveManagement.Register(identifier, storeSource);
+        SaveManagement.Register(Identifier, Source);
     }
 
-    [Sirenix.OdinInspector.Title("Save Management")]
-    [Sirenix.OdinInspector.Button("Initialize")]
-    public void Initialize() => UpdateSource();
-
-    [Sirenix.OdinInspector.Button("Dispose")]
-    private void Dispose() => SaveManagement.Unregister(identifier);
+    [Sirenix.OdinInspector.Button("Unregister")]
+    public override void Unregister() => SaveManagement.Unregister(Identifier);
 
     [Sirenix.OdinInspector.Button("Clear All")]
     private void Clear() => SaveManagement.ClearRegistry();
@@ -79,23 +76,23 @@ public class TestTracker : MonoBehaviour
     [Sirenix.OdinInspector.Button("Save")]
     private async void Save()
     {
-        // Update the store source with the current source objects and a test shard
-        UpdateSource();
+        // Register the current state of the store source with the save management system before saving
+        Register();
 
         // Save the current state of the store source using the save manager
-        if (Manager != null) await Manager.SaveAsync(storeSource);
+        if (Manager != null) await Manager.SaveAsync(Source);
     }
 
     [Sirenix.OdinInspector.Button("Load")]
     private async void Load()
     {
-        if (Manager != null) await Manager.LoadAsync(storeSource);
+        if (Manager != null) await Manager.LoadAsync(Source);
     }
 
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete()
     {
-        if (Manager != null) await Manager.DeleteAsync(storeSource);
+        if (Manager != null) await Manager.DeleteAsync(Source);
     }
 
     public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()

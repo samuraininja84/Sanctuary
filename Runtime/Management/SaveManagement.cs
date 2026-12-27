@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Sanctuary.Core;
 using Sanctuary.Layout;
+using Sanctuary.Tracking;
 using Sanctuary.Serialization;
 
 namespace Sanctuary
