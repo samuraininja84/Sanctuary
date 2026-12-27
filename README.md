@@ -54,10 +54,11 @@ stateDiagram-v2
     - [x] Merge SaveControllerBase & Save Scope Based Classes
 - [x] Add Stress Tests For Error Handling & Benchmarking
 - [x] Editor Tab For Locating Registered Scripts
-- [ ] Reimplement Editor Creation / Loading
-- [ ] Fix Stream Based File Reading
+- [x] Reimplement Editor Creation / Loading
+- [x] Fix Stream Based File Reading
 
 # Inspired By
 ---
+- #### [Unity Data Shards](https://github.com/Saesentsessis/Unity-Data-Shards)
 - #### [Safekeeper](https://github.com/aarthificial-unity/safekeeper)
 - #### [Fork](https://github.com/Crumpet-Labs/CLabs.Unity/tree/main/core/com.clabs.fork/Runtime)
