@@ -899,8 +899,11 @@ namespace Sanctuary.Editor.Core
                         // Add an arrow to indicate the current location
                         string addDot = id == _currentLocation ? "  ● " : "  ";
 
+                        // Buffer space between the edge and the list item element
+                        float centerSpacing = 1.45f;
+
                         // Calculate the rectangle for the list item element
-                        var elementRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
+                        var elementRect = new Rect(rect.x, rect.y + centerSpacing, rect.width, EditorGUIUtility.singleLineHeight);
 
                         // Create a list item for each location in the chunk, if clicked, set it as the current location
                         if (ReorderableListItem(elementRect, id, addDot + name, _currentLocation)) _currentLocation = id;

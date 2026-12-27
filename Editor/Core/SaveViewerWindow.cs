@@ -57,7 +57,7 @@ namespace Sanctuary.Editor.SaveViewer
         private static readonly Color SelectionTint = new(0.24f, 0.48f, 0.90f, 0.35f);
         private static readonly Color BackgroundTint = new(0f, 0f, 0f, 0.25f);
 
-        #region Serialized configuration
+        #region Serialized Configuration
 
         // Survives domain reloads and editor restarts through the layout file. Only the
         // configuration lives here — see the NonSerialized block for why the rest must not.
@@ -71,7 +71,7 @@ namespace Sanctuary.Editor.SaveViewer
 
         #endregion
 
-        #region Transient state
+        #region Transient State
 
         // NOT serialized, and that is load-bearing. A domain reload kills any in-flight
         // continuation, so a serialized Phase.Loading would come back with nothing left alive to
@@ -125,7 +125,9 @@ namespace Sanctuary.Editor.SaveViewer
             Failed
         }
 
-        /// <summary>One list row with its columns already formatted.</summary>
+        /// <summary>
+        /// One list row with its columns already formatted.
+        /// </summary>
         private readonly struct SlotRow
         {
             public readonly string Slot;
@@ -155,8 +157,7 @@ namespace Sanctuary.Editor.SaveViewer
 
         private void OnEnable()
         {
-            // EditorWindow is a ScriptableObject, so it can front its own SerializedObject — which
-            // is what lets the SubclassPicker drawer render the descriptor fields below.
+            // EditorWindow is a ScriptableObject, so it can front its own SerializedObject — which is what lets the SubclassPicker drawer render the descriptor fields below.
             _serialized = new SerializedObject(this);
             _storageProperty = _serialized.FindProperty(nameof(storage));
             _layoutProperty = _serialized.FindProperty(nameof(layout));
@@ -222,17 +223,14 @@ namespace Sanctuary.Editor.SaveViewer
             _browser = null;
         }
 
-        /// <summary>Marks an operation finished and drains anything retired while it ran.</summary>
+        /// <summary>
+        /// Marks an operation finished and drains anything retired while it ran.
+        /// </summary>
         private void EndOperation()
         {
             _busy--;
-
-            if (_busy > 0 || _retired.Count == 0)
-                return;
-
-            for (var i = 0; i < _retired.Count; i++)
-                _retired[i].Dispose();
-
+            if (_busy > 0 || _retired.Count == 0) return;
+            for (var i = 0; i < _retired.Count; i++) _retired[i].Dispose();
             _retired.Clear();
         }
 
@@ -243,8 +241,7 @@ namespace Sanctuary.Editor.SaveViewer
             //
             // Requests are drained on Layout, the first event of a frame, so any state an operation
             // changes synchronously is already settled before Repaint counts controls.
-            if (Event.current.type == EventType.Layout)
-                DrainRequests();
+            if (Event.current.type == EventType.Layout) DrainRequests();
 
             _serialized.Update();
 
@@ -276,8 +273,7 @@ namespace Sanctuary.Editor.SaveViewer
                 Refresh();
             }
 
-            if (_selectionRequested == null)
-                return;
+            if (_selectionRequested == null) return;
 
             var slot = _selectionRequested;
             _selectionRequested = null;
@@ -308,8 +304,7 @@ namespace Sanctuary.Editor.SaveViewer
         {
             var headerRect = new Rect(Padding, y, width, LineHeight + Spacing * 2f);
 
-            configurationExpanded = EditorGUI.Foldout(headerRect, configurationExpanded, "Configuration",
-                toggleOnLabelClick: true, EditorStyles.foldoutHeader);
+            configurationExpanded = EditorGUI.Foldout(headerRect, configurationExpanded, "Configuration", toggleOnLabelClick: true, EditorStyles.foldoutHeader);
 
             y += headerRect.height;
 
@@ -352,9 +347,7 @@ namespace Sanctuary.Editor.SaveViewer
         private static float DrawProperty(SerializedProperty property, float y, float width)
         {
             var height = EditorGUI.GetPropertyHeight(property, true);
-
             EditorGUI.PropertyField(new Rect(Padding, y, width, height), property, true);
-
             return y + height + Spacing;
         }
 
@@ -369,20 +362,15 @@ namespace Sanctuary.Editor.SaveViewer
                 _ => null
             };
 
-            if (message == null)
-                return y;
-
+            if (message == null) return y;
             var type = _phase == Phase.Failed ? MessageType.Error : MessageType.Info;
-
             EditorGUI.HelpBox(new Rect(Padding, y, width, HelpBoxHeight), message, type);
-
             return y + HelpBoxHeight + Spacing;
         }
 
         private float DrawSlotList(float y, float width)
         {
-            if (_phase != Phase.Ready || _rowCount == 0)
-                return y;
+            if (_phase != Phase.Ready || _rowCount == 0) return y;
 
             EditorGUI.LabelField(new Rect(Padding, y, width, LineHeight), _slotsCaption, EditorStyles.boldLabel);
             y += LineHeight + Spacing;
@@ -409,8 +397,7 @@ namespace Sanctuary.Editor.SaveViewer
 
                 var columnsX = rowRect.width - (SizeColumnWidth + KeysColumnWidth + ModifiedColumnWidth);
 
-                if (GUI.Button(new Rect(0f, rowRect.y, columnsX, LineHeight), row.Slot, EditorStyles.label))
-                    _selectionRequested = row.Slot;
+                if (GUI.Button(new Rect(0f, rowRect.y, columnsX, LineHeight), row.Slot, EditorStyles.label)) _selectionRequested = row.Slot;
 
                 var x = columnsX;
 
@@ -430,8 +417,7 @@ namespace Sanctuary.Editor.SaveViewer
 
         private void DrawSelectedHeader(float y, float width)
         {
-            if (_phase != Phase.Ready || string.IsNullOrEmpty(selectedSlot))
-                return;
+            if (_phase != Phase.Ready || string.IsNullOrEmpty(selectedSlot)) return;
 
             EditorGUI.LabelField(new Rect(Padding, y, width, LineHeight), _detailCaption, EditorStyles.boldLabel);
             y += LineHeight + Spacing;
@@ -464,7 +450,6 @@ namespace Sanctuary.Editor.SaveViewer
                 for (var i = 0; i < HeaderFieldCount; i++)
                 {
                     var rect = new Rect(0f, i * rowHeight, contentWidth, LineHeight);
-
                     EditorGUI.LabelField(rect, HeaderFieldNames[i], _headerValues[i]);
                 }
             }
@@ -483,8 +468,7 @@ namespace Sanctuary.Editor.SaveViewer
         /// </summary>
         private async void Refresh()
         {
-            if (_phase == Phase.Loading)
-                return;
+            if (_phase == Phase.Loading) return;
 
             if (storage == null || layout == null)
             {
@@ -557,17 +541,14 @@ namespace Sanctuary.Editor.SaveViewer
 
                 _phase = Phase.Ready;
 
-                if (string.IsNullOrEmpty(selectedSlot))
-                    return;
+                if (string.IsNullOrEmpty(selectedSlot)) return;
 
                 // A slot that no longer exists must not keep a stale header on screen. One that does
                 // still exist has to be re-read rather than merely kept: selectedSlot is serialized
                 // and survives a domain reload, while the header beside it does not, so leaving it
                 // alone would strand the panel on "Reading header…" with nothing on the way.
-                if (ContainsSlot(selectedSlot))
-                    _selectionRequested = selectedSlot;
-                else
-                    selectedSlot = null;
+                if (ContainsSlot(selectedSlot)) _selectionRequested = selectedSlot;
+                else selectedSlot = null;
             }
             catch (OperationCanceledException)
             {
@@ -592,8 +573,7 @@ namespace Sanctuary.Editor.SaveViewer
             Repaint();
 
             // Only reachable after a successful Refresh, so the chain is already built.
-            if (_browser == null)
-                return;
+            if (_browser == null) return;
 
             var token = _cancellation?.Token ?? CancellationToken.None;
 
@@ -607,13 +587,11 @@ namespace Sanctuary.Editor.SaveViewer
             try
             {
                 var header = await browser.ReadHeaderAsync(slot, token);
-
                 await PersistenceTask.SwitchToMainThread(token);
 
                 // Guard against a slower read landing after a newer click: only the most recent
                 // selection may write to the panel.
-                if (selectedSlot != slot)
-                    return;
+                if (selectedSlot != slot) return;
 
                 _selectedHeader = header;
                 BuildHeaderValues();
@@ -660,16 +638,14 @@ namespace Sanctuary.Editor.SaveViewer
         {
             // A plain loop rather than List.Exists: the predicate would capture `this` and allocate
             // a closure on a path that runs for every refresh.
-            for (var i = 0; i < _slots.Count; i++)
-                if (_slots[i].Slot == slot)
-                    return true;
+            for (var i = 0; i < _slots.Count; i++) if (_slots[i].Slot == slot) return true;
 
             return false;
         }
 
         #endregion
 
-        #region Row and value construction
+        #region Row & Value Construction
 
         private static readonly string[] HeaderFieldNames =
         {
@@ -693,8 +669,7 @@ namespace Sanctuary.Editor.SaveViewer
         /// </remarks>
         private void BuildRows()
         {
-            if (_rows.Length < _slots.Count)
-                _rows = new SlotRow[Mathf.NextPowerOfTwo(Mathf.Max(_slots.Count, 8))];
+            if (_rows.Length < _slots.Count) _rows = new SlotRow[Mathf.NextPowerOfTwo(Mathf.Max(_slots.Count, 8))];
 
             for (var i = 0; i < _slots.Count; i++)
             {
@@ -705,7 +680,8 @@ namespace Sanctuary.Editor.SaveViewer
                     FormatBytes(slot.TotalBytes),
                     slot.KeyCount == 1 ? "1 key" : WithSuffix(slot.KeyCount, " keys"),
                     // A backend with no concept of a write time reports zero rather than lying.
-                    slot.HasModifiedTime ? slot.ModifiedUtc.ToLocalTime().ToString("g") : "—");
+                    slot.HasModifiedTime ? slot.ModifiedUtc.ToLocalTime().ToString("g") : "—"
+                );
             }
 
             _rowCount = _slots.Count;
@@ -736,7 +712,6 @@ namespace Sanctuary.Editor.SaveViewer
         private static readonly Comparison<SaveSlotInfo> ByRecencyThenName = static (left, right) =>
         {
             var byTime = right.ModifiedUtcTicks.CompareTo(left.ModifiedUtcTicks);
-
             return byTime != 0 ? byTime : string.CompareOrdinal(left.Slot, right.Slot);
         };
 
@@ -766,30 +741,24 @@ namespace Sanctuary.Editor.SaveViewer
             Span<char> buffer = stackalloc char[16 + suffix.Length];
             value.TryFormat(buffer, out var written, default, CultureInfo.CurrentCulture);
             suffix.AsSpan().CopyTo(buffer[written..]);
-
             return new string(buffer[..(written + suffix.Length)]);
         }
 
-        private static string FormatChecksum(ulong checksum)
-            => string.Create(18, checksum, static (span, value) =>
-            {
-                span[0] = '0';
-                span[1] = 'x';
-                value.TryFormat(span[2..], out _, "x16", CultureInfo.InvariantCulture);
-            });
-
-        internal static string DescribeStatus(SaveSlotStatus status)
+        private static string FormatChecksum(ulong checksum) => string.Create(18, checksum, static (span, value) =>
         {
-            return status switch
-            {
-                SaveSlotStatus.Missing => "No data under this key.",
-                SaveSlotStatus.Foreign => "Not a Data Shards save — the format marker is absent.",
-                SaveSlotStatus.UnsupportedVersion => "Written by a format version this build cannot read.",
-                SaveSlotStatus.Unreadable => "The data could not be read: an I/O or permission error, or a transform " +
-                    "(decryption, decompression) that rejected it.",
-                _ => "The envelope failed its checksum or could not be decoded."
-            };
-        }
+            span[0] = '0';
+            span[1] = 'x';
+            value.TryFormat(span[2..], out _, "x16", CultureInfo.InvariantCulture);
+        });
+
+        internal static string DescribeStatus(SaveSlotStatus status) => status switch
+        {
+            SaveSlotStatus.Missing => "No data under this key.",
+            SaveSlotStatus.Foreign => "Not a Data Shards save — the format marker is absent.",
+            SaveSlotStatus.UnsupportedVersion => "Written by a format version this build cannot read.",
+            SaveSlotStatus.Unreadable => "The data could not be read: an I/O or permission error, or a transform (decryption, decompression) that rejected it.",
+            _ => "The envelope failed its checksum or could not be decoded."
+        };
 
         #endregion
     }
