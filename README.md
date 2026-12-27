@@ -54,8 +54,8 @@ stateDiagram-v2
     - [x] Merge SaveControllerBase & Save Scope Based Classes
 - [x] Add Stress Tests For Error Handling & Benchmarking
 - [x] Editor Tab For Locating Registered Scripts
-- [ ] Reimplement Editor Creation / Loading
-- [ ] Fix Stream Based File Reading
+- [x] Reimplement Editor Creation / Loading
+- [x] Fix Stream Based File Reading
 
 # Inspired By
 ---
