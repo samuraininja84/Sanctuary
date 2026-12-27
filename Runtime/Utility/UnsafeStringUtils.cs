@@ -1,11 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using Sanctuary.Core;
 using Unity.Burst;
 using Unity.Collections.LowLevel.Unsafe;
+using Sanctuary.Core;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	[BurstCompile]
 	internal static partial class UnsafeStringUtils
@@ -20,14 +20,14 @@ namespace Sanctuary.Utils
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static unsafe void Write(string dst, char src, int offset = 0)
 		{
-			CheckSufficientCapacity(dst.Length - offset, 1);
+			CheckSufficientCapacity(dst.Length - offset, 1);	
 			fixed (char* dstPtr = dst) *(dstPtr + offset) = src;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static unsafe void Write(string dst, SerializableGuid guid, int offset = 0)
 		{
-			CheckSufficientCapacity(dst.Length - offset, 32);
+			CheckSufficientCapacity(dst.Length - offset, 32);		
 			fixed (char* dstPtr = dst) WriteInternal((ushort*)dstPtr + offset, in guid);
 		}
 		
@@ -45,7 +45,6 @@ namespace Sanctuary.Utils
 			fixed (SerializableGuid* srcPtr = &src)
 			{
 				var dataPtr = (byte*)srcPtr;
-       
 				for (var i = 0; i < 16; i++)
 				{
 					var b = *dataPtr++;

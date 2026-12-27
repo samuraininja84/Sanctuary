@@ -1,6 +1,6 @@
 using System;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Platform-specific enumeration of PlayerPrefs key names. Unity exposes no API for this, so

@@ -1,9 +1,9 @@
 using System;
-using System.Buffers;
 using System.IO;
 using System.Text;
+using System.Buffers;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Shared plumbing for the readers that parse a preferences <i>file</i> — loading it into a
@@ -71,7 +71,6 @@ namespace Sanctuary.Utils
 				using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize: 1, FileOptions.SequentialScan);
 
 				var size = stream.Length;
-
 				if (size is 0 or > int.MaxValue) return null;
 
 				var buffer = ArrayPool<byte>.Shared.Rent((int)size);
@@ -103,7 +102,6 @@ namespace Sanctuary.Utils
 		public static string HomeDirectory()
 		{
 			var home = Environment.GetEnvironmentVariable("HOME");
-
 			return string.IsNullOrEmpty(home) ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) : home;
 		}
 
@@ -114,7 +112,6 @@ namespace Sanctuary.Utils
 		{
 			key = default;
 			if (candidate.EndsWith(postfix.AsSpan(), StringComparison.Ordinal) == false) return false;
-
 			key = candidate[..^postfix.Length];
 			return key.IsEmpty == false;
 		}
