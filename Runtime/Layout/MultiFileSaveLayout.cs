@@ -253,8 +253,7 @@ namespace Sanctuary.Layout
         /// Writes the shard files and then the envelope, the commit; returns whether a previous envelope was kept.
         /// New keys only: nothing the previous envelope (or a version) names is touched before the commit.
         /// </summary>
-        private static bool WriteFiles(ISynchronousStorage storage, in LayoutWrite write,
-            Dictionary<SerializableGuid, uint> written, NativeListBufferWriter envelopeBuffer)
+        private static bool WriteFiles(ISynchronousStorage storage, in LayoutWrite write, Dictionary<SerializableGuid, uint> written, NativeListBufferWriter envelopeBuffer)
         {
             foreach (ShardBlobRange range in write.Ranges)
                 storage.Write(BuildShardKey(write.Slot, range.Id, written[range.Id]),
@@ -288,12 +287,10 @@ namespace Sanctuary.Layout
             return false;
         }
 
-        public SaveLayoutTask ReadAsync(string slot, Allocator allocator, CancellationToken cancellation = default)
-            => ReadEnvelopeKeyAsync(slot, slot, allocator, true, cancellation);
+        public SaveLayoutTask ReadAsync(string slot, Allocator allocator, CancellationToken cancellation = default) => ReadEnvelopeKeyAsync(slot, slot, allocator, true, cancellation);
 
         /// <summary>Reads the envelope at <paramref name="envelopeKey"/> and the shard files it names.</summary>
-        private async SaveLayoutTask ReadEnvelopeKeyAsync(string envelopeKey, string slot, Allocator allocator,
-            bool isLive, CancellationToken cancellation)
+        private async SaveLayoutTask ReadEnvelopeKeyAsync(string envelopeKey, string slot, Allocator allocator, bool isLive, CancellationToken cancellation)
         {
             string version = isLive ? null : envelopeKey[(slot.Length + 1)..];
             PatientStorage background = PatientStorage.Over(_storage, cancellation);
@@ -315,8 +312,7 @@ namespace Sanctuary.Layout
             return result;
         }
 
-        private static SaveLayoutResult ReadFiles(ISynchronousStorage storage, string envelopeKey, string slot,
-            string version, Allocator allocator)
+        private static SaveLayoutResult ReadFiles(ISynchronousStorage storage, string envelopeKey, string slot, string version, Allocator allocator)
         {
             StorageReadResult envelopeRead = storage.TryRead(envelopeKey, Allocator.Persistent);
             SaveEnvelope envelope = TakeEnvelope(envelopeRead, slot, version);
@@ -343,8 +339,7 @@ namespace Sanctuary.Layout
         }
 
         /// <summary><see cref="ReadFiles"/> over a storage whose operations have to be awaited one by one.</summary>
-        private async SaveLayoutTask ReadFilesAsync(string envelopeKey, string slot, string version,
-            Allocator allocator, CancellationToken cancellation)
+        private async SaveLayoutTask ReadFilesAsync(string envelopeKey, string slot, string version, Allocator allocator, CancellationToken cancellation)
         {
             StorageReadResult envelopeRead =
                 await _storage.TryReadAsync(envelopeKey, Allocator.Persistent, cancellation);
@@ -389,8 +384,7 @@ namespace Sanctuary.Layout
         /// <summary>
         /// The bytes of record <paramref name="index"/>'s file; throws when it can't be a shard file.
         /// </summary>
-        private static NativeArray<byte> TakeShardFile(StorageReadResult read, in SaveEnvelope envelope, int index,
-            string key, string envelopeKey)
+        private static NativeArray<byte> TakeShardFile(StorageReadResult read, in SaveEnvelope envelope, int index, string key, string envelopeKey)
         {
             SerializableGuid id = envelope.Records[index].Id;
 
@@ -418,8 +412,7 @@ namespace Sanctuary.Layout
                     file.Dispose();
         }
 
-        public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default)
-            => _storage.ExistsAsync(slot, cancellation);
+        public BoolTask ExistsAsync(string slot, CancellationToken cancellation = default) => _storage.ExistsAsync(slot, cancellation);
 
         /// <remarks>
         /// <para>
@@ -525,8 +518,7 @@ namespace Sanctuary.Layout
         #region Leftovers
 
         /// <inheritdoc />
-        public IntTask DeleteStorageLeftoversAsync(CancellationToken cancellation = default)
-            => StorageKeyOperations.DeleteLeftoversAsync(_storage, cancellation);
+        public IntTask DeleteStorageLeftoversAsync(CancellationToken cancellation = default) => StorageKeyOperations.DeleteLeftoversAsync(_storage, cancellation);
 
         /// <inheritdoc />
         /// <remarks>
@@ -534,11 +526,9 @@ namespace Sanctuary.Layout
         /// it interrupted, and one after it the files the commit replaced. A slot's first save in a session
         /// sweeps them; a slot never saved again keeps them. None over a storage that can't list.
         /// </remarks>
-        public async IntTask PopulateLeftoverSlotsAsync(IList<string> destination,
-            CancellationToken cancellation = default)
+        public async IntTask PopulateLeftoverSlotsAsync(IList<string> destination, CancellationToken cancellation = default)
         {
-            if (destination == null)
-                throw new ArgumentNullException(nameof(destination));
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
 
             var keys = ListPool<StorageKeyInfo>.Get();
 

@@ -8,9 +8,11 @@ using Sanctuary.Layout;
 #if PERSISTENCE_HAS_UNITASK
 using IntTask = Cysharp.Threading.Tasks.UniTask<int>;
 using SlotHeaderTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveSlotHeader>;
+using SlotMetadataTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.SlotMetadata>;
 #else
 using IntTask = System.Threading.Tasks.Task<int>;
 using SlotHeaderTask = System.Threading.Tasks.Task<Sanctuary.SaveSlotHeader>;
+using SlotMetadataTask = System.Threading.Tasks.Task<Sanctuary.Core.SlotMetadata>;
 #endif
 
 namespace Sanctuary
@@ -89,8 +91,7 @@ namespace Sanctuary
         /// <exception cref="NotSupportedException">The storage cannot enumerate its keys.</exception>
         public async IntTask PopulateAsync(IList<SaveSlotInfo> destination, CancellationToken cancellation = default)
         {
-            if (destination == null)
-                throw new ArgumentNullException(nameof(destination));
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
 
             if (_storage is not IListableStorage listable)
                 throw new NotSupportedException(
@@ -133,8 +134,7 @@ namespace Sanctuary
         /// asks the mapper instead of assuming anything about how keys collate.
         /// </para>
         /// </remarks>
-        private static int Group(List<StorageKeyInfo> keys, ISlotKeyMapper mapper,
-            IComparer<StorageKeyInfo> comparer, IList<SaveSlotInfo> destination)
+        private static int Group(List<StorageKeyInfo> keys, ISlotKeyMapper mapper, IComparer<StorageKeyInfo> comparer, IList<SaveSlotInfo> destination)
         {
             keys.Sort(comparer);
 
@@ -150,16 +150,13 @@ namespace Sanctuary
             for (var i = 0; i < keys.Count; i++)
             {
                 var info = keys[i];
-
-                if (info.Key == null)
-                    continue;
+                if (info.Key == null) continue;
 
                 var key = info.Key.AsSpan();
 
                 // A key the layout does not recognise belongs to something else sharing this
                 // storage; skip rather than invent a slot for it.
-                if (mapper.TryGetSlot(key, out var slot) == false)
-                    continue;
+                if (mapper.TryGetSlot(key, out var slot) == false) continue;
 
                 if (slotName == null || current.SequenceEqual(slot) == false)
                 {
@@ -195,8 +192,7 @@ namespace Sanctuary
                     modifiedTicks = info.ModifiedUtcTicks;
             }
 
-            if (slotName == null)
-                return added;
+            if (slotName == null) return added;
 
             destination.Add(new SaveSlotInfo(slotName, totalBytes, modifiedTicks, keyCount, metadataBytes));
             return added + 1;
@@ -209,15 +205,10 @@ namespace Sanctuary
         /// <paramref name="verify"/>, also checks the file belongs to its save, which reads the save's envelope
         /// (the whole save for single-file). Dispose the result.
         /// </summary>
-        public SlotMetadataTask ReadMetadataAsync(string slot, string version = null, bool verify = false,
-            CancellationToken cancellation = default)
+        public SlotMetadataTask ReadMetadataAsync(string slot, string version = null, bool verify = false, CancellationToken cancellation = default)
         {
-            if (string.IsNullOrEmpty(slot))
-                throw new ArgumentNullException(nameof(slot));
-
-            if (version != null)
-                SlotVersionNames.ThrowIfInvalid(version);
-
+            if (string.IsNullOrEmpty(slot)) throw new ArgumentNullException(nameof(slot));
+            if (version != null) SlotVersionNames.ThrowIfInvalid(version);
             return SlotMetadataFiles.ReadAsync(_storage, slot, version, Allocator.Persistent, verify, cancellation);
         }
 
@@ -239,8 +230,7 @@ namespace Sanctuary
         /// </returns>
         public async SlotHeaderTask ReadHeaderAsync(string slot, CancellationToken cancellation = default)
         {
-            if (string.IsNullOrEmpty(slot))
-                throw new ArgumentNullException(nameof(slot));
+            if (string.IsNullOrEmpty(slot)) throw new ArgumentNullException(nameof(slot));
 
             var read = default(StorageReadResult);
 
@@ -284,11 +274,8 @@ namespace Sanctuary
                 // Checksum before parsing, matching what the layouts do: a corrupt buffer must not
                 // reach the decoder at all.
                 EnvelopeCodec.ValidateChecksum(span);
-
                 var envelope = EnvelopeCodec.Read(span, out _);
-
-                return new SaveSlotHeader(SaveSlotStatus.Valid, envelope.FormatVersion, envelope.TimestampUtc,
-                    envelope.TypeCount, envelope.RecordCount, envelope.Checksum, envelope.MetadataLength);
+                return new SaveSlotHeader(SaveSlotStatus.Valid, envelope.FormatVersion, envelope.TimestampUtc, envelope.TypeCount, envelope.RecordCount, envelope.Checksum, envelope.MetadataLength);
             }
             catch (SaveCorruptedException exception)
             {
@@ -320,8 +307,7 @@ namespace Sanctuary
                 var leftMapped = _mapper.TryGetSlot(leftKey, out var leftSlot);
                 var rightMapped = _mapper.TryGetSlot(rightKey, out var rightSlot);
 
-                // Unmappable keys are dropped by the grouping pass anyway; park them at the end so
-                // they cannot land between two keys of the same slot.
+                // Unmappable keys are dropped by the grouping pass anyway; park them at the end so  they cannot land between two keys of the same slot.
                 if (leftMapped == false) return rightMapped ? 1 : 0;
                 if (rightMapped == false) return -1;
 

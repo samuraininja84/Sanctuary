@@ -276,7 +276,7 @@ namespace Sanctuary.Layout
 			var copied = await StorageKeyOperations.CopyAsync(_storage, source, destination, cancellation);
 			_known[source] = copied;
 
-            if (moved) _known[destination] = true;
+            if (copied) _known[destination] = true;
             else await DeleteAsync(slot, destination, cancellation);
         }
 

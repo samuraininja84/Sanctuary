@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 #if UNITY_6000_5_OR_NEWER
 using Unity.Scripting.LifecycleManagement;
 #endif
@@ -5,8 +7,6 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 #endif
 #if PERSISTENCE_HAS_UNITASK
-using System;
-using System.Threading;
 using PairTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Threading.StorageGatePair>;
 #else
 using PairTask = System.Threading.Tasks.Task<Sanctuary.Threading.StorageGatePair>;

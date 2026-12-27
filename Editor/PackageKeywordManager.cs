@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Build;
-using Sanctuary.Utils;
+using Sanctuary.Utility;
 
 namespace Sanctuary.Editor
 {
@@ -33,9 +33,7 @@ namespace Sanctuary.Editor
             // changing defines requests a recompilation, and a recompilation racing the Test
             // Runner's player build fails the whole job with "Error building Player because
             // scripts are compiling". CI projects declare the defines they want in ProjectSettings.
-            if (Application.isBatchMode)
-                return;
-
+            if (Application.isBatchMode) return;
             EditorApplication.delayCall += LoadKeywords;
         }
 
