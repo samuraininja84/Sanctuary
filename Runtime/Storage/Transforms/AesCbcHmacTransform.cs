@@ -1,9 +1,9 @@
 using System;
+using System.Text;
 using System.Buffers;
 using System.Security.Cryptography;
-using System.Text;
-using Sanctuary.Buffers;
 using Sanctuary.Core;
+using Sanctuary.Buffers;
 
 namespace Sanctuary.Storage.Transforms
 {

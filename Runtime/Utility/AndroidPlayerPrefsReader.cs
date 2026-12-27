@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Enumerates PlayerPrefs keys on Android through the <b>Android PlayerPrefs Reader</b> sample's
@@ -45,13 +45,15 @@ namespace Sanctuary.Utils
 			using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
 			using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
 
-			if (activity == null) return;
+			if (activity == null)
+				return;
 
 			_activity = AndroidJNI.NewGlobalRef(activity.GetRawObject());
 
 			var local = FindReaderClass();
 
-			if (local == IntPtr.Zero) return;
+			if (local == IntPtr.Zero)
+				return;
 
 			_reader = AndroidJNI.NewGlobalRef(local);
 			AndroidJNI.DeleteLocalRef(local);
@@ -68,7 +70,8 @@ namespace Sanctuary.Utils
 			{
 				var type = AndroidJNI.FindClass(JavaClass);
 
-				if (AndroidJNI.ExceptionOccurred() == IntPtr.Zero) return type;
+				if (AndroidJNI.ExceptionOccurred() == IntPtr.Zero)
+					return type;
 
 				AndroidJNI.ExceptionClear();
 			}
@@ -100,7 +103,9 @@ namespace Sanctuary.Utils
 				_arguments[1].l = suffix;
 
 				var array = AndroidJNI.CallStaticObjectMethod(_reader, _method, _arguments);
-				if (array == IntPtr.Zero) return ReadOnlySpan<string>.Empty;
+
+				if (array == IntPtr.Zero)
+					return ReadOnlySpan<string>.Empty;
 
 				try
 				{
@@ -108,12 +113,15 @@ namespace Sanctuary.Utils
 					// one becomes a string exactly once and none is discarded.
 					var length = AndroidJNI.GetArrayLength(array);
 
-					if (length > _keys.Length) Array.Resize(ref _keys, length);
+					if (length > _keys.Length)
+						Array.Resize(ref _keys, length);
 
 					for (var i = 0; i < length; i++)
 					{
 						var element = AndroidJNI.GetObjectArrayElement(array, i);
-						if (element == IntPtr.Zero) continue;
+
+						if (element == IntPtr.Zero)
+							continue;
 
 						_keys[count++] = AndroidJNI.GetStringUTFChars(element);
 						AndroidJNI.DeleteLocalRef(element);
@@ -134,8 +142,12 @@ namespace Sanctuary.Utils
 
 		public void Dispose()
 		{
-			if (_reader != IntPtr.Zero) AndroidJNI.DeleteGlobalRef(_reader);
-			if (_activity != IntPtr.Zero) AndroidJNI.DeleteGlobalRef(_activity);
+			if (_reader != IntPtr.Zero)
+				AndroidJNI.DeleteGlobalRef(_reader);
+
+			if (_activity != IntPtr.Zero)
+				AndroidJNI.DeleteGlobalRef(_activity);
+
 			Array.Clear(_keys, 0, _keys.Length);
 			_keys = Array.Empty<string>();
 		}

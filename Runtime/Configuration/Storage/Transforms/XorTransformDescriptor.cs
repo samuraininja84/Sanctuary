@@ -25,7 +25,9 @@ namespace Sanctuary.Configuration.Storage.Transforms
 		{
 			// Checked here so the message names the field to fill in, not the constructor's parameter.
 			if (pattern == null || pattern.Length == 0 || Array.TrueForAll(pattern, static b => b == 0))
-				throw new InvalidOperationException($"[{nameof(XorTransformDescriptor)}] Pattern is empty or all zero, which would store the data unmasked. Enter at least one non-zero byte.");
+				throw new InvalidOperationException(
+					$"[{nameof(XorTransformDescriptor)}] Pattern is empty or all zero, which would store the data unmasked. " +
+					$"Enter at least one non-zero byte.");
 
 			return new XorTransform(pattern);
 		}

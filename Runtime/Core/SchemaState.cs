@@ -10,7 +10,6 @@ namespace Sanctuary.Core
 	{
 		public readonly string TypeName;
 		public readonly int Version;
-
 		private readonly int _hashCode;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]

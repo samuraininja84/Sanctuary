@@ -34,7 +34,6 @@ namespace Sanctuary.Core
         private static Type ResolveMiss(SerializedType descriptor)
 		{
 			var result = descriptor.ToString();
-
 			var type = Type.GetType(result) ?? throw new InvalidOperationException($"Cannot resolve type '{result}'.");
 
 			// Type.GetType resolves an attacker-controlled name from the save file, so the result

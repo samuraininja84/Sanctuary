@@ -4,7 +4,7 @@ using System.Buffers;
 using System.IO;
 using UnityEngine;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Enumerates PlayerPrefs keys from the Unity preferences file on Linux,
@@ -32,18 +32,22 @@ namespace Sanctuary.Utils
 				config = string.IsNullOrEmpty(home) ? null : Path.Combine(home, ".config");
 			}
 
-			_path = config == null ? null : Path.Combine(config, "unity3d", Application.companyName, Application.productName, "prefs");
+			_path = config == null
+				? null
+				: Path.Combine(config, "unity3d", Application.companyName, Application.productName, "prefs");
 		}
 
 		public ReadOnlySpan<string> EnumerateKeys(string postfix)
 		{
 			_buffer.Reset(_buffer.Storage);
 
-			if (_path == null) return ReadOnlySpan<string>.Empty;
+			if (_path == null)
+				return ReadOnlySpan<string>.Empty;
 
 			var bytes = PrefsKeyBuffer.TryReadFile(_path, out var length);
 
-			if (bytes == null) return ReadOnlySpan<string>.Empty;
+			if (bytes == null)
+				return ReadOnlySpan<string>.Empty;
 
 			try
 			{
@@ -57,7 +61,10 @@ namespace Sanctuary.Utils
 			return _buffer.Keys;
 		}
 
-		public void Dispose() => _buffer.Reset(Array.Empty<string>());
+		public void Dispose()
+		{
+			_buffer.Reset(Array.Empty<string>());
+		}
 	}
 }
 #endif

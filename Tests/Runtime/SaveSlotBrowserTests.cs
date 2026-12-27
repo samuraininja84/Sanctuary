@@ -224,10 +224,11 @@ namespace Sanctuary.Tests
 			var storage = new MemoryStorage();
 			var layout = new SingleFileSaveLayout(storage);
 			using var manager = new SaveManager(new UnityJsonSerializer(), layout);
-			var store = new ShardStore();
-
-			store.Add(new TestShard(Guid.NewGuid(), 1, "a"));
-			store.Add(new TestShard(Guid.NewGuid(), 2, "b"));
+			var store = new ShardStore
+            {
+                new TestShard(Guid.NewGuid(), 1, "a"),
+                new TestShard(Guid.NewGuid(), 2, "b")
+            };
 
 			await manager.SaveAsync("slot", store);
 
@@ -249,9 +250,10 @@ namespace Sanctuary.Tests
 			var storage = new MemoryStorage();
 			var layout = new MultiFileSaveLayout(storage);
 			using var manager = new SaveManager(new UnityJsonSerializer(), layout);
-			var store = new ShardStore();
-
-			store.Add(new TestShard(Guid.NewGuid(), 7, "multi"));
+			var store = new ShardStore
+            {
+                new TestShard(Guid.NewGuid(), 7, "multi")
+            };
 			await manager.SaveAsync("slot", store);
 
 			var header = await new SaveSlotBrowser(storage, layout).ReadHeaderAsync("slot");
@@ -264,8 +266,7 @@ namespace Sanctuary.Tests
 		public IEnumerator ReadHeader_MissingSlot() => AsyncTest.Run(async () =>
 		{
 			var storage = new MemoryStorage();
-			var header = await new SaveSlotBrowser(storage, new SingleFileSaveLayout(storage))
-				.ReadHeaderAsync("absent");
+			var header = await new SaveSlotBrowser(storage, new SingleFileSaveLayout(storage)).ReadHeaderAsync("absent");
 
 			Assert.AreEqual(SaveSlotStatus.Missing, header.Status);
 		});

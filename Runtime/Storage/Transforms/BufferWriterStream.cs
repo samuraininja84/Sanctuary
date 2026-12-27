@@ -7,10 +7,9 @@ namespace Sanctuary.Storage.Transforms
 	/// <summary>
 	/// Write-only <see cref="Stream"/> forwarding straight into an <see cref="IBufferWriter{T}"/>.
 	/// <para>
-	/// The BCL compression types are stream-based while <see cref="Core.IStorageTransform"/> is
-	/// span/writer-based. Bridging them through a <see cref="MemoryStream"/> would buy an extra full
-	/// copy of the payload on every save; this adapter lets the compressor emit directly into the
-	/// pipeline's arena instead.
+	/// The BCL compression types are stream-based while <see cref="Core.IStorageTransform"/> is span/writer-based. 
+	/// Bridging them through a <see cref="MemoryStream"/> would buy an extra full copy of the payload on every save; 
+	/// this adapter lets the compressor emit directly into the pipeline's arena instead.
 	/// </para>
 	/// </summary>
 	internal sealed class BufferWriterStream : Stream
@@ -48,9 +47,7 @@ namespace Sanctuary.Storage.Transforms
 
 		public override void Write(ReadOnlySpan<byte> buffer)
 		{
-			if (buffer.Length == 0)
-				return;
-
+			if (buffer.Length == 0) return;
 			buffer.CopyTo(_writer.GetSpan(buffer.Length));
 			_writer.Advance(buffer.Length);
 			_written += buffer.Length;

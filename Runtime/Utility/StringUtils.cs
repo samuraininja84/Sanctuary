@@ -2,9 +2,9 @@ using System;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
-    internal static partial class StringUtils
+	internal static partial class StringUtils
 	{
 		/// <summary>
 		/// A helper functions that searches a keyword inside unity symbols string,
@@ -36,7 +36,6 @@ namespace Sanctuary.Utils
 				
 				if (index + length < symbols.Length)
 				{
-
 					if (symbolsSpan[length] == ';') length++; // Consume the trailing semicolon (e.g., matching "AB" inside "AB;")
 					else continue; // Reject partial matches on the right (e.g., matching "A" inside "AB")
 				}
@@ -58,7 +57,6 @@ namespace Sanctuary.Utils
 		{
 			if (part1.Length == 0) return part2;
 			if (part2.Length == 0) return part1;
-
 			return string.Create(part1.Length + part2.Length + 1, (part1, part2), static (span, state) =>
 			{
 				state.part1.AsSpan().CopyTo(span);
@@ -73,7 +71,6 @@ namespace Sanctuary.Utils
 		{
 			if (range.start < 0 || str.Length < range.end) throw new ArgumentOutOfRangeException(nameof(range));
 			if (range.start == 0 && str.Length == range.length) return string.Empty;
-
 			return string.Create(str.Length - range.length, (str, range), static (span, state) =>
 			{
 				var oldSpan = state.str.AsSpan();

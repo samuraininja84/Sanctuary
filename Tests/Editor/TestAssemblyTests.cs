@@ -20,16 +20,14 @@ namespace Sanctuary.Editor.Tests
 			foreach (var guid in AssetDatabase.FindAssets($"{assembly} t:AssemblyDefinitionAsset"))
 			{
 				var candidate = AssetDatabase.GUIDToAssetPath(guid);
-
-				if (Path.GetFileNameWithoutExtension(candidate) == assembly)
-					path = candidate;
+				if (Path.GetFileNameWithoutExtension(candidate) == assembly) path = candidate;
 			}
 
 			Assert.IsNotNull(path, $"No assembly definition named {assembly}.");
 
 			var definition = File.ReadAllText(Path.GetFullPath(path));
-			var constraints = definition.Substring(definition.IndexOf("\"defineConstraints\""));
-			constraints = constraints.Substring(0, constraints.IndexOf(']'));
+			var constraints = definition[definition.IndexOf("\"defineConstraints\"")..];
+			constraints = constraints[..constraints.IndexOf(']')];
 
 			StringAssert.Contains("\"UNITY_INCLUDE_TESTS\"", constraints);
 		}

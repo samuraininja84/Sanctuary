@@ -1,11 +1,11 @@
 #if !PERSISTENCE_HAS_UNITASK
 using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.LowLevel;
+using Sanctuary.Utility;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -46,38 +46,31 @@ namespace Sanctuary.Threading
 
 		private static void CaptureMainThread()
 		{
-			if (_mainThreadId == -1) _mainThreadId = Thread.CurrentThread.ManagedThreadId;
+			if (_mainThreadId == -1)
+				_mainThreadId = Thread.CurrentThread.ManagedThreadId;
 		}
 
-		private static void InstallPlayerLoop()
+		/// <summary>Drains the queue at the end of every player-loop tick. Installing again replaces the first.</summary>
+		internal static void InstallPlayerLoop()
 		{
-			var loop = PlayerLoop.GetCurrentPlayerLoop();
-			var subsystems = new List<PlayerLoopSystem>(loop.subSystemList);
+			PlayerLoopSystem loop = PlayerLoop.GetCurrentPlayerLoop();
+			var system = new PlayerLoopSystem { type = typeof(PersistenceMainThreadDispatcher), updateDelegate = Drain };
 
-			// Idempotent across domain reloads: drop a prior copy before re-adding.
-			subsystems.RemoveAll(system => system.type == typeof(PersistenceMainThreadDispatcher));
-			subsystems.Add(new PlayerLoopSystem
-			{
-				type = typeof(PersistenceMainThreadDispatcher),
-				updateDelegate = Drain
-			});
-
-			loop.subSystemList = subsystems.ToArray();
+			PlayerLoopUtils.InsertChild(ref loop, system);
 			PlayerLoop.SetPlayerLoop(loop);
 		}
 
-		private static void Drain()
+		internal static void Drain()
 		{
 			// Snapshot the count so a continuation that re-posts cannot spin this loop forever.
-			var count = Continuations.Count;
+			int count = Continuations.Count;
 
-			while (count-- > 0 && Continuations.TryDequeue(out var continuation)) continuation();
+			while (count-- > 0 && Continuations.TryDequeue(out Action continuation))
+				continuation();
 		}
 	}
 
-	/// <summary>
-	/// Awaitable that resumes its continuation on a thread-pool thread.
-	/// </summary>
+	/// <summary>Awaitable that resumes its continuation on a thread-pool thread.</summary>
 	public readonly struct SwitchToThreadPoolAwaitable
 	{
 		public Awaiter GetAwaiter() => default;
@@ -92,9 +85,7 @@ namespace Sanctuary.Threading
 		}
 	}
 
-	/// <summary>
-	/// Awaitable that resumes its continuation on the Unity main thread via the dispatcher.
-	/// </summary>
+	/// <summary>Awaitable that resumes its continuation on the Unity main thread via the dispatcher.</summary>
 	public readonly struct SwitchToMainThreadAwaitable
 	{
 		private readonly CancellationToken _cancellation;

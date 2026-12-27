@@ -1,8 +1,8 @@
 using System;
-using System.Buffers;
 using System.Text;
+using System.Buffers;
 
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Extracts key names from the XML preferences file Unity writes on Linux: a
@@ -11,8 +11,8 @@ namespace Sanctuary.Utils
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Not platform-gated, for the same reason as <see cref="PlistKeyReader"/> — the format has no
-	/// Linux dependency, and gating it would put it beyond reach of anyone not building on Linux.
+	/// Not platform-gated: the format has no Linux dependency, and gating it would put it beyond
+	/// reach of anyone not building on Linux.
 	/// </para>
 	/// <para>
 	/// <b>Scans the raw UTF-8, never decoding the file.</b> That matters far more here than the
@@ -50,12 +50,16 @@ namespace Sanctuary.Utils
 			while (true)
 			{
 				var start = file.IndexOf(ElementPrefix);
-				if (start < 0) return;
+
+				if (start < 0)
+					return;
 
 				file = file[(start + ElementPrefix.Length)..];
 
 				var end = file.IndexOf(Quote);
-				if (end < 0) return; // Truncated file: keep whatever was already collected.
+
+				if (end < 0)
+					return; // Truncated file: keep whatever was already collected.
 
 				Accept(file[..end], encoded, postfix, ref destination);
 				file = file[(end + 1)..];

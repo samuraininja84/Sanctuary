@@ -6,120 +6,139 @@ using Unity.Collections.LowLevel.Unsafe;
 
 namespace Sanctuary.Buffers
 {
-	/// <summary>
-	/// <see cref="IBufferWriter{T}"/> over a <see cref="NativeList{T}"/> — the save
-	/// pipeline's arena. Serializers append through the standard writer contract while
-	/// the bytes land directly in unmanaged memory; the pipeline reads blob offsets
-	/// from <see cref="WrittenLength"/> deltas and hands <see cref="AsArray"/> to the
-	/// layout without a copy.
-	/// </summary>
-	/// <remarks>
-	/// Standard <see cref="IBufferWriter{T}"/> rules apply: spans/memory obtained from
-	/// <see cref="GetSpan"/>/<see cref="GetMemory"/> are invalidated by <see cref="Advance"/>
-	/// or a subsequent Get call (the arena may reallocate on growth). Not thread-safe.
-	/// </remarks>
-	public sealed unsafe class NativeListBufferWriter : IArenaWriter, IDisposable
-	{
-		private const int DefaultChunkSize = 256;
+    /// <summary>
+    /// <see cref="IBufferWriter{T}"/> over a growing native buffer — the save
+    /// pipeline's arena. Serializers append through the standard writer contract while
+    /// the bytes land directly in unmanaged memory; the pipeline reads blob offsets
+    /// from <see cref="WrittenLength"/> deltas and hands <see cref="AsArray"/> to the
+    /// layout without a copy.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Standard <see cref="IBufferWriter{T}"/> rules apply: spans/memory obtained from
+    /// <see cref="GetSpan"/>/<see cref="GetMemory"/> are invalidated by <see cref="Advance"/>
+    /// or a subsequent Get call (the arena may reallocate on growth). Not thread-safe.
+    /// </para>
+    /// <para>
+    /// The buffer is a <see cref="NativeArray{T}"/> of exactly the capacity asked for, not a
+    /// <see cref="NativeList{T}"/> (what the class is named after): a list rounds every capacity up to a power of
+    /// two, so an arena sized from the previous save held up to twice the save.
+    /// </para>
+    /// </remarks>
+    public sealed unsafe class NativeListBufferWriter : IArenaWriter, IDisposable
+    {
+        private const int DefaultChunkSize = 256;
 
-		private NativeList<byte> _list;
-		private UnmanagedMemoryManager _memoryManager;
+        private readonly Allocator _allocator;
 
-        public NativeListBufferWriter(int initialCapacity, Allocator allocator) => _list = new NativeList<byte>(initialCapacity, allocator);
+        private NativeArray<byte> _buffer;
+        private int _length;
+        private UnmanagedMemoryManager _memoryManager;
 
-        /// <summary>
-		/// Total bytes committed so far. Blob ranges are computed from before/after deltas.
-		/// </summary>
+        public NativeListBufferWriter(int initialCapacity, Allocator allocator)
+        {
+            _allocator = allocator;
+            _buffer = new NativeArray<byte>(initialCapacity, allocator, NativeArrayOptions.UninitializedMemory);
+        }
+
+        /// <summary>Total bytes committed so far. Blob ranges are computed from before/after deltas.</summary>
         public int WrittenLength
-		{
-			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			get => _list.Length;
-		}
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => _length;
+        }
 
-		/// <summary>
-		/// No-copy view over the committed bytes, valid until the next write or Dispose.
-		/// </summary>
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public NativeArray<byte> AsArray() => _list.AsArray();
+        /// <summary>Bytes the buffer holds before it grows. Test-only.</summary>
+        internal int Capacity => _buffer.Length;
 
-		/// <summary>
-		/// Resets the writer for reuse without releasing capacity.
-		/// </summary>
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Clear() => _list.Clear();
+        /// <summary>No-copy view over the committed bytes, valid until the next write or Dispose.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public NativeArray<byte> AsArray() => _buffer.GetSubArray(0, _length);
 
-		public void Advance(int count)
-		{
-			if (count < 0 || _list.Length + count > _list.Capacity) throw new ArgumentOutOfRangeException(nameof(count));
+        /// <summary>Resets the writer for reuse without releasing capacity.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Clear() => _length = 0;
 
-			// Bytes were already written through the span; just commit the length.
-			_list.ResizeUninitialized(_list.Length + count);
-		}
+        public void Advance(int count)
+        {
+            if (count < 0 || count > _buffer.Length - _length)
+                throw new ArgumentOutOfRangeException(nameof(count));
 
-		public Span<byte> GetSpan(int sizeHint = 0)
-		{
-			EnsureFreeCapacity(sizeHint);
-			return new Span<byte>((byte*)_list.GetUnsafePtr() + _list.Length, _list.Capacity - _list.Length);
-		}
+            // Bytes were already written through the span; just commit the length.
+            _length += count;
+        }
 
-		public Memory<byte> GetMemory(int sizeHint = 0)
-		{
-			EnsureFreeCapacity(sizeHint);
+        public Span<byte> GetSpan(int sizeHint = 0)
+        {
+            EnsureFreeCapacity(sizeHint);
+            return new Span<byte>((byte*)_buffer.GetUnsafePtr() + _length, _buffer.Length - _length);
+        }
 
-			// Memory<byte> cannot wrap a raw pointer directly; a reusable MemoryManager re-pointed at the current tail chunk bridges the gap for serializers that prefer GetMemory (e.g. MessagePack).
-			_memoryManager ??= new UnmanagedMemoryManager();
-			_memoryManager.Reset((byte*)_list.GetUnsafePtr() + _list.Length, _list.Capacity - _list.Length);
-			return _memoryManager.Memory;
-		}
+        public Memory<byte> GetMemory(int sizeHint = 0)
+        {
+            EnsureFreeCapacity(sizeHint);
 
-		public void Dispose()
-		{
-            // Dispose the NativeList, which releases its unmanaged memory. The MemoryManager does not own the memory and does not need to be disposed.
-            if (_list.IsCreated) _list.Dispose();
+            // Memory<byte> cannot wrap a raw pointer directly; a reusable MemoryManager
+            // re-pointed at the current tail chunk bridges the gap for serializers that
+            // prefer GetMemory (e.g. MessagePack).
+            _memoryManager ??= new UnmanagedMemoryManager();
+            _memoryManager.Reset((byte*)_buffer.GetUnsafePtr() + _length, _buffer.Length - _length);
+            return _memoryManager.Memory;
+        }
 
-            // The memory manager is just a view over the NativeList's unmanaged memory; it does not own it and does not need to be disposed.
+        public void Dispose()
+        {
+            if (_buffer.IsCreated)
+                _buffer.Dispose();
+
+            _buffer = default;
+            _length = 0;
             _memoryManager = null;
-		}
+        }
 
-		private void EnsureFreeCapacity(int sizeHint)
-		{
-            // If the caller doesn't care, use a default chunk size to avoid frequent small allocations.
-            if (sizeHint < 1) sizeHint = DefaultChunkSize;
+        private void EnsureFreeCapacity(int sizeHint)
+        {
+            if (sizeHint < 1)
+                sizeHint = DefaultChunkSize;
 
-            // The required capacity is the current length plus the requested size hint.
-            var required = _list.Length + sizeHint;
+            if (sizeHint <= _buffer.Length - _length)
+                return;
 
-            // If the current capacity is sufficient, nothing to do.
-            if (required <= _list.Capacity) return;
+            // Doubling keeps appending cheap; the first request says what is needed. Never past what an array can
+            // hold: near 1 GB doubling would overflow.
+            long required = (long)_length + sizeHint;
 
-            // Double the capacity, which is a common growth strategy for dynamic arrays.
-            var newCapacity = _list.Capacity * 2;
+            if (required > int.MaxValue)
+                throw new InvalidOperationException(
+                    $"[NativeListBufferWriter] A buffer of {required} bytes is over the 2 GB limit.");
 
-            // If the doubled capacity is still too small, grow to the required size.
-            if (newCapacity < required) newCapacity = required;
+            long wanted = _length == 0 ? required : Math.Max(required, _buffer.Length * 2L);
+            var capacity = (int)Math.Min(wanted, int.MaxValue);
+            var grown = new NativeArray<byte>(capacity, _allocator, NativeArrayOptions.UninitializedMemory);
 
-            // The NativeList will copy the existing bytes to the new allocation, so the caller's span/memory is invalidated.
-            _list.SetCapacity(newCapacity);
-		}
+            UnsafeUtility.MemCpy(grown.GetUnsafePtr(), _buffer.GetUnsafeReadOnlyPtr(), _length);
+            _buffer.Dispose();
+            _buffer = grown;
+        }
 
-		private sealed class UnmanagedMemoryManager : MemoryManager<byte>
-		{
-			private byte* _ptr;
-			private int _length;
+        private sealed class UnmanagedMemoryManager : MemoryManager<byte>
+        {
+            private byte* _ptr;
+            private int _length;
 
-			public void Reset(byte* ptr, int length)
-			{
-				_ptr = ptr;
-				_length = length;
-			}
+            public void Reset(byte* ptr, int length)
+            {
+                _ptr = ptr;
+                _length = length;
+            }
 
-			public override Span<byte> GetSpan() => new(_ptr, _length);
+            public override Span<byte> GetSpan() => new(_ptr, _length);
 
-			public override MemoryHandle Pin(int elementIndex = 0) => new(_ptr + elementIndex);
+            public override MemoryHandle Pin(int elementIndex = 0) => new(_ptr + elementIndex);
 
-			public override void Unpin() { }
+            public override void Unpin() { }
 
-			protected override void Dispose(bool disposing) { }
-		}
-	}
+            protected override void Dispose(bool disposing) { }
+        }
+    }
 }

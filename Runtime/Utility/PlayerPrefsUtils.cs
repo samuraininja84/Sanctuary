@@ -1,4 +1,4 @@
-namespace Sanctuary.Utils
+namespace Sanctuary.Utility
 {
 	/// <summary>
 	/// Picks the <see cref="IPlayerPrefsReader"/> for the current build target.
