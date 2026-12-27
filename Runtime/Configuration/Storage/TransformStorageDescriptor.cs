@@ -1,21 +1,21 @@
 using System;
-using Sanctuary.Attributes;
+using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Storage;
-using UnityEngine;
+using Sanctuary.Attributes;
 
 namespace Sanctuary.Configuration.Storage
 {
 	/// <summary>
-	/// Wraps another storage in a <see cref="TransformStorage"/> chain — compression, encryption, or
-	/// anything else reversible.
+	/// Wraps another storage in a <see cref="TransformStorage"/> chain — compression, encryption, or anything else reversible.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// This is the composing descriptor: <see cref="inner"/> is itself an <see cref="IStorageDescriptor"/>, so chains nest to any depth in the inspector.
 	/// </para>
 	/// <para>
-	/// <b>Order is the wire order.</b> Transforms apply top to bottom on write and reverse bottom to top on read, so compression belongs above encryption — ciphertext does not compress.
+	/// <b>Order is the wire order.</b> 
+	/// Transforms apply top to bottom on write and reverse bottom to top on read, so compression belongs above encryption — ciphertext does not compress.
 	/// </para>
 	/// <para>
 	/// The transforms built here belong to the returned storage and are disposed with it, so releasing the storage releases the whole chain.

@@ -3,8 +3,7 @@ using Sanctuary.Core;
 namespace Sanctuary.Configuration.Layout
 {
     /// <summary>
-    /// Serializable recipe for an <see cref="ISaveLayout"/>, the layout counterpart of
-    /// <see cref="Storage.IStorageDescriptor"/>.
+    /// Serializable recipe for an <see cref="ISaveLayout"/>, the layout counterpart of <see cref="Storage.IStorageDescriptor"/>.
     /// </summary>
     /// <remarks>
     /// <para>
