@@ -2,8 +2,10 @@ using System.Threading;
 using System.Collections.Generic;
 using Sanctuary.Core;
 #if PERSISTENCE_HAS_UNITASK
+using LoadResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.LoadResult>;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
 #else
+using LoadResultTask = System.Threading.Tasks.Task<Sanctuary.LoadResult>;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 #endif
 
@@ -45,7 +47,6 @@ namespace Sanctuary
             if (result.IsLoaded == false) return result;
 
             ShardStore store = result.Shards.AsShardStore();
-
             manager.TransferOrigin(slot, result.Shards, store);
             return result.WithShards(store);
         }
