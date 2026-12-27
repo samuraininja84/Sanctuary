@@ -59,5 +59,6 @@ stateDiagram-v2
 
 # Inspired By
 ---
+- #### [Unity Data Shards](https://github.com/Saesentsessis/Unity-Data-Shards)
 - #### [Safekeeper](https://github.com/aarthificial-unity/safekeeper)
 - #### [Fork](https://github.com/Crumpet-Labs/CLabs.Unity/tree/main/core/com.clabs.fork/Runtime)
