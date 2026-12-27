@@ -1,0 +1,19 @@
+{
+    "name": "Saesentsessis.Persistence.MessagePack",
+    "rootNamespace": "",
+    "references": [
+        "Saesentsessis.Persistence.Runtime",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "MessagePack.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

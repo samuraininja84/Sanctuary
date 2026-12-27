@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SaveFixtureGenerator")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+18b36c0a2c040149f0e2758da1618af8add3182b")]
 [assembly: System.Reflection.AssemblyProductAttribute("SaveFixtureGenerator")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SaveFixtureGenerator")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

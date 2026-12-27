@@ -1,0 +1,19 @@
+{
+    "name": "Saesentsessis.Persistence.MemoryPack",
+    "rootNamespace": "",
+    "references": [
+        "Saesentsessis.Persistence.Runtime",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "MemoryPack.Core.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

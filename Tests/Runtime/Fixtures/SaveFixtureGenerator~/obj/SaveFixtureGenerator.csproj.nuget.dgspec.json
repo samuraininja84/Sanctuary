@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\aaron\\Downloads\\Unity_Data_Shards\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj": {}
+    "C:\\Users\\aaron\\Documents\\GitHub\\Dwalm\\Assets\\Plugins\\Sanctuary\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj": {}
   },
   "projects": {
-    "C:\\Users\\aaron\\Downloads\\Unity_Data_Shards\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj": {
+    "C:\\Users\\aaron\\Documents\\GitHub\\Dwalm\\Assets\\Plugins\\Sanctuary\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\aaron\\Downloads\\Unity_Data_Shards\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj",
+        "projectUniqueName": "C:\\Users\\aaron\\Documents\\GitHub\\Dwalm\\Assets\\Plugins\\Sanctuary\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj",
         "projectName": "SaveFixtureGenerator",
-        "projectPath": "C:\\Users\\aaron\\Downloads\\Unity_Data_Shards\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj",
+        "projectPath": "C:\\Users\\aaron\\Documents\\GitHub\\Dwalm\\Assets\\Plugins\\Sanctuary\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\SaveFixtureGenerator.csproj",
         "packagesPath": "C:\\Users\\aaron\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\aaron\\Downloads\\Unity_Data_Shards\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\obj\\",
+        "outputPath": "C:\\Users\\aaron\\Documents\\GitHub\\Dwalm\\Assets\\Plugins\\Sanctuary\\Tests\\Runtime\\Fixtures\\SaveFixtureGenerator~\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\aaron\\AppData\\Roaming\\NuGet\\NuGet.Config",

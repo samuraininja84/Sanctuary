@@ -46,6 +46,56 @@
         "displayName": "ScriptableObject Serializers",
         "description": "Example demonstrating Serializers for Unity ScriptableObjects.",
         "path": "Samples~/ScriptableObjects"
+    },
+    {
+      "displayName": "Save Demo",
+      "description": "Start here: a scene with a tiny game and its save menu. Save under any name, load, undo a save, delete, and list saves with a summary. Needs no extra package.",
+      "path": "Samples~/Demo"
+    },
+    {
+      "displayName": "Backups",
+      "description": "A save policy on slot versions: the previous save kept as 'old', timed automatic backups, manual backups, and a load that restores the newest version that loads. Needs no extra package.",
+      "path": "Samples~/Backups"
+    },
+    {
+      "displayName": "Autosave",
+      "description": "Autosaves on a timer, on pause, focus loss and quit, keeping the last few as versions of one slot; per-trigger blockers and a window showing who blocks what. Requires com.saesentsessis.unity-collections-specialized 0.4.0.",
+      "path": "Samples~/Autosave"
+    },
+    {
+      "displayName": "System.Text.Json Serializer",
+      "description": "ISerializer backed by System.Text.Json with a zero-alloc SerializableGuid converter. Requires the System.Text.Json DLL.",
+      "path": "Samples~/SystemTextJson"
+    },
+    {
+      "displayName": "MessagePack Serializer",
+      "description": "ISerializer backed by MessagePack-CSharp with a raw 16-byte SerializableGuid formatter. Requires MessagePack + mpc for IL2CPP.",
+      "path": "Samples~/MessagePack"
+    },
+    {
+      "displayName": "MemoryPack Serializer",
+      "description": "ISerializer backed by Cysharp MemoryPack (buffer-native, fastest). Requires MemoryPack; shards must be [MemoryPackable] partial.",
+      "path": "Samples~/MemoryPack"
+    },
+    {
+      "displayName": "protobuf-net Serializer",
+      "description": "ISerializer backed by protobuf-net with auto member mapping and a fixed64 SerializableGuid surrogate. Requires protobuf-net.",
+      "path": "Samples~/ProtobufNet"
+    },
+    {
+      "displayName": "LZ4 Compression Transform",
+      "description": "IStorageTransform compressing each storage key with LZ4. Fast with a modest ratio; pure managed C#. Requires K4os.Compression.LZ4.",
+      "path": "Samples~/LZ4Compression"
+    },
+    {
+      "displayName": "Zstandard Compression Transform",
+      "description": "IStorageTransform compressing each storage key with Zstandard. Better ratio than LZ4, slower. Requires ZstdSharp.Port.",
+      "path": "Samples~/ZstdCompression"
+    },
+    {
+      "displayName": "Android PlayerPrefs Reader",
+      "description": "Java helper required to list PlayerPrefs save slots on Android. Filters keys Java-side, so only matches cross JNI. Needed only for slot browsing; rebuild the APK after importing.",
+      "path": "Samples~/AndroidPlayerPrefsReader"
     }
 ]
 }
