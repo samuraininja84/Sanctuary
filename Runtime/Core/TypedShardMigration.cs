@@ -43,13 +43,17 @@ namespace Sanctuary.Core
 
 		void ISerializerAware.BindSerializer(ISerializer serializer) => _serializer = serializer;
 
-		/// <summary>Transform the deserialized old shape into the current shard. Pure and stateless.</summary>
+		/// <summary>
+		/// Transform the deserialized old shape into the current shard. 
+		/// Pure and stateless.
+		/// </summary>
 		protected abstract TNew Convert(TOld old);
 
 		public void Migrate(ReadOnlySpan<byte> src, IBufferWriter<byte> dst)
 		{
 			if (_serializer == null) throw new InvalidOperationException(
-					$"{GetType().Name} requires a serializer. Register it in a MigrationRegistry passed to a SaveManager (or built via SaveManagerBuilder) so the serializer can be bound.");
+					$"{GetType().Name} requires a serializer. " +
+					"Register it in a MigrationRegistry passed to a SaveManager (or built via SaveManagerBuilder) so the serializer can be bound.");
 
 			var old = (TOld)_serializer.Deserialize(src, typeof(TOld));
 			_serializer.Serialize(Convert(old), typeof(TNew), dst);
