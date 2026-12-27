@@ -1,16 +1,16 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Threading;
+using Sanctuary.Core;
 using Saesentsessis.Collections;
-using Saesentsessis.Persistence.Core;
 #if PERSISTENCE_HAS_UNITASK
-using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveResult>;
 #else
-using SaveResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = System.Threading.Tasks.Task<Sanctuary.SaveResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Saves a shard list on its own: on a timer, when the application pauses, loses focus or quits (each

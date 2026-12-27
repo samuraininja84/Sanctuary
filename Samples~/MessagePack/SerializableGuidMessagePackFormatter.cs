@@ -1,11 +1,11 @@
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
+using Sanctuary.Core;
 using MessagePack;
 using MessagePack.Formatters;
-using Saesentsessis.Persistence.Core;
 
-namespace Saesentsessis.Persistence.Serialization.MessagePack
+namespace Sanctuary.Serialization.MessagePack
 {
 	/// <summary>
 	/// Encodes <see cref="SerializableGuid"/> as a raw 16-byte MessagePack bin (Head, Tail — both

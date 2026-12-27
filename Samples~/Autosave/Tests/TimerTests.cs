@@ -3,7 +3,7 @@ using System.Collections;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>The interval: when it saves, what restarts it, and what time counts.</summary>
 	public class TimerTests : AutoSaveTestBase

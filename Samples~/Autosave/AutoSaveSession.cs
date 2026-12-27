@@ -1,19 +1,19 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
-using Saesentsessis.Persistence.Buffers;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Threading;
+using System.Collections.Generic;
 using UnityEngine;
+using Sanctuary.Core;
+using Sanctuary.Buffers;
+using Sanctuary.Threading;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
-using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
-using SaveResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = System.Threading.Tasks.Task<Sanctuary.SaveResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// The managed half of a saver, beside its <see cref="AutoSaverState"/>: runs its autosaves one at a time and

@@ -1,9 +1,9 @@
 using System;
 using System.Buffers;
+using Sanctuary.Core;
 using MessagePack;
-using Saesentsessis.Persistence.Core;
 
-namespace Saesentsessis.Persistence.Serialization.MessagePack
+namespace Sanctuary.Serialization.MessagePack
 {
 	/// <summary>
 	/// <see cref="ISerializer"/> backed by MessagePack-CSharp. Serialization writes straight into the

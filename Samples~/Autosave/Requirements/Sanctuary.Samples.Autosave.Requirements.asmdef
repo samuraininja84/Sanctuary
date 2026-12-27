@@ -1,6 +1,6 @@
 {
-    "name": "Saesentsessis.Persistence.Samples.Autosave.Requirements",
-    "rootNamespace": "Saesentsessis.Persistence.Samples.Autosave",
+    "name": "Sanctuary.Samples.Autosave.Requirements",
+    "rootNamespace": "Sanctuary.Samples.Autosave.Requirements",
     "references": [],
     "includePlatforms": [
         "Editor"

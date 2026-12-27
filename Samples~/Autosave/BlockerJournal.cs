@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using Debug = UnityEngine.Debug;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Who holds each blocker, for the Autosave window and the report of blockers never released. Kept in the

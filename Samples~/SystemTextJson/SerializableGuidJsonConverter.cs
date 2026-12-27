@@ -1,9 +1,9 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Serialization.SystemTextJson
+namespace Sanctuary.Serialization.SystemTextJson
 {
 	/// <summary>
 	/// Reads/writes <see cref="SerializableGuid"/> as its 32-char "N" hex string with no heap

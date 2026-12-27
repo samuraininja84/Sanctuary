@@ -2,7 +2,7 @@ using System.Collections;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>Pause, focus loss and quit: immediate where the storage allows it, async otherwise.</summary>
 	public class TriggerTests : AutoSaveTestBase

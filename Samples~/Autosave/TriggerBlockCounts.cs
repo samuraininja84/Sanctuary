@@ -1,6 +1,6 @@
 using Unity.Mathematics;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>How many blockers hold each trigger, indexed by the trigger's bit. 8 B.</summary>
 	internal unsafe struct TriggerBlockCounts

@@ -8,7 +8,7 @@ using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	// What Unity calls: installing with the first saver, clearing when play mode is left, freeing with the code.
 	internal static partial class AutoSaveRuntime

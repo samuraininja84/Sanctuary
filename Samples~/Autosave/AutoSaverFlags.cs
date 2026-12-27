@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>What a saver is doing, in <see cref="AutoSaverState"/>.</summary>
 	[Flags]

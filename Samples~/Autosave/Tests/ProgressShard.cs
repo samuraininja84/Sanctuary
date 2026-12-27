@@ -1,8 +1,8 @@
 using System;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	[Serializable]
 	public sealed class ProgressShard : IDataShard

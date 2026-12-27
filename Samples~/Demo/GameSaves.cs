@@ -1,22 +1,22 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Storage;
-using Saesentsessis.Persistence.Storage.Transforms;
+using System.Collections.Generic;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Storage;
+using Sanctuary.Serialization;
+using Sanctuary.Storage.Transforms;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
-using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.SaveResult>;
-using LoadResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.LoadResult>;
+using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveResult>;
+using LoadResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.LoadResult>;
 #else
 using TaskType = System.Threading.Tasks.Task;
-using SaveResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.SaveResult>;
-using LoadResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.LoadResult>;
+using SaveResultTask = System.Threading.Tasks.Task<Sanctuary.SaveResult>;
+using LoadResultTask = System.Threading.Tasks.Task<Sanctuary.LoadResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>
 	/// Everything the demo does with saves: one <see cref="SaveManager"/>, set up in the constructor, and the few

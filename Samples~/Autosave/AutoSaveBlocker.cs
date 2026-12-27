@@ -1,7 +1,7 @@
 using System;
 using Saesentsessis.Collections;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Holds some of an <see cref="AutoSaver"/>'s triggers back until disposed (<see cref="AutoSaver.Block"/>).
@@ -23,13 +23,19 @@ namespace Saesentsessis.Persistence.Samples.Autosave
 			Handle = handle;
 		}
 
-		/// <summary>The saver whose triggers it holds.</summary>
+		/// <summary>
+		/// The saver whose triggers it holds.
+		/// </summary>
 		public AutoSaver Saver => _saver;
 
-		/// <summary>Whether it still holds its triggers back: neither it nor its saver was disposed.</summary>
+		/// <summary>
+		/// Whether it still holds its triggers back: neither it nor its saver was disposed.
+		/// </summary>
 		public bool IsActive => AutoSaveRuntime.IsActive(this);
 
-		/// <summary>The triggers it holds back; <see cref="AutoSaveTriggers.None"/> when it isn't <see cref="IsActive"/>.</summary>
+		/// <summary>
+		/// The triggers it holds back; <see cref="AutoSaveTriggers.None"/> when it isn't <see cref="IsActive"/>.
+		/// </summary>
 		public AutoSaveTriggers BlockedTriggers => AutoSaveRuntime.TriggersOf(this);
 
 		public bool Equals(AutoSaveBlocker other) => Handle.Equals(other.Handle) && _saver.Equals(other._saver);
@@ -38,7 +44,9 @@ namespace Saesentsessis.Persistence.Samples.Autosave
 
 		public override int GetHashCode() => HashCode.Combine(Handle, _saver);
 
-		/// <summary>Releases its triggers. Does nothing when already released.</summary>
+		/// <summary>
+		/// Releases its triggers. Does nothing when already released.
+		/// </summary>
 		public void Dispose() => AutoSaveRuntime.Release(this);
 
 		public static bool operator ==(AutoSaveBlocker left, AutoSaveBlocker right) => left.Equals(right);

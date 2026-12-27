@@ -1,16 +1,16 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
+using Sanctuary.Core;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 #else
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// The older autosaves of one slot, kept as its versions <c>backup_&lt;tag&gt;-&lt;time&gt;</c>: names the next

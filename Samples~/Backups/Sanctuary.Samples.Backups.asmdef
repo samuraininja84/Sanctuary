@@ -1,8 +1,8 @@
 {
-    "name": "Saesentsessis.Persistence.Samples.Backups",
-    "rootNamespace": "Saesentsessis.Persistence.Samples.Backups",
+    "name": "Sanctuary.Samples.Backups",
+    "rootNamespace": "Sanctuary.Samples.Backups",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
+        "Sanctuary",
         "UniTask"
     ],
     "includePlatforms": [],

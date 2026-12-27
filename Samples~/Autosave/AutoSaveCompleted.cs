@@ -1,6 +1,8 @@
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
-	/// <summary>An autosave went through: <see cref="AutoSaver.Completed"/>.</summary>
+	/// <summary>
+	/// An autosave went through: <see cref="AutoSaver.Completed"/>.
+	/// </summary>
 	public readonly struct AutoSaveCompleted
 	{
 		public AutoSaveCompleted(AutoSaver saver, AutoSaveTriggers trigger, SaveResult result, string keptAs)

@@ -1,12 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Collections.Generic;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
-using UnityEngine;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Editor
+namespace Sanctuary.Samples.Autosave.Editor
 {
 	/// <summary>
 	/// Window/Saesentsessis/Persistence/Autosave: every <see cref="AutoSaver"/> in play mode, when its timer saves

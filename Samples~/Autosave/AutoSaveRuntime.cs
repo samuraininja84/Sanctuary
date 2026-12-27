@@ -1,21 +1,21 @@
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Threading;
+using System.Diagnostics;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
+using Sanctuary.Core;
+using Sanctuary.Threading;
 #if UNITY_6000_5_OR_NEWER
 using Unity.Scripting.LifecycleManagement;
 #endif
 #if PERSISTENCE_HAS_UNITASK
-using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveResult>;
 #else
-using SaveResultTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.SaveResult>;
+using SaveResultTask = System.Threading.Tasks.Task<Sanctuary.SaveResult>;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// What every <see cref="AutoSaver"/> and <see cref="AutoSaveBlocker"/> handle points into, and the only holder

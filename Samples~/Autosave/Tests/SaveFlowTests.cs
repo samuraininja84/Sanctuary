@@ -1,16 +1,16 @@
 using System;
-using System.Buffers;
-using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Buffers;
 using System.Threading;
+using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>One autosave from start to end: its events, failures, cancellation, metadata, and disposal during it.</summary>
 	public class SaveFlowTests : AutoSaveTestBase

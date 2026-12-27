@@ -5,7 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>Holding triggers back: stacking, per trigger, releasing, and who is recorded.</summary>
 	public class BlockerTests : AutoSaveTestBase

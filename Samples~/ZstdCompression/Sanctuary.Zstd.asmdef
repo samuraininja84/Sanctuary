@@ -1,9 +1,9 @@
 {
-    "name": "Saesentsessis.Persistence.ProtobufNet",
-    "rootNamespace": "",
+    "name": "Sanctuary.Zstd",
+    "rootNamespace": "Sanctuary.Zstd",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
-        "Unity.Collections"
+        "Unity.Collections",        
+        "Sanctuary"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

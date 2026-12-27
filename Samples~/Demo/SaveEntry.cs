@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>One row of the save list.</summary>
 	public readonly struct SaveEntry

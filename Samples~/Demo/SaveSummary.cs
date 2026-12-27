@@ -1,7 +1,7 @@
 using System;
 using System.Buffers.Binary;
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>
 	/// What the save list shows about a save. It is stored as the save's metadata file, which is read without loading

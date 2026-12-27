@@ -1,12 +1,12 @@
 {
-    "name": "Saesentsessis.Persistence.Samples.Backups.Tests",
-    "rootNamespace": "Saesentsessis.Persistence.Samples.Backups.Tests",
+    "name": "Sanctuary.Samples.Backups.Tests",
+    "rootNamespace": "Sanctuary.Samples.Backups.Tests",
     "references": [
+        "Unity.Collections",       
         "UnityEngine.TestRunner",
-        "Saesentsessis.Persistence.Runtime",
-        "Saesentsessis.Persistence.Samples.Backups",
-        "UniTask",
-        "Unity.Collections"
+        "Sanctuary",
+        "Sanctuary.Samples.Backups",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

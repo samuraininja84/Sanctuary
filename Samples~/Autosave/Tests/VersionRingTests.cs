@@ -1,14 +1,14 @@
 using System;
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>The kept autosaves: how many, their names, and those of an earlier session.</summary>
 	public class VersionRingTests : AutoSaveTestBase

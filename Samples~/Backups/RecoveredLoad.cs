@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Backups
+namespace Sanctuary.Samples.Backups
 {
 	/// <summary>What <see cref="BackupSaver.LoadOrRestoreAsync"/> loaded, and from where.</summary>
 	public readonly struct RecoveredLoad

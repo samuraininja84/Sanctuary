@@ -1,4 +1,4 @@
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Holds a quit back until the quit autosaves are done: the first quit is refused while they run, and the one

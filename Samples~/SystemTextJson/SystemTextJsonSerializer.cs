@@ -1,11 +1,11 @@
 using System;
 using System.Buffers;
-using System.Reflection;
 using System.Text.Json;
+using System.Reflection;
 using System.Text.Json.Serialization.Metadata;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Serialization.SystemTextJson
+namespace Sanctuary.Serialization.SystemTextJson
 {
 	/// <summary>
 	/// <see cref="ISerializer"/> backed by System.Text.Json. <see cref="Utf8JsonWriter"/> targets

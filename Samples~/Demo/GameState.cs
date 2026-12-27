@@ -1,6 +1,6 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>
 	/// The running game's data as typed properties over the <see cref="ShardStore"/> that is saved and loaded.

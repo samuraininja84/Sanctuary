@@ -1,9 +1,9 @@
-﻿using MessagePack;
+﻿using Sanctuary.Core;
+using MessagePack;
 using MessagePack.Formatters;
 using MessagePack.Resolvers;
-using Saesentsessis.Persistence.Core;
 
-namespace Saesentsessis.Persistence.Serialization.MessagePack
+namespace Sanctuary.Serialization.MessagePack
 {
 	public class MyApplicationResolver : IFormatterResolver
 	{

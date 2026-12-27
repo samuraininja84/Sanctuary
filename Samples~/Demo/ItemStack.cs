@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>Some of one item in the <see cref="InventoryShard"/>.</summary>
 	[Serializable]

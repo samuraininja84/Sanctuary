@@ -1,7 +1,7 @@
+using Sanctuary.Core;
 using MemoryPack;
-using Saesentsessis.Persistence.Core;
 
-namespace Saesentsessis.Persistence.Serialization.MemoryPack
+namespace Sanctuary.Serialization.MemoryPack
 {
 	/// <summary>
 	/// Encodes <see cref="SerializableGuid"/> as its raw 16 unmanaged bytes. Because the struct is a

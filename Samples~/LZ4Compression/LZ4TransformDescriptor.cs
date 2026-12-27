@@ -1,10 +1,10 @@
 using System;
-using K4os.Compression.LZ4;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms.LZ4;
 using UnityEngine;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms.LZ4;
+using K4os.Compression.LZ4;
 
-namespace Saesentsessis.Persistence.Configuration.Storage.Transforms
+namespace Sanctuary.Configuration.Storage.Transforms
 {
 	[Serializable]
 	public sealed class LZ4TransformDescriptor : ITransformDescriptor

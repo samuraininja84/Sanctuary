@@ -1,7 +1,7 @@
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 using ProtoBuf;
 
-namespace Saesentsessis.Persistence.Serialization.ProtobufNet
+namespace Sanctuary.Serialization.ProtobufNet
 {
 	/// <summary>
 	/// protobuf-net surrogate for <see cref="SerializableGuid"/> — protobuf-net maps unsupported

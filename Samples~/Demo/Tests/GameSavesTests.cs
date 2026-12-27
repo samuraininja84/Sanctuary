@@ -1,11 +1,11 @@
 using System;
+using System.IO;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Sanctuary.Core;
 using Object = UnityEngine.Object;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
@@ -13,7 +13,7 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Demo.Tests
+namespace Sanctuary.Samples.Demo.Tests
 {
 	/// <summary>
 	/// The Save Demo sample: its save calls over real files in every configuration, and that its screen starts.

@@ -1,25 +1,20 @@
 {
-    "name": "Saesentsessis.Persistence.Samples.Autosave.Tests",
-    "rootNamespace": "Saesentsessis.Persistence.Samples.Autosave.Tests",
+    "name": "Sanctuary.Samples.Autosave",
+    "rootNamespace": "Sanctuary.Samples.Autosave",
     "references": [
-        "UnityEngine.TestRunner",
-        "Saesentsessis.Persistence.Runtime",
-        "Saesentsessis.Persistence.Samples.Autosave",
-        "Saesentsessis.Collections",
-        "UniTask",
         "Unity.Collections",
-        "Unity.Mathematics"
+        "Unity.Mathematics",        
+        "Sanctuary.Runtime",
+        "Saesentsessis.Collections",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": true,
-    "precompiledReferences": [
-        "nunit.framework.dll"
-    ],
-    "autoReferenced": false,
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
     "defineConstraints": [
-        "UNITY_INCLUDE_TESTS",
         "PERSISTENCE_HAS_COLLECTIONS_SPECIALIZED"
     ],
     "versionDefines": [

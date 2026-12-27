@@ -1,4 +1,4 @@
-package com.saesentsessis.persistence;
+package com.sanctuary;
 
 import android.app.Activity;
 import android.content.Context;

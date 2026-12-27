@@ -1,6 +1,6 @@
 using Saesentsessis.Collections;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>A read-only view by index of what runs, for the Autosave window and the tests.</summary>
 	internal static class AutoSaveDiagnostics
@@ -13,7 +13,9 @@ namespace Saesentsessis.Persistence.Samples.Autosave
 
 		public static ref readonly AutoSaverState StateOf(in AutoSaver saver) => ref AutoSaveRuntime.StateOf(saver);
 
-		/// <summary>Who holds a blocker. False where that isn't recorded, or its saver was disposed.</summary>
+		/// <summary>
+		/// Who holds a blocker. False where that isn't recorded, or its saver was disposed.
+		/// </summary>
 		public static bool TryGetBlocker(int index, out AutoSaveBlockerSource source, out AutoSaveTriggers triggers)
 		{
 			StableIndexHandle blocker = AutoSaveRuntime.Blockers.At(index);

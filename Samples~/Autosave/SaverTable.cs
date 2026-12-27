@@ -1,8 +1,8 @@
 using System;
-using Saesentsessis.Collections;
 using Unity.Collections;
+using Saesentsessis.Collections;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Every live saver: its <see cref="AutoSaverState"/> in native memory, its <see cref="AutoSaveSession"/> in an

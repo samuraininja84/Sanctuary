@@ -1,19 +1,19 @@
 using System;
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Layout;
-using Saesentsessis.Persistence.Serialization;
-using Saesentsessis.Persistence.Threading;
+using Sanctuary.Core;
+using Sanctuary.Layout;
+using Sanctuary.Serialization;
+using Sanctuary.Threading;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 #else
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>
 	/// What the Autosave tests share: a clock and a quit the test drives, a storage in memory, and a clean runtime

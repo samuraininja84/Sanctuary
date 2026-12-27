@@ -1,11 +1,11 @@
 using System;
 using System.Buffers;
 using System.Buffers.Binary;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms;
 using ZstdSharp;
 
-namespace Saesentsessis.Persistence.Storage.Transforms.Zstd
+namespace Sanctuary.Storage.Transforms.Zstd
 {
 	/// <summary>
 	/// Zstandard compression backed by ZstdSharp — a pure managed C# port of zstd, so like the LZ4

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>What an <see cref="AutoSaver"/> saves to, how often, and how many autosaves it keeps.</summary>
 	/// <remarks>

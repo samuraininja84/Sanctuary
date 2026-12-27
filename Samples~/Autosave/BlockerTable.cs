@@ -1,8 +1,8 @@
 using System;
-using Saesentsessis.Collections;
 using Unity.Collections;
+using Saesentsessis.Collections;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// The triggers each live blocker holds, 1 B per blocker. <c>default</c> is an empty table that
@@ -12,8 +12,7 @@ namespace Saesentsessis.Persistence.Samples.Autosave
 	{
 		private UnsafeStableIndexList<AutoSaveTriggers> _triggers;
 
-		public BlockerTable(int capacity)
-			=> _triggers = new UnsafeStableIndexList<AutoSaveTriggers>(capacity, Allocator.Persistent);
+		public BlockerTable(int capacity) => _triggers = new UnsafeStableIndexList<AutoSaveTriggers>(capacity, Allocator.Persistent);
 
 		public int Length => _triggers.IsCreated ? _triggers.Length : 0;
 

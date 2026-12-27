@@ -1,9 +1,9 @@
 using System;
-using Saesentsessis.Persistence.Core;
-using Saesentsessis.Persistence.Storage.Transforms.Zstd;
+using Sanctuary.Core;
+using Sanctuary.Storage.Transforms.Zstd;
 using UnityEngine;
 
-namespace Saesentsessis.Persistence.Configuration.Storage.Transforms
+namespace Sanctuary.Configuration.Storage.Transforms
 {
 	[Serializable]
 	public class ZstdTransformDescriptor : ITransformDescriptor

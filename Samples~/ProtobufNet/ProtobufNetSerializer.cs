@@ -1,13 +1,13 @@
 using System;
 using System.Buffers;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Reflection;
-using Saesentsessis.Persistence.Core;
-using ProtoBuf.Meta;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
 using UnityEngine;
+using Sanctuary.Core;
+using ProtoBuf.Meta;
 
-namespace Saesentsessis.Persistence.Serialization.ProtobufNet
+namespace Sanctuary.Serialization.ProtobufNet
 {
 	/// <summary>
 	/// <see cref="ISerializer"/> backed by protobuf-net (v3, which is <see cref="IBufferWriter{T}"/>-

@@ -1,8 +1,8 @@
 using System;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Backups
+namespace Sanctuary.Samples.Backups
 {
 	/// <summary>
 	/// What <see cref="BackupSaver"/> keeps of a slot: the previous save, and timed automatic backups.

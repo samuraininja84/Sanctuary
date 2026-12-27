@@ -1,9 +1,9 @@
 using System;
 using System.Buffers;
+using Sanctuary.Core;
 using MemoryPack;
-using Saesentsessis.Persistence.Core;
 
-namespace Saesentsessis.Persistence.Serialization.MemoryPack
+namespace Sanctuary.Serialization.MemoryPack
 {
 	/// <summary>
 	/// <see cref="ISerializer"/> backed by Cysharp's MemoryPack — a zero-encoding binary serializer

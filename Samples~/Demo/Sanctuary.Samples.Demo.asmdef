@@ -1,8 +1,8 @@
 {
-    "name": "Saesentsessis.Persistence.Samples.Demo",
-    "rootNamespace": "Saesentsessis.Persistence.Samples.Demo",
+    "name": "Sanctuary.Samples.Demo",
+    "rootNamespace": "Sanctuary.Samples.Demo",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
+        "Sanctuary",
         "UniTask"
     ],
     "includePlatforms": [],

@@ -1,11 +1,11 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Utils;
 using UnityEngine.LowLevel;
 using UnityEngine.TestTools;
+using Sanctuary.Utility;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>Handles, and what a play session leaves behind for the next one.</summary>
 	public class LifecycleTests : AutoSaveTestBase

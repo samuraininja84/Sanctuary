@@ -1,25 +1,25 @@
 using System;
+using System.Threading;
+using System.Collections.Generic;
 #if ENABLE_PERSISTENCE_SAFE_CONCURRENCY
 using System.Collections.Concurrent;
 #endif
-using System.Collections.Generic;
-using System.Threading;
-using Saesentsessis.Persistence.Core;
+using Sanctuary.Core;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
-using RecoveredLoadTask = Cysharp.Threading.Tasks.UniTask<Saesentsessis.Persistence.Samples.Backups.RecoveredLoad>;
+using RecoveredLoadTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Samples.Backups.RecoveredLoad>;
 using BackupListTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.List<System.DateTime>>;
 using StringTask = Cysharp.Threading.Tasks.UniTask<string>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
-using RecoveredLoadTask = System.Threading.Tasks.Task<Saesentsessis.Persistence.Samples.Backups.RecoveredLoad>;
+using RecoveredLoadTask = System.Threading.Tasks.Task<Sanctuary.Samples.Backups.RecoveredLoad>;
 using BackupListTask = System.Threading.Tasks.Task<System.Collections.Generic.List<System.DateTime>>;
 using StringTask = System.Threading.Tasks.Task<string>;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Backups
+namespace Sanctuary.Samples.Backups
 {
 	/// <summary>
 	/// Saves through a <see cref="SaveManager"/> and keeps a slot's history:
@@ -28,7 +28,7 @@ namespace Saesentsessis.Persistence.Samples.Backups
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Built only on <see cref="SaveManager"/>'s public version calls (<c>Saesentsessis.Persistence.Core.IVersionedSaveLayout</c>),
+	/// Built only on <see cref="SaveManager"/>'s public version calls (<c>Sanctuary.Core.IVersionedSaveLayout</c>),
 	/// so it is a starting point to copy and change. It doesn't own the manager.
 	/// </para>
 	/// <para>

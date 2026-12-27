@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Saesentsessis.Persistence.Samples.Autosave.Editor")]
-[assembly: InternalsVisibleTo("Saesentsessis.Persistence.Samples.Autosave.Tests")]
+[assembly: InternalsVisibleTo("Sanctuary.Samples.Autosave.Editor")]
+[assembly: InternalsVisibleTo("Sanctuary.Samples.Autosave.Tests")]

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>What the hero carries: a list of structs inside one shard.</summary>
 	[Serializable]

@@ -1,9 +1,9 @@
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using Saesentsessis.Persistence.Core;
+using System.Diagnostics;
+using System.Collections.Generic;
 using UnityEngine;
+using Sanctuary.Core;
 using Debug = UnityEngine.Debug;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
@@ -11,7 +11,7 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using TaskType = System.Threading.Tasks.Task;
 #endif
 
-namespace Saesentsessis.Persistence.Samples.Demo
+namespace Sanctuary.Samples.Demo
 {
 	/// <summary>
 	/// A tiny game with a save menu: earn gold, buy items, save under any name, load, undo, delete. The saving is in

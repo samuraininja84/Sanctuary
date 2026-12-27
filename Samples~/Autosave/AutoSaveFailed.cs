@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>An autosave failed: <see cref="AutoSaver.Failed"/>. The next trigger tries again.</summary>
 	public readonly struct AutoSaveFailed

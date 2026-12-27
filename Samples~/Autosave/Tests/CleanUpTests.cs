@@ -3,11 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Saesentsessis.Persistence.Core;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Sanctuary.Core;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>
 	/// Deleting the autosaves past the limit when only immediate autosaves happen: a mobile game that is paused, and

@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// Writes an autosave's metadata file (what a load screen shows: chapter, playtime, a thumbnail) into

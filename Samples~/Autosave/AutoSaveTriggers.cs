@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Samples.Autosave
+namespace Sanctuary.Samples.Autosave
 {
 	/// <summary>
 	/// What makes an <see cref="AutoSaver"/> save (<see cref="AutoSaveSettings.Triggers"/>), and what an

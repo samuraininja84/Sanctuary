@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 using Unity.Collections.LowLevel.Unsafe;
 
-namespace Saesentsessis.Persistence.Samples.Autosave.Tests
+namespace Sanctuary.Samples.Autosave.Tests
 {
 	/// <summary>The sizes the types document, and how settings store their time.</summary>
 	public class DataLayoutTests

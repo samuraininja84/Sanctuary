@@ -1,9 +1,9 @@
 {
-    "name": "Saesentsessis.Persistence.Zstd",
-    "rootNamespace": "",
+    "name": "Sanctuary.LZ4",
+    "rootNamespace": "Sanctuary.LZ4",
     "references": [
-        "Saesentsessis.Persistence.Runtime",
-        "Unity.Collections"
+        "Unity.Collections",        
+        "Sanctuary"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
