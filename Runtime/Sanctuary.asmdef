@@ -5,7 +5,8 @@
         "Unity.Burst",
         "Unity.Collections",
         "Unity.Mathematics",
-        "UniTask"
+        "UniTask",
+        "InitArgs"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -33,6 +34,11 @@
             "name": "com.unity.services.cloudsave",
             "expression": "3.0.0",
             "define": "PERSISTENCE_HAS_CLOUDSAVE"
+        },
+        {
+            "name": "com.sisus.init-args",
+            "expression": "1.0.0",
+            "define": "PERSISTENCE_HAS_INIT_ARGS"
         }
     ],
     "noEngineReferences": false

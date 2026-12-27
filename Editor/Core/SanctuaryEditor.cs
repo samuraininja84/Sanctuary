@@ -9,6 +9,7 @@ using UnityEditorInternal;
 using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
+using Sanctuary.Tracking;
 using Sanctuary.Serialization;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
@@ -36,7 +37,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveManagement.registry;
+        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
 
         [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
 
@@ -141,13 +142,13 @@ namespace Sanctuary.Editor.Core
         }
 
         [MenuItem(MenuPath + "Clear Cache")]
-        public static void ClearCache() => SaveManagement.ClearRegistry();
+        public static void ClearCache() => SaveableTracking.ClearRegistry();
 
         private void OnEnable()
         {
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
-            SaveManagement.OnSaveCompleted += Refresh;
-            SaveManagement.OnDeleteCompleted += Refresh;
+            SaveableTracking.OnSaveCompleted += Refresh;
+            SaveableTracking.OnDeleteCompleted += Refresh;
 
             // Get all methods with the InspectorHeaderToolbarButtonAttribute
             var methods = TypeCache.GetMethodsWithAttribute<SanctuaryToolbarButtonAttribute>();
@@ -172,8 +173,8 @@ namespace Sanctuary.Editor.Core
         private void OnDisable()
         {
             // Unsubscribe from the OnSaveCompleted and OnDeleteCompleted events to avoid memory leaks
-            SaveManagement.OnSaveCompleted -= Refresh;
-            SaveManagement.OnDeleteCompleted -= Refresh;
+            SaveableTracking.OnSaveCompleted -= Refresh;
+            SaveableTracking.OnDeleteCompleted -= Refresh;
 
             // Unsubscribe all toolbar button methods
             OnDrawToolbar = delegate { };
@@ -899,8 +900,11 @@ namespace Sanctuary.Editor.Core
                         // Add an arrow to indicate the current location
                         string addDot = id == _currentLocation ? "  ● " : "  ";
 
+                        // Buffer space between the edge and the list item element
+                        float centerSpacing = 1.45f;
+
                         // Calculate the rectangle for the list item element
-                        var elementRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
+                        var elementRect = new Rect(rect.x, rect.y + centerSpacing, rect.width, EditorGUIUtility.singleLineHeight);
 
                         // Create a list item for each location in the chunk, if clicked, set it as the current location
                         if (ReorderableListItem(elementRect, id, addDot + name, _currentLocation)) _currentLocation = id;
@@ -1040,6 +1044,13 @@ namespace Sanctuary.Editor.Core
 
             // Draw a search field with a toolbar style
             searchString = EditorGUILayout.TextField(searchString, searchField);
+
+            // Create Update Tracking Content
+            var updateContent = EditorGUIUtility.IconContent("d_Refresh");
+            updateContent.tooltip = "Collect and register all MonoBehaviour classes by the type ISaveableBehaviour";
+
+            // Draw a button to collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            if (GUILayout.Button(updateContent, _miniButtonStyle, GUILayout.Width(20f))) RefreshTrackedBehaviours();
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -1304,6 +1315,17 @@ namespace Sanctuary.Editor.Core
                     #endregion
                 }
             };
+        }
+
+        // Remember to add a method to clear dead references
+        private static void RefreshTrackedBehaviours()
+        {
+            // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+
+            // Register each saveable behaviour with the Sanctuary system
+            foreach (var saveable in saveables.ToArray()) saveable.Register();
         }
 
         #endregion

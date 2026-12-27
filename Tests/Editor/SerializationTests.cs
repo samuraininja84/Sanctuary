@@ -143,7 +143,7 @@ namespace Sanctuary.Editor.Tests
         {
             var storage = new FileStorage(path, TestExtension);
             var serializer = new UnityJsonSerializer(true);
-            return SaveManagement.CreateSingleManagementPair(serializer, storage);
+            return SaveManagementExtensions.CreateSingleManagementPair(serializer, storage);
         }
 
 #if PERSISTENCE_HAS_NEWTONSOFT
@@ -273,7 +273,7 @@ namespace Sanctuary.Editor.Tests
         {
             var storage = new FileStorage(path, TestExtension);
             var serializer = new NewtonsoftJsonSerializer(CreateNewtonsoftSettings());
-            return SaveManagement.CreateSingleManagementPair(serializer, storage);
+            return SaveManagementExtensions.CreateSingleManagementPair(serializer, storage);
         }
 
 #endif

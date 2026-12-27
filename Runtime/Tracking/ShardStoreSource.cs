@@ -13,7 +13,7 @@ using BoolTask = System.Threading.Tasks.Task<bool>;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 #endif
 
-namespace Sanctuary.Serialization
+namespace Sanctuary.Tracking
 {
     /// <summary>
     /// Combines a name and a ShardStore to create a unique identifier for saving and loading data.
@@ -191,26 +191,26 @@ namespace Sanctuary.Serialization
         public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.SaveAsync(source.Name, source.Store, token);
-            SaveManagement.OnSaveCompleted.Invoke();
+            SaveableTracking.OnSaveCompleted.Invoke();
         }
 
         public static async TaskType LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.LoadAsync(source.Name, token);
-            SaveManagement.OnLoadCompleted.Invoke();
+            SaveableTracking.OnLoadCompleted.Invoke();
         }
 
         public static async ShardStoreTask LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             var shardStore = (await manager.LoadAsync(source.Name, token)).AsShardStore();
-            SaveManagement.OnLoadCompleted.Invoke();
+            SaveableTracking.OnLoadCompleted.Invoke();
             return shardStore;
         }
 
         public static async TaskType DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.DeleteAsync(source.Name, token);
-            SaveManagement.OnDeleteCompleted.Invoke();
+            SaveableTracking.OnDeleteCompleted.Invoke();
         }
 
         public static async BoolTask ExistsAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default) => await manager.ExistsAsync(source.Name, token);
