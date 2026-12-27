@@ -6,7 +6,7 @@ using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
 using BoolTask = System.Threading.Tasks.Task<bool>;
 #endif
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// Optional capability: an <see cref="IStorage"/> that can move and copy values between keys
@@ -18,7 +18,7 @@ namespace Saesentsessis.Persistence.Core
 	/// keys. Over a storage with this capability a kept previous save costs nothing extra
 	/// (<c>FileStorage</c> renames the file its crash-safe write already moves aside); over any other
 	/// storage the layouts fall back to reading the value and writing it under the new key
-	/// (<see cref="Saesentsessis.Persistence.Storage.StorageKeyOperations"/>), which works everywhere and
+	/// (<see cref="Sanctuary.Storage.StorageKeyOperations"/>), which works everywhere and
 	/// costs one read and one write.
 	/// </para>
 	/// <para>

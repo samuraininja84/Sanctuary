@@ -1,6 +1,6 @@
 using System;
 
-namespace Saesentsessis.Persistence.Core
+namespace Sanctuary.Core
 {
 	/// <summary>
 	/// A synchronous storage operation (<see cref="ISynchronousStorage"/>) found its resource held by another operation and stopped waiting for it: 
