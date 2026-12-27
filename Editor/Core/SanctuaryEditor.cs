@@ -1045,6 +1045,13 @@ namespace Sanctuary.Editor.Core
             // Draw a search field with a toolbar style
             searchString = EditorGUILayout.TextField(searchString, searchField);
 
+            // Create Update Tracking Content
+            var updateContent = EditorGUIUtility.IconContent("d_Refresh");
+            updateContent.tooltip = "Collect and register all MonoBehaviour classes by the type ISaveableBehaviour";
+
+            // Draw a button to collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            if (GUILayout.Button(updateContent, _miniButtonStyle, GUILayout.Width(20f))) RefreshTrackedBehaviours();
+
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
 
@@ -1131,15 +1138,6 @@ namespace Sanctuary.Editor.Core
 
             // End the scroll view
             EditorGUILayout.EndScrollView();
-
-            // Push the update tracking button to the bottom of the section
-            GUILayout.FlexibleSpace();
-
-            // Create Update Tracking Content
-            var updateContent = new GUIContent("Update Tracking", "Collect and register all MonoBehaviour classes by the type ISaveableBehaviour");
-
-            // Draw a button to collect and register all MonoBehaviour classes by the type ISaveableBehaviour
-            if (GUILayout.Button(updateContent)) CollectTrackedBehaviours();
 
             // End the area for the tracker section
             GUILayout.EndArea();
@@ -1320,7 +1318,7 @@ namespace Sanctuary.Editor.Core
         }
 
         // Remember to add a method to clear dead references
-        private static void CollectTrackedBehaviours()
+        private static void RefreshTrackedBehaviours()
         {
             // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
             var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);

@@ -7,7 +7,7 @@
     /// Objects implementing this interface should be registered with <see cref="SaveStoreRegistry"/>.
     /// It can be done manually, by adding the <see cref="SaveStoreDispatcher"/> component to the same game object, or by saving directly via <see cref="SaveStoreRegistry"/> methods.
     /// </remarks>
-    [System.Obsolete("This interface needs work for the new save system. It will be replaced with a new contract once I've resolved the editor issues.")]
+    [System.Obsolete("This interface needs work for the new save system. It will be replaced with ISaveableBehaviour.")]
     public interface ISaveHandler 
     {
         /// <summary>
