@@ -113,6 +113,7 @@ namespace Sanctuary.Editor.Core
         private bool HorizontalLayout => Screen.width > Screen.height;
         private bool HasSaves => _slots != null && _slots.Count > 0;
         private bool ShowLocation => SanctuaryEditorProcessor.showLocationWhenNamed;
+        private bool FilterData => SanctuaryEditorProcessor.filterData;
         private static string DefaultPath => Path.Combine(Application.persistentDataPath, "Save_Data");
         private const string DefaultExtension = ".sav";
 
@@ -645,6 +646,9 @@ namespace Sanctuary.Editor.Core
             // Draw a button to open the saves folder
             if (GUILayout.Button(openSavesFolderContent, _toolButtonStyle)) SavesFolderOpener.OpenSavesFolder();
 
+            // Create toggle button content
+            SanctuaryEditorProcessor.ToggleFilterData(_toolButtonStyle);
+
             // Add some space between the buttons and the search field
             GUILayout.Space(3f);
 
@@ -685,32 +689,56 @@ namespace Sanctuary.Editor.Core
             // Calculate the y position for the data section, accounting for the header and spacing
             float yPosition = header + spacing;
 
-            // Start the area for the shards section
-            var shardsRect = SaveSlotDrawerHelper.StartLocationArea(HorizontalLayout, dataSplit, yPosition, height);
+            // If filtering data is enabled, draw the shards and data sections side by side with a draggable splitter, otherwise, draw the data section in a single vertical layout
+            if (FilterData)
+            {
+                // Start the area for the shards section
+                var shardsRect = SaveSlotDrawerHelper.StartLocationArea(HorizontalLayout, dataSplit, yPosition, height);
 
-            // Render the shards GUI
-            ShardsGUI(data);
+                // Render the shards GUI
+                ShardsGUI(data);
 
-            // End the area for the shards section
-            GUILayout.EndArea();
+                // End the area for the shards section
+                GUILayout.EndArea();
 
-            // Create a draggable splitter at the right edge of the shards and locations section for the data section
-            SaveSlotDrawerHelper.CreateDataSplitter(this, HorizontalLayout, dataSectionRect, new Vector2(shardsRect.width, shardsRect.y), minDataSplit, spacing, height, ref dataSplit, ref resizingData);
+                // Calculate the size for the draggable splitter based on the width of the shards section and its y position
+                var size = new Vector2(shardsRect.width, shardsRect.y);
 
-            // Start a vertical layout for the data section that expands to fill the remaining width
-            EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                // Create a draggable splitter at the right edge of the shards and locations section for the data section
+                SaveSlotDrawerHelper.CreateDataSplitter(this, HorizontalLayout, dataSectionRect, size, minDataSplit, spacing, height, ref dataSplit, ref resizingData);
 
-            // Create an area for the data section
-            SaveSlotDrawerHelper.StartDataArea(HorizontalLayout, dataSectionRect, dataSplit, yPosition, shardsRect.width, height, spacing);
+                // Start a vertical layout for the data section that expands to fill the remaining width
+                EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
 
-            // Render the data GUI
-            DataGUI(data);
+                // Create an area for the data section
+                SaveSlotDrawerHelper.StartDataArea(HorizontalLayout, dataSectionRect, dataSplit, yPosition, shardsRect.width, height, spacing);
 
-            // End the area for the data section
-            GUILayout.EndArea();
+                // Render the data GUI
+                DataGUI(data);
 
-            // End the vertical layout for the data section
-            EditorGUILayout.EndVertical();
+                // End the area for the data section
+                GUILayout.EndArea();
+
+                // End the vertical layout for the data section
+                EditorGUILayout.EndVertical();
+            }
+            else
+            {
+                // If filtering data is disabled, draw the shards and data sections in a single vertical layout
+                EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                
+                // Create an area for the data section
+                SaveSlotDrawerHelper.StartDataArea(dataSectionRect, header + spacing, height);
+
+                // Render the data GUI
+                DataGUI(data);
+                
+                // End the area for the data section
+                GUILayout.EndArea();
+
+                // End the vertical layout for the data section
+                EditorGUILayout.EndVertical();
+            }
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -968,11 +996,29 @@ namespace Sanctuary.Editor.Core
         private void DataGUI(ShardStore data)
         {
             // Display the header for the data section
-            Header("Data: " + _currentLocation?.ToString());
+            Header(FilterData ? "Data: " + _currentLocation?.ToString() : "Data: All Locations");
 
             // Set up a scroll view for the data display areas
             _dataScrollPos = EditorGUILayout.BeginScrollView(_dataScrollPos);
 
+            // If filtering data is enabled, only display the data for the currently selected location
+            var formatted = FilterData ? FilteredData(data) : RawData(data, searchString);
+
+            // Disable editing of the text area to prevent focusing the text area and modifying the data
+            EditorGUI.BeginDisabledGroup(true);
+
+            // Display the formatted data in a text area
+            EditorGUILayout.TextArea(formatted, GUILayout.ExpandHeight(true));
+
+            // Re-enable GUI after displaying the text area
+            EditorGUI.EndDisabledGroup();
+
+            // End the scroll view
+            EditorGUILayout.EndScrollView();
+        }
+
+        private string FilteredData(ShardStore data)
+        {
             // Only display data if a location is selected
             if (!string.IsNullOrEmpty(_currentLocation) && SerializableGuid.TryParse(_currentLocation, out var key))
             {
@@ -989,25 +1035,51 @@ namespace Sanctuary.Editor.Core
                     };
 
                     // Convert the data to a formatted JSON string for display
-                    var formatted = Newtonsoft.Json.JsonConvert.SerializeObject(value, settings);
+                    return Newtonsoft.Json.JsonConvert.SerializeObject(value, settings);
 #else
                     // Convert the data to a string for display
-                    var formatted = JsonUtility.ToJson(value, true);
+                    return JsonUtility.ToJson(value, true);
 #endif
-
-                    // Disable editing of the text area to prevent focusing the text area and modifying the data
-                    EditorGUI.BeginDisabledGroup(true);
-
-                    // Display the formatted data in a text area
-                    EditorGUILayout.TextArea(formatted, GUILayout.ExpandHeight(true));
-
-                    // Re-enable GUI after displaying the text area
-                    EditorGUI.EndDisabledGroup();
                 }
             }
 
-            // End the scroll view
-            EditorGUILayout.EndScrollView();
+            // If no location is selected or the data for the current location is not found, return an empty string
+            return string.Empty;
+        }
+
+        private static string RawData(ShardStore data, string searchString)
+        {
+            // If filtering data is disabled, display all data entries in the ShardStore
+            var values = new List<IDataShard>();
+
+            // Get an enumerator for the data to iterate through all entries in the ShardStore
+            foreach (var shard in data)
+            {
+                // Get the identifier for the shard and convert it to a string for display
+                var location = shard.Name + " - " + shard.Identifier.ToString();
+
+                // Skip shard names that do not match the search string, if a search string is provided
+                if (!string.IsNullOrEmpty(location) && !string.IsNullOrEmpty(searchString) && !location.ToLower().Contains(searchString.ToLower())) continue;
+
+                // Add the shard to the list of values to be displayed if it matches the search criteria
+                values.Add(shard);
+            }
+
+#if PERSISTENCE_HAS_NEWTONSOFT
+            // Configure the JsonSerializerSettings for formatting and type handling
+            Newtonsoft.Json.JsonSerializerSettings settings = new()
+            {
+                TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto,
+                Formatting = Newtonsoft.Json.Formatting.Indented,
+                NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore
+            };
+
+            // Convert the data to a formatted JSON string for display
+            return Newtonsoft.Json.JsonConvert.SerializeObject(values, settings);
+#else
+            // Convert the data to a string for display
+            return JsonUtility.ToJson(values, true);
+#endif
         }
 
         #endregion
@@ -1753,6 +1825,15 @@ namespace Sanctuary.Editor.Core
         }
 
         /// <summary>
+        /// Begins a padded data area within the specified rectangle.
+        /// </summary>
+        /// <param name="rect">The rectangle that provides the width for the data area.</param>
+        /// <param name="y">The vertical position of the data area.</param>
+        /// <param name="height">The height of the data area.</param>
+        /// <param name="padding">The horizontal padding applied to each side of the data area.</param>
+        public static void StartDataArea(Rect rect, float y, float height, float padding = 3f) => GUILayout.BeginArea(new(padding, y, rect.width - (padding * 2), height), EditorStyles.objectFieldThumb);
+
+        /// <summary>
         /// Creates and manages a draggable data splitter for an editor window.
         /// </summary>
         /// <param name="window">The editor window to repaint while resizing.</param>
@@ -1810,14 +1891,7 @@ namespace Sanctuary.Editor.Core
         /// <param name="y">The vertical position of the tracker area.</param>
         /// <param name="height">The height of the tracker area.</param>
         /// <param name="padding">The horizontal padding for the tracker area.</param>
-        public static void StartTrackerArea(Rect rect, float y, float height, float padding = 3f)
-        {
-            // Get the rect for the data section
-            var trackerRect = new Rect(padding, y, rect.width - (padding * 2), height);
-
-            // Create an area for the data section
-            GUILayout.BeginArea(trackerRect, EditorStyles.objectFieldThumb);
-        }
+        public static void StartTrackerArea(Rect rect, float y, float height, float padding = 3f) => GUILayout.BeginArea(new(padding, y, rect.width - (padding * 2), height), EditorStyles.objectFieldThumb);
 
         /// <summary>
         /// Compiles identifying, modification, and file size information for a save slot.

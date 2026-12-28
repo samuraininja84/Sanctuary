@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEditor;
 using Sanctuary.Samples.Provider;
 using Sanctuary.Editor.Attributes;
+using Sanctuary.Editor.Extensions;
 
 namespace Sanctuary.Editor.Core
 {
@@ -18,7 +19,7 @@ namespace Sanctuary.Editor.Core
         public static bool showLocationWhenNamed = false;
 
         // File filtering
-        public static bool filterFiles = false;
+        public static bool filterData = false;
 
         /// <summary>
         /// The menu path for accessing Sanctuary's preferences in Unity's Preferences window.
@@ -41,9 +42,9 @@ namespace Sanctuary.Editor.Core
         public const string showLocationKey = "Sanctuary_ShowLocationWhenNamed";
 
         /// <summary>
-        /// The EditorPrefs key for saving the filter files preference.
+        /// The EditorPrefs key for saving the filter data preference.
         /// </summary>
-        public const string filterFilesKey = "Sanctuary_FilterFiles";
+        public const string filterDataKey = "Sanctuary_FilterData";
 
         static SanctuaryEditorProcessor()
         {
@@ -68,11 +69,11 @@ namespace Sanctuary.Editor.Core
             // Load the showLocationWhenNamed preference from EditorPrefs
             showLocationWhenNamed = EditorPrefs.GetBool(showLocationKey);
 
-            // If there is no key for filterFiles, set it to false
-            if (!EditorPrefs.HasKey(filterFilesKey)) EditorPrefs.SetBool(filterFilesKey, false);
+            // If there is no key for filterData, set it to false
+            if (!EditorPrefs.HasKey(filterDataKey)) EditorPrefs.SetBool(filterDataKey, false);
 
-            // Load the filterFiles preference from EditorPrefs
-            filterFiles = EditorPrefs.GetBool(filterFilesKey);
+            // Load the filterData preference from EditorPrefs
+            filterData = EditorPrefs.GetBool(filterDataKey);
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
@@ -176,6 +177,26 @@ namespace Sanctuary.Editor.Core
                 // Open the Sanctuary preferences in Unity's Preferences window
                 SettingsService.OpenUserPreferences(preferencesMenuPath);
             }
+        }
+
+        public static bool ToggleFilterData(GUIStyle style)
+        {
+            // Create toggle button content
+            GUIContent toggleContent = (filterData ? "ToggleOn" : "ToggleOff").ToGUIContent();
+            toggleContent.tooltip = filterData ? "Filtering data enabled. Click to disable." : "Filtering data disabled. Click to enable.";
+
+            // Draw the toggle button
+            if (GUILayout.Button(toggleContent, style))
+            {
+                // Toggle the filterData state
+                filterData = !filterData;
+
+                // Save the new value to EditorPrefs
+                EditorPrefs.SetBool(filterDataKey, filterData);
+            }
+
+            // Return the current state of filterData
+            return filterData;
         }
     }
 }
