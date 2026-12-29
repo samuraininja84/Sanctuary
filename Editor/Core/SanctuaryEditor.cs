@@ -42,8 +42,6 @@ namespace Sanctuary.Editor.Core
 
         private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
 
-        [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
-
         #region Save Management Variables
 
         // Registered saves
@@ -56,13 +54,30 @@ namespace Sanctuary.Editor.Core
         // Data caches
         [NonSerialized] private readonly Dictionary<string, string> _chunkNames = new();
 
-        #endregion
-
-        #region GUI Variables
-
         // Reorderable list for the store tracker section
         [NonSerialized] private ReorderableList trackerList, shardsList = null;
         [NonSerialized] private readonly Dictionary<SaveManager, bool> foldouts = new();
+
+        [NonSerialized] private readonly SemaphoreSlim refreshLock = new(1, 1);
+
+        // Toolbar event
+        private static event Action OnDrawToolbar = delegate { };
+
+        // Tabs for the two main sections
+        private static readonly string[] sectionNames = new string[] { 
+            "Data Viewer", 
+            "Store Tracker", 
+            "Configuration" 
+        };
+
+        private static readonly string[] dataNames = new string[] {
+            "Shard Data",
+            "Metadata"
+        };
+
+        #endregion
+
+        #region GUI Variables
 
         // Search string for filtering locations
         private string searchString = string.Empty;
@@ -76,6 +91,7 @@ namespace Sanctuary.Editor.Core
         private string _currentShards;
         private string _currentLocation;
         private int _selectedSectionIndex;
+        private int _selectedDataIndex;
 
         // Scroll positions for the two main data viewing sections
         private Vector2 _shardsScrollPos;
@@ -122,16 +138,6 @@ namespace Sanctuary.Editor.Core
         private const string DefaultExtension = ".sav";
 
         #endregion
-
-        // Tabs for the two main sections
-        private static readonly string[] sectionNames = new string[] { 
-            "Data Viewer", 
-            "Store Tracker", 
-            "Configuration" 
-        };
-
-        // Toolbar event
-        private static event Action OnDrawToolbar = delegate { };
 
         [MenuItem(MenuPath + "Editor")]
         private static void Open()
@@ -999,29 +1005,28 @@ namespace Sanctuary.Editor.Core
 
         private void DataGUI(ShardStore data)
         {
-            // Display the header for the data section
-            Header(FilterData ? "Data: " + _currentLocation?.ToString() : "Data: All Locations");
-
             // Set up a scroll view for the data display areas
             _dataScrollPos = EditorGUILayout.BeginScrollView(_dataScrollPos);
 
-            // If filtering data is enabled, only display the data for the currently selected location
-            var formatted = FilterData ? FilteredData(data) : RawData(data, searchString);
-
-            // Disable editing of the text area to prevent focusing the text area and modifying the data
-            EditorGUI.BeginDisabledGroup(true);
-
-            // Display the formatted data in a text area
-            EditorGUILayout.TextArea(formatted, GUILayout.ExpandHeight(true));
-
-            // Re-enable GUI after displaying the text area
-            EditorGUI.EndDisabledGroup();
-
-            // Render the metadata GUI for the selected save slot
-            MetadataGUI(_selectedMetadata);
+            // Render the data or metadata GUI based on the selected index
+            switch (_selectedDataIndex)
+            {
+                case 0: // Render the data for the selected save slot, either filtered or raw based on the FilterData setting
+                    Header(FilterData ? "Data: " + _currentLocation?.ToString() : "Data: All Locations");
+                    EditorGUI.BeginDisabledGroup(true);
+                    EditorGUILayout.TextArea(FilterData ? FilteredData(data) : RawData(data, searchString), GUILayout.ExpandHeight(true));
+                    EditorGUI.EndDisabledGroup();
+                    break;
+                case 1: // Render the metadata GUI for the selected save slot
+                    MetadataGUI(_selectedMetadata);
+                    break;
+            }
 
             // End the scroll view
             EditorGUILayout.EndScrollView();
+
+            // Draw the data toolbar for switching between data and metadata views
+            DataToolbar();
         }
 
         private string FilteredData(ShardStore data)
@@ -1575,6 +1580,8 @@ namespace Sanctuary.Editor.Core
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
 
+        private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, ref searchString, width);
+
         private bool Foldout(string label, bool foldout)
         {
             // Add an arrow to indicate whether the foldout is expanded or collapsed
@@ -1630,6 +1637,54 @@ namespace Sanctuary.Editor.Core
             // Create a button style based on the default button style, but with modified padding
             var buttonStyle = new GUIStyle(GUI.skin.button);
             buttonStyle.padding.bottom = 3;
+
+            // Start a horizontal layout for the tabs, overriding the width if specified
+            if (width > 0) GUILayout.BeginHorizontal(GUILayout.Width(width));
+            else GUILayout.BeginHorizontal();
+
+            // Interate through the options and create a button for each one
+            for (int i = 0; i < options.Length; ++i)
+            {
+                // Set the background color for the tab based on whether it's selected or not
+                GUI.backgroundColor = i == selected ? bgCol : highlightCol;
+
+                // Create a button for the tab, and if it's clicked, set it as the selected tab
+                if (GUILayout.Button(options[i], buttonStyle))
+                {
+                    // Set the selected tab index to the clicked tab
+                    selected = i;
+
+                    // Clear the search string when a new tab is selected to avoid filtering the list based on the previous tab's search
+                    searchString = string.Empty;
+                }
+            }
+
+            // End the horizontal layout for the tabs
+            GUILayout.EndHorizontal();
+
+            // Restore the background color
+            GUI.backgroundColor = storeColor;
+
+            // Return the selected tab index
+            return selected;
+        }
+
+        public static int DataTabs(string[] options, int selected, ref string searchString, float width = -1)
+        {
+            // Define the colors for the tabs
+            const float DarkGray = 0.5f;
+            const float LightGray = 1f;
+
+            // Store the current background color to restore it later
+            var storeColor = GUI.backgroundColor;
+
+            // Define the highlight and background colors for the tabs
+            var highlightCol = new Color(LightGray, LightGray, LightGray);
+            var bgCol = new Color(DarkGray, DarkGray, DarkGray);
+
+            // Create a button style based on the default button style, but with modified padding
+            var buttonStyle = GUI.skin.FindStyle("Badge");
+            buttonStyle.alignment = TextAnchor.UpperLeft;
 
             // Start a horizontal layout for the tabs, overriding the width if specified
             if (width > 0) GUILayout.BeginHorizontal(GUILayout.Width(width));
