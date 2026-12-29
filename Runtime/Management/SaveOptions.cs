@@ -23,13 +23,32 @@ namespace Sanctuary
 		/// </summary>
 		public string KeepPreviousAs { get; }
 
-		/// <param name="metadata">See <see cref="Metadata"/>.</param>
-		/// <param name="keepPreviousAs">See <see cref="KeepPreviousAs"/>.</param>
-		public SaveOptions(ReadOnlyMemory<byte> metadata = default, string keepPreviousAs = null)
+        /// <summary>
+        /// The default save options: no metadata and no previous save kept.
+        /// </summary>
+        public static SaveOptions Default => new();
+
+        /// <param name="metadata">See <see cref="Metadata"/>.</param>
+        /// <param name="keepPreviousAs">See <see cref="KeepPreviousAs"/>.</param>
+        public SaveOptions(ReadOnlyMemory<byte> metadata = default, string keepPreviousAs = null)
 		{
 			Metadata = metadata;
 			KeepPreviousAs = keepPreviousAs;
 		}
+
+		/// <summary>
+		/// Creates save options with the specified metadata.
+		/// </summary>
+		/// <param name="metadata">The metadata to associate with the save operation.</param>
+		/// <returns>A new <see cref="SaveOptions"/> instance configured with the specified metadata.</returns>
+		public SaveOptions WithMetadata(ReadOnlyMemory<byte> metadata) => new(metadata, KeepPreviousAs);
+
+		/// <summary>
+		/// Creates a copy of these save options with the specified keep-previous value.
+		/// </summary>
+		/// <param name="keepPreviousAs">The value indicating what a previously saved file is kept as.</param>
+		/// <returns>A new SaveOptions instance with the specified keep-previous value.</returns>
+		public SaveOptions WithKeepPreviousAs(string keepPreviousAs) => new(Metadata, keepPreviousAs);
 
         // Implicit conversion from ReadOnlyMemory<byte> to SaveOptions
         public static implicit operator SaveOptions(ReadOnlyMemory<byte> bytes) => new(metadata: bytes);
@@ -38,6 +57,6 @@ namespace Sanctuary
         public static implicit operator SaveOptions(byte[] bytes) => new(metadata: bytes);
 
         // Implicit conversion from string to SaveOptions
-        public static implicit operator SaveOptions(string status) => new(keepPreviousAs: status);
+        public static implicit operator SaveOptions(string previousName) => new(keepPreviousAs: previousName);
     }
 }

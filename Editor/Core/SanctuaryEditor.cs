@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Linq;
 using System.Threading;
 using System.Collections.Generic;
@@ -17,11 +18,13 @@ using Sanctuary.Editor.Extensions;
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
 using SaveSlotHeaderTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.SaveSlotHeader>;
+using MetadataTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.SlotMetadata>;
 using SaveSlotInfoListTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.List<Sanctuary.SaveSlotInfo>>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 using SaveSlotHeaderTask = System.Threading.Tasks.Task<Sanctuary.SaveSlotHeader>;
+using MetadataTask = System.Threading.Tasks.Task<Sanctuary.Core.SlotMetadata>;
 using SaveSlotInfoListTask = System.Threading.Tasks.Task<System.Collections.Generic.List<Sanctuary.SaveSlotInfo>>;
 #endif
 
@@ -46,6 +49,7 @@ namespace Sanctuary.Editor.Core
         // Registered saves
         [NonSerialized] private ShardStore _selectedStore;
         [NonSerialized] private SaveSlotHeader _selectedHeader;
+        [NonSerialized] private SlotMetadata _selectedMetadata;
         [NonSerialized] private List<SaveSlotInfo> _slots;
         [NonSerialized] private List<SerializableGuid> _identifiers;
 
@@ -314,10 +318,10 @@ namespace Sanctuary.Editor.Core
                     if (_selectedSlotId == slotID)
                     {
                         // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
-                        if (TryGetSlotInfo(slotID, out var manager, out var store))
+                        if (TryGetSlotInfo(slotID, out var manager, out var store, out var options))
                         {
                             // Draw the save slot options for the selected save slot
-                            DrawSaveSlotOptions(manager, slotID, store);
+                            DrawSaveSlotOptions(manager, slotID, store, options);
                         }
                         else
                         {
@@ -345,12 +349,12 @@ namespace Sanctuary.Editor.Core
         }
 
         private async void DrawSaveSlot(SaveSlotInfo info, SaveSlotHeader header)
-        {          
+        {
             // Combine the info into a string
-            string combinedInfo = SaveSlotDrawerHelper.CompileAllInfo(info.Slot, header.WrittenUtc, info.ModifiedUtc, 0, info.TotalBytes, info.KeyCount, header.FormatVersion);
+            string combinedInfo = SaveSlotDrawerHelper.CompileAllInfo(info, header);
 
             // Draw the button
-            if (GUILayout.Button(combinedInfo, _saveSlotStyle)) await HandleSelection(info);
+            if (GUILayout.Button(combinedInfo, _expandedSaveSlotStyle)) await HandleSelection(info);
         }
 
         private async TaskType HandleSelection(SaveSlotInfo info)
@@ -444,7 +448,7 @@ namespace Sanctuary.Editor.Core
             GUI.contentColor = Color.white;
         }
 
-        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store)
+        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store, SaveOptions options)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -468,7 +472,7 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.BeginHorizontal();
 
             // Draw a mini button to overwrite this save
-            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(manager, id, store);
+            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(manager, id, store, options);
 
             // Draw a mini button to load this save
             if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(manager, id);
@@ -732,7 +736,7 @@ namespace Sanctuary.Editor.Core
 
                 // Render the data GUI
                 DataGUI(data);
-                
+
                 // End the area for the data section
                 GUILayout.EndArea();
 
@@ -1013,6 +1017,9 @@ namespace Sanctuary.Editor.Core
             // Re-enable GUI after displaying the text area
             EditorGUI.EndDisabledGroup();
 
+            // Render the metadata GUI for the selected save slot
+            MetadataGUI(_selectedMetadata);
+
             // End the scroll view
             EditorGUILayout.EndScrollView();
         }
@@ -1079,6 +1086,48 @@ namespace Sanctuary.Editor.Core
 #else
             // Convert the data to a string for display
             return JsonUtility.ToJson(values, true);
+#endif
+        }
+
+        private void MetadataGUI(SlotMetadata metadata)
+        {
+            // Display the header for the metadata section
+            Header("Metadata");
+
+            // Display a message based on the state of the metadata
+            switch (metadata.State)
+            {
+                case SlotMetadataState.None:
+                    EditorGUILayout.HelpBox("No metadata found for this save slot.", MessageType.Info);
+                    break;
+                case SlotMetadataState.Unverified:
+                    EditorGUI.BeginDisabledGroup(true);
+                    EditorGUILayout.TextArea(FormatMetadata(metadata), GUILayout.ExpandHeight(true));
+                    EditorGUI.EndDisabledGroup();
+                    EditorGUILayout.HelpBox("Metadata is unverified. Please verify the metadata to ensure its integrity.", MessageType.Warning);
+                    break;
+                case SlotMetadataState.Stale:
+                    EditorGUILayout.HelpBox("Metadata is stale. Please refresh the metadata to ensure it is up-to-date.", MessageType.Warning);
+                    break;
+                case SlotMetadataState.Matches:
+                    EditorGUI.BeginDisabledGroup(true);
+                    EditorGUILayout.TextArea(FormatMetadata(metadata), GUILayout.ExpandHeight(true));
+                    EditorGUI.EndDisabledGroup();
+                    break;
+            }
+        }
+
+        private string FormatMetadata(SlotMetadata metadata)
+        {
+            // Convert the metadata data to a UTF-8 string for display
+            var value = Encoding.UTF8.GetString(metadata.Data.AsReadOnlySpan());
+
+#if PERSISTENCE_HAS_NEWTONSOFT
+            // Convert the data to a formatted JSON string for display
+            return Newtonsoft.Json.Linq.JToken.Parse(value).ToString(Newtonsoft.Json.Formatting.Indented);
+#else
+            // Convert the data to a string for display
+            return value;
 #endif
         }
 
@@ -1420,11 +1469,10 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("Create called. This operation is not yet implemented.");
         }
 
-        // Add save options support
-        private async void Save(SaveManager manager, string id, ShardStore store)
+        private async void Save(SaveManager manager, string id, ShardStore store, SaveOptions options)
         {
             if (manager == null) return;
-            await manager.SaveAsync(id, store);
+            await manager.SaveAsync(id, store, options);
             Refresh();
         }
 
@@ -1452,11 +1500,12 @@ namespace Sanctuary.Editor.Core
 
         #region Slot Helper Methods
 
-        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store)
+        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store, out SaveOptions options)
         {
             var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
             manager = key != null ? key.Manager : null;
             store = manager != null ? Registry[key].Store : null;
+            options = manager != null ? Registry[key].Options : default;
             return manager != null && store != null;
         }
 
@@ -1464,6 +1513,9 @@ namespace Sanctuary.Editor.Core
         {
             // Load the selected header for the selected slot
             _selectedHeader = await GetCurrentHeader(_selectedSlotId, DefaultPath);
+
+            // Load the selected metadata for the selected slot
+            _selectedMetadata = await GetCurrentMetadata(_selectedSlotId, DefaultPath);
 
             // Load the selected shard store for the selected slot
             _selectedStore = await LoadCurrentShardStore(_selectedSlotId, DefaultPath);
@@ -1493,6 +1545,14 @@ namespace Sanctuary.Editor.Core
             var layout = new SingleFileSaveLayout(storage);
             var browser = new SaveSlotBrowser(storage, layout);
             return await browser.ReadHeaderAsync(slotName);
+        }
+
+        private async MetadataTask GetCurrentMetadata(string slotName, string path, string extension = DefaultExtension)
+        {
+            var storage = new FileStorage(path, extension);
+            var layout = new SingleFileSaveLayout(storage);
+            var browser = new SaveSlotBrowser(storage, layout);
+            return await browser.ReadMetadataAsync(slotName);
         }
 
         private async SaveSlotInfoListTask RefreshSlots(string path, string extension = DefaultExtension)

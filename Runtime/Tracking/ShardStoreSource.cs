@@ -3,7 +3,6 @@ using System.Threading;
 using System.Collections.Generic;
 using IDataShard = Sanctuary.Core.IDataShard;
 using SerializableGuid = Sanctuary.Core.SerializableGuid;
-
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
@@ -23,6 +22,7 @@ namespace Sanctuary.Tracking
     {
         private readonly string _name;
         private readonly ShardStore _store;
+        private readonly SaveOptions _options;
 
         /// <summary>
         /// The name to be used to identify the slot to save to.
@@ -34,32 +34,57 @@ namespace Sanctuary.Tracking
         /// </summary>
         public ShardStore Store => _store;
 
+        /// <summary>
+        /// The options to be used when saving or loading the store source.
+        /// </summary>
+        public SaveOptions Options => _options;
+
         #region Factory Methods
 
-        public static ShardStoreSource Create(string name) => new(name);
-
+        public static ShardStoreSource Create(string name) => new(name, null);
         public static ShardStoreSource Create(string name, ShardStore store) => new(name, store);
+        public static ShardStoreSource Create(string name, ReadOnlyMemory<byte> metadata) => new(name, null, metadata);
+        public static ShardStoreSource Create(string name, string previousName) => new(name, null, previousName);
+        public static ShardStoreSource Create(string name, ShardStore store, SaveOptions options) => new(name, store, options);
+        public static ShardStoreSource Create(string name, ShardStore store, ReadOnlyMemory<byte> metadata) => new(name, store, metadata);
+        public static ShardStoreSource Create(string name, ShardStore store, string previousName) => new(name, store, previousName);
 
         #endregion
 
         #region Constructors
 
-        private ShardStoreSource(string name)
-        {
-            _name = name;
-            _store = new ShardStore();
-        }
-
         private ShardStoreSource(string name, ShardStore store)
         {
             _name = name;
             _store = store ?? new ShardStore();
+            _options = SaveOptions.Default;
+        }
+
+        private ShardStoreSource(string name, ShardStore store, SaveOptions options)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = options;
+        }
+
+        private ShardStoreSource(string name, ShardStore store, ReadOnlyMemory<byte> metadata)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = new SaveOptions(metadata);
+        }
+
+        private ShardStoreSource(string name, ShardStore store, string previousName)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = SaveOptions.Default.WithKeepPreviousAs(previousName);
         }
 
         #endregion
-        
+
         #region Shard Management
-    
+
         public ShardStoreSource AddShard(IDataShard shard)
         {
             // If the shard is null, throw an exception to indicate that a null shard cannot be added
@@ -161,6 +186,28 @@ namespace Sanctuary.Tracking
 
         #endregion
 
+        #region Metadata Management
+
+        public ShardStoreSource WithMetadata(ReadOnlyMemory<byte> metadata)
+        {
+            // Create a new SaveOptions instance with the provided metadata
+            var newOptions = _options.WithMetadata(metadata);
+
+            // Return a new ShardStoreSource instance with the updated SaveOptions
+            return new ShardStoreSource(_name, _store, newOptions);
+        }
+
+        public ShardStoreSource WithKeepPreviousAs(string previousName)
+        {
+            // Create a new SaveOptions instance with the provided previous name
+            var newOptions = _options.WithKeepPreviousAs(previousName);
+
+            // Return a new ShardStoreSource instance with the updated SaveOptions
+            return new ShardStoreSource(_name, _store, newOptions);
+        }
+
+        #endregion
+
         #region Overrides and Operators
 
         public int CompareTo(ShardStoreSource other) => GetHashCode().CompareTo(other.GetHashCode());
@@ -191,7 +238,7 @@ namespace Sanctuary.Tracking
     {
         public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
-            await manager.SaveAsync(source.Name, source.Store, token);
+            await manager.SaveAsync(source.Name, source.Store, source.Options, token);
             SaveableTracking.OnSaveCompleted.Invoke();
         }
 

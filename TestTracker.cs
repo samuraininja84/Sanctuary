@@ -57,8 +57,11 @@ public class TestTracker : SaveableBehaviour
             health = UnityEngine.Random.Range(5, 100)
         });
 
+        // Create a new PlaytimeMetadata instance with the current UTC ticks for creation and modification times
+        var metadata = PlaytimeMetadata.New.ToBytes();
+
         // Create a store source for the test slot
-        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex).AddShards(shards);
+        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, metadata).AddShards(shards);
 
         // Update the registry with the new store source for the manager
         SaveableTracking.Register(Identifier, Source);
@@ -78,14 +81,7 @@ public class TestTracker : SaveableBehaviour
         Register();
 
         // Save the current state of the store source using the save manager
-        if (Manager != null)
-        {
-            // Create a new PlaytimeMetadata instance with the current UTC ticks for creation and modification times
-            var metadata = PlaytimeMetadata.New.ToBytes();
-
-            // Save the current state of the store source along with the metadata using the save manager
-            await Manager.SaveAsync(Source, metadata);
-        }
+        if (Manager != null) await Manager.SaveAsync(Source);
     }
 
     [Sirenix.OdinInspector.Button("Load")]

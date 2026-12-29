@@ -10,6 +10,8 @@ namespace Sanctuary.Tracking
         public long creationTime;
         public double playTime;
 
+        public DateTime CreationTime => UtcTicks.ToDateTime(creationTime);
+
         public static PlaytimeMetadata New => new(0);
 
         public static PlaytimeMetadata Create(double playTime) => new(playTime);
@@ -42,7 +44,6 @@ namespace Sanctuary.Tracking
 
         public ReadOnlyMemory<byte> ToBytes() => System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(this, true));
 
-        // Format the playtime metadata as a {HH:MM:SS} string for display purposes
         public override string ToString() => $"{{{TimeSpan.FromSeconds(playTime):hh\\:mm\\:ss}}}";
     }
 }

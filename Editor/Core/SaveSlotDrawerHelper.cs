@@ -2,13 +2,7 @@ using System;
 using UnityEngine;
 using UnityEditor;
 using Sanctuary.Editor.Extensions;
-#if PERSISTENCE_HAS_UNITASK
-#else
-using TaskType = System.Threading.Tasks.Task;
-using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
-using SaveSlotHeaderTask = System.Threading.Tasks.Task<Sanctuary.SaveSlotHeader>;
-using SaveSlotInfoListTask = System.Threading.Tasks.Task<System.Collections.Generic.List<Sanctuary.SaveSlotInfo>>;
-#endif
+using System.Threading.Tasks;
 
 namespace Sanctuary.Editor.Core
 {
@@ -251,19 +245,19 @@ namespace Sanctuary.Editor.Core
         /// <param name="fileSize">The save file size, in bytes.</param>
         /// <param name="schemaVersion">The save slot schema version.</param>
         /// <returns>A newline-separated string containing the save slot name, identifier, creation time, last save time, play time, file size, and schema version.</returns>
-        public static string CompileAllInfo(string name, DateTime creation, DateTime lastWrite, double totalPlayTime, long fileSize, int keyCount, int schemaVersion)
+        public static string CompileAllInfo(SaveSlotInfo info, SaveSlotHeader header)
         {
             // Extract the relevant information from the save slot
-            string sourceName = "ID: " + name;
-            // string startedAt = "Started At: " + creation.ToLocalTime().ToString("g");
-            string lastModified = "Last Modified: " + lastWrite.ToLocalTime().ToString("g");
-            // string playTime = "Total Play Time: " + TimeSpan.FromSeconds(totalPlayTime).ToString(@"hh\:mm\:ss");
-            string size = "File Size: " + Sanctuary.Extensions.StringExtensions.GetReadableFileSize(fileSize);
-            string keys = "Key Count: " + keyCount;
-            string version = "Schema Version: " + schemaVersion;
+            string sourceName = "ID: " + info.Slot;
+            string startedAt = "Started At: " + header.WrittenUtc.ToLocalTime().ToString("g");
+            string lastModified = "Last Modified: " + info.ModifiedUtc.ToLocalTime().ToString("g");
+            string playTime = "Total Play Time: " + "N/A";
+            string size = "File Size: " + Sanctuary.Extensions.StringExtensions.GetReadableFileSize(info.TotalBytes);
+            string keys = "Key Count: " + info.KeyCount;
+            string version = "Schema Version: " + header.FormatVersion;
 
             // Combine the info into a string
-            return $"{sourceName} | {version} \n{lastModified}\n{size} | {keys}";
+            return $"{sourceName} | {version} \n{startedAt}\n{playTime}\n{lastModified}\n{size} | {keys}";
         }
     }
 }
