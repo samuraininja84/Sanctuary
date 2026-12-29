@@ -31,20 +31,14 @@ namespace Sanctuary.Editor.Core
             // Adjust width to account for the label with space for a button
             position.width -= EditorGUIUtility.labelWidth + ButtonWidth + Gap;
 
-            // Retrieve the current value of the SerializableGuid from the serialized property.
-            var guid = (SerializableGuid)property.boxedValue;
-
-            // Convert the GUID to a string for display purposes.
-            bool isEmpty = guid == default;
-
             // Ensure the property has the expected structure
-            if (!isEmpty)
+            if (!IsEmptyGuid(property))
             {
                 // Disable the GUI to prevent editing
                 EditorGUI.BeginDisabledGroup(true);
 
                 // Draw the GUID string in a selectable label
-                EditorGUI.SelectableLabel(position, guid.ToString(), EditorStyles.textField);
+                EditorGUI.SelectableLabel(position, ((SerializableGuid)property.boxedValue).ToString(), EditorStyles.textField);
 
                 // Enable the GUI again
                 EditorGUI.EndDisabledGroup();
@@ -150,33 +144,20 @@ namespace Sanctuary.Editor.Core
         /// the GUID values.</param>
         private void PasteGuid(SerializedProperty property)
         {
-            // Ensure the GUID parts are not null before pasting
-            if (GetGuidParts(property).Any(x => x == null)) return;
-
             // Get the GUID string from the clipboard
             string guid = EditorGUIUtility.systemCopyBuffer;
 
-            // Validate the GUID format
-            if (guid.Length != 32 || !guid.All(c => char.IsDigit(c) || (c >= 'A' && c <= 'F')))
-            {
-                // Log as warning for the GUID format
-                Debug.LogWarning("Invalid GUID format in clipboard. Please copy a valid GUID.");
+            // Validate the GUID format and length before proceeding with the paste operation
+            if (!SerializableGuidExtensions.TryParseGUID(guid, out var parsedGuid)) return;
 
-                // Return early as this GUID cannot be used
-                return;
-            }
-
-            // Split the GUID into parts and assign them to the serialized property
-            SerializedProperty[] guidParts = GetGuidParts(property);
-
-            // Iterate over all of the GUID parts
-            for (int i = 0; i < GuidParts.Length; i++) guidParts[i].ulongValue = Convert.ToUInt64(guid.Substring(i * 16, 16), 16);
+            // Generate a new GUID and assign it to the serialized property
+            property.boxedValue = (SerializableGuid)parsedGuid;
 
             // Apply the changes to the serialized object
             property.serializedObject.ApplyModifiedProperties();
 
             // Log the pasted GUID to the console
-            Debug.Log($"GUID pasted from clipboard: {guid}");
+            Debug.Log($"GUID pasted from clipboard: {guid} to {property.boxedValue}");
         }
 
         /// <summary>
@@ -227,14 +208,8 @@ namespace Sanctuary.Editor.Core
             // Ask the user if they want to regenerate the GUID, unless it is empty (in which case we skip the confirmation)
             if (!EditorUtility.DisplayDialog("Regenerate GUID", warning, "Yes", "No") && !isEmpty) return;
 
-            // Generate a new GUID and update the serialized property parts
-            byte[] bytes = Guid.NewGuid().ToByteArray();
-
-            // Get the GUID parts
-            SerializedProperty[] guidParts = GetGuidParts(property);
-
-            // Iterate over all of the GUID parts
-            for (int i = 0; i < GuidParts.Length; i++) guidParts[i].ulongValue = BitConverter.ToUInt64(bytes, i * 8);
+            // Generate a new GUID and assign it to the serialized property
+            property.boxedValue = (SerializableGuid)Guid.NewGuid();
 
             // Apply the changes to the serialized object
             property.serializedObject.ApplyModifiedProperties();
@@ -254,5 +229,7 @@ namespace Sanctuary.Editor.Core
             // Return the GUID parts
             return values;
         }
+
+        private static bool IsEmptyGuid(SerializedProperty property) => GetGuidParts(property).All(x => x != null && x.ulongValue == 0);
     }
 }

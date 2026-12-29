@@ -193,7 +193,7 @@ namespace Sanctuary.Editor.Core
             Repaint();
         }
 
-        private async void OnGUI()
+        private void OnGUI()
         {
             // Ensure styles are initialized
             GetStyles();
@@ -1442,7 +1442,7 @@ namespace Sanctuary.Editor.Core
         }
 
         // Delete all saves in the default path (To be implemented: Add support for custom paths)
-        public async void DeleteAll()
+        public void DeleteAll()
         {
             Debug.LogError("DeleteAll called. This operation is not yet implemented.");
         }

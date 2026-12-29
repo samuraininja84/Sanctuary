@@ -11,8 +11,6 @@ using Sanctuary.Serialization;
 public class TestTracker : SaveableBehaviour
 {
     [Header("Save Management Settings")]
-    public Sanctuary.Core.SerializableGuid id1 = new();
-    public Artisan.Utility.Structs.SerializableGuid id2 = new();
     [Range(0, 100)]
     public int slotIndex = 42;
     [Range(1, 100)]
