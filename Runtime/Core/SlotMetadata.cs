@@ -66,6 +66,6 @@ namespace Sanctuary.Core
 		/// it differs from the one the save references, the save references a file that is missing, or there is a file the save doesn't reference. 
 		/// A crash between the save and its metadata write leaves this; the next save of the slot repairs it.
 		/// </summary>
-		Stale,
+		Stale
 	}
 }

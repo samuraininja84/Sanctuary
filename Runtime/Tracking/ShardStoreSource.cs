@@ -194,6 +194,12 @@ namespace Sanctuary.Tracking
             SaveableTracking.OnSaveCompleted.Invoke();
         }
 
+        public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, SaveOptions options, CancellationToken token = default)
+        {
+            await manager.SaveAsync(source.Name, source.Store, options, token);
+            SaveableTracking.OnSaveCompleted.Invoke();
+        }
+
         public static async TaskType LoadAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.LoadAsync(source.Name, token);

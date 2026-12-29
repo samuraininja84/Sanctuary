@@ -78,12 +78,20 @@ public class TestTracker : SaveableBehaviour
         Register();
 
         // Save the current state of the store source using the save manager
-        if (Manager != null) await Manager.SaveAsync(Source);
+        if (Manager != null)
+        {
+            // Create a new PlaytimeMetadata instance with the current UTC ticks for creation and modification times
+            var metadata = PlaytimeMetadata.New.ToBytes();
+
+            // Save the current state of the store source along with the metadata using the save manager
+            await Manager.SaveAsync(Source, metadata);
+        }
     }
 
     [Sirenix.OdinInspector.Button("Load")]
     private async void Load()
     {
+        // Register the current state of the store source with the save management system before loading
         if (Manager != null) await Manager.LoadAsync(Source);
     }
 
@@ -117,5 +125,27 @@ public class TestTracker : SaveableBehaviour
         public bool IsDirty => _dirty;
         public void ClearDirty() => _dirty = false;
         public void MarkDirty() => _dirty = true;
+    }
+
+    public readonly struct PlaytimeMetadata : IMetadata
+    {
+        public readonly long CreationUtcTicks;
+        public readonly long ModifiedUtcTicks;
+
+        public static PlaytimeMetadata New => new(DateTime.UtcNow.Ticks, DateTime.UtcNow.Ticks);
+
+        public static PlaytimeMetadata Create(long creationUtcTicks, long modifiedUtcTicks) => new(creationUtcTicks, modifiedUtcTicks);
+
+        public static PlaytimeMetadata Create(ReadOnlyMemory<byte> bytes) => JsonUtility.FromJson<PlaytimeMetadata>(System.Text.Encoding.UTF8.GetString(bytes.ToArray()));
+
+        private PlaytimeMetadata(long creationUtcTicks, long modifiedUtcTicks)
+        {
+            CreationUtcTicks = creationUtcTicks;
+            ModifiedUtcTicks = modifiedUtcTicks;
+        }
+
+        public IMetadata FromBytes(ReadOnlyMemory<byte> bytes) => JsonUtility.FromJson<IMetadata>(System.Text.Encoding.UTF8.GetString(bytes.ToArray()));
+
+        public ReadOnlyMemory<byte> ToBytes() => System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(this));
     }
 }
