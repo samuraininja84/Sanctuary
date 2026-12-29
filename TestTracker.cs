@@ -126,26 +126,4 @@ public class TestTracker : SaveableBehaviour
         public void ClearDirty() => _dirty = false;
         public void MarkDirty() => _dirty = true;
     }
-
-    public readonly struct PlaytimeMetadata : IMetadata
-    {
-        public readonly long CreationUtcTicks;
-        public readonly long ModifiedUtcTicks;
-
-        public static PlaytimeMetadata New => new(DateTime.UtcNow.Ticks, DateTime.UtcNow.Ticks);
-
-        public static PlaytimeMetadata Create(long creationUtcTicks, long modifiedUtcTicks) => new(creationUtcTicks, modifiedUtcTicks);
-
-        public static PlaytimeMetadata Create(ReadOnlyMemory<byte> bytes) => JsonUtility.FromJson<PlaytimeMetadata>(System.Text.Encoding.UTF8.GetString(bytes.ToArray()));
-
-        private PlaytimeMetadata(long creationUtcTicks, long modifiedUtcTicks)
-        {
-            CreationUtcTicks = creationUtcTicks;
-            ModifiedUtcTicks = modifiedUtcTicks;
-        }
-
-        public IMetadata FromBytes(ReadOnlyMemory<byte> bytes) => JsonUtility.FromJson<IMetadata>(System.Text.Encoding.UTF8.GetString(bytes.ToArray()));
-
-        public ReadOnlyMemory<byte> ToBytes() => System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(this));
-    }
 }
