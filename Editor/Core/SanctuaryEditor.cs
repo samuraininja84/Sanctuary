@@ -1101,10 +1101,10 @@ namespace Sanctuary.Editor.Core
                     EditorGUILayout.HelpBox("No metadata found for this save slot.", MessageType.Info);
                     break;
                 case SlotMetadataState.Unverified:
+                    EditorGUILayout.HelpBox("Metadata is unverified. Please verify the metadata to ensure its integrity.", MessageType.Warning);
                     EditorGUI.BeginDisabledGroup(true);
                     EditorGUILayout.TextArea(FormatMetadata(metadata), GUILayout.ExpandHeight(true));
                     EditorGUI.EndDisabledGroup();
-                    EditorGUILayout.HelpBox("Metadata is unverified. Please verify the metadata to ensure its integrity.", MessageType.Warning);
                     break;
                 case SlotMetadataState.Stale:
                     EditorGUILayout.HelpBox("Metadata is stale. Please refresh the metadata to ensure it is up-to-date.", MessageType.Warning);
@@ -1515,7 +1515,7 @@ namespace Sanctuary.Editor.Core
             _selectedHeader = await GetCurrentHeader(_selectedSlotId, DefaultPath);
 
             // Load the selected metadata for the selected slot
-            _selectedMetadata = await GetCurrentMetadata(_selectedSlotId, DefaultPath);
+            _selectedMetadata = await GetCurrentMetadata(_selectedSlotId, null, true, DefaultPath);
 
             // Load the selected shard store for the selected slot
             _selectedStore = await LoadCurrentShardStore(_selectedSlotId, DefaultPath);
@@ -1547,12 +1547,12 @@ namespace Sanctuary.Editor.Core
             return await browser.ReadHeaderAsync(slotName);
         }
 
-        private async MetadataTask GetCurrentMetadata(string slotName, string path, string extension = DefaultExtension)
+        private async MetadataTask GetCurrentMetadata(string slotName, string version, bool verify, string path, string extension = DefaultExtension)
         {
             var storage = new FileStorage(path, extension);
             var layout = new SingleFileSaveLayout(storage);
             var browser = new SaveSlotBrowser(storage, layout);
-            return await browser.ReadMetadataAsync(slotName);
+            return await browser.ReadMetadataAsync(slotName, version, verify);
         }
 
         private async SaveSlotInfoListTask RefreshSlots(string path, string extension = DefaultExtension)
