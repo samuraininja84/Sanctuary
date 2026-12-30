@@ -1,8 +1,8 @@
 using System;
-using Sanctuary.Attributes;
+using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Storage;
-using UnityEngine;
+using Sanctuary.Attributes;
 
 namespace Sanctuary.Configuration.Storage
 {

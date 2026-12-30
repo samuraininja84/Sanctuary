@@ -20,7 +20,8 @@ namespace Sanctuary.Configuration.Storage
 	public interface IStorageDescriptor
 	{
 		/// <summary>
-		/// Builds a storage from the configured values. Never returns the same instance twice.
+		/// Builds a storage from the configured values. 
+		/// Never returns the same instance twice.
 		/// </summary>
 		IStorage Create();
 	}

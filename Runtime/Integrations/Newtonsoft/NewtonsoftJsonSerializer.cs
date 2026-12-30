@@ -1,7 +1,7 @@
 #if PERSISTENCE_HAS_NEWTONSOFT
 using System;
-using System.Buffers;
 using System.Text;
+using System.Buffers;
 using Newtonsoft.Json;
 using Sanctuary.Core;
 

@@ -213,6 +213,15 @@ namespace Sanctuary.Editor.Core
         /// <param name="height">The height of the tracker area.</param>
         /// <param name="padding">The horizontal padding for the tracker area.</param>
         public static void StartTrackerArea(Rect rect, float y, float height, float padding = 3f) => GUILayout.BeginArea(new(padding, y, rect.width - (padding * 2), height), EditorStyles.objectFieldThumb);
+        
+        /// <summary>
+        /// Begins a configuration area with the specified layout and editor field style.
+        /// </summary>
+        /// <param name="rect">The rectangle that defines the available width for the configuration area.</param>
+        /// <param name="y">The vertical position of the configuration area.</param>
+        /// <param name="height">The height of the configuration area.</param>
+        /// <param name="padding">The horizontal padding applied inside the configuration area.</param>
+        public static void StartConfigurationArea(Rect rect, float y, float height, float padding = 3f) => GUILayout.BeginArea(new(padding, y, rect.width - (padding * 2), height), EditorStyles.objectFieldThumb);
 
         /// <summary>
         /// Compiles identifying, modification, and file size information for a save slot.

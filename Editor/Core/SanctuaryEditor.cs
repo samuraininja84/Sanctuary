@@ -11,9 +11,12 @@ using Sanctuary.Core;
 using Sanctuary.Layout;
 using Sanctuary.Storage;
 using Sanctuary.Tracking;
+using Sanctuary.Attributes;
 using Sanctuary.Serialization;
 using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
@@ -77,6 +80,23 @@ namespace Sanctuary.Editor.Core
 
         #endregion
 
+        #region Save Management Configuration
+
+        [NonSerialized] private SerializedObject _serialized;
+
+        // Survives domain reloads and editor restarts through the layout file.
+        // Only the configuration lives here — see the NonSerialized block for why the rest must not.
+        [SerializeReference, SubclassPicker] private IStorageDescriptor storage;
+        [SerializeReference, SubclassPicker] private ISaveLayoutDescriptor layout;
+        [SerializeReference, SubclassPicker] private ISerializerDescriptor serializer;
+
+        [NonSerialized] private SerializedProperty _storageProperty;
+        [NonSerialized] private SerializedProperty _layoutProperty;
+
+        [NonSerialized] private SerializedProperty _serializerProperty;
+
+        #endregion
+
         #region GUI Variables
 
         // Search string for filtering locations
@@ -98,7 +118,10 @@ namespace Sanctuary.Editor.Core
         private Vector2 _dataScrollPos;
 
         // Scroll position for the store tracker section
-        private Vector2 _storeScrollPos;
+        private Vector2 _trackerScrollPos;
+
+        // Scroll position for the configuration section
+        private Vector2 _configScrollPos;
 
         // Section resizing
         private Vector2 minSectionSplit = new(150f, 235f);
@@ -157,6 +180,11 @@ namespace Sanctuary.Editor.Core
 
         private void OnEnable()
         {
+            _serialized = new SerializedObject(this);
+            _storageProperty = _serialized.FindProperty(nameof(storage));
+            _layoutProperty = _serialized.FindProperty(nameof(layout));
+            _serializerProperty = _serialized.FindProperty(nameof(serializer));
+
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
             SaveableTracking.OnSaveCompleted += Refresh;
             SaveableTracking.OnDeleteCompleted += Refresh;
@@ -607,16 +635,16 @@ namespace Sanctuary.Editor.Core
             // Begin the area for the right section, if using horizontal layout
             SaveSlotDrawerHelper.StartLayoutTabArea(ref dataSectionRect, HorizontalLayout, position, minSectionSplit, sectionSplit);
 
-            // Add some space between the edge and the search field
-            EditorGUILayout.BeginHorizontal();
+            // Draw the configuration header for the configuration section
+            DrawConfigurationHeader();
 
-            // Draw the config section header
-            GUILayout.Box(sectionNames[2], _sectionStyle);
+            // Add a space between the label and the list of save stores
+            EditorGUILayout.Separator();
 
-            // End the horizontal layout for the config section header
-            EditorGUILayout.EndHorizontal();
+            // Draw the config options here
+            ConfigurationGUI();
 
-            // Push the config options to the bottom of the section
+            // Push the section toolbar to the bottom of the section
             GUILayout.FlexibleSpace();
 
             // Add some space between the edge and the search field
@@ -624,8 +652,6 @@ namespace Sanctuary.Editor.Core
 
             // Add some space between the edge and the search field
             GUILayout.Space(3f);
-
-            // Draw the config options here
 
             // Draw the section toolbar
             SectionToolbar(dataSectionRect.width - (HorizontalLayout ? 6 : 0));
@@ -1258,7 +1284,7 @@ namespace Sanctuary.Editor.Core
             SaveSlotDrawerHelper.StartTrackerArea(dataSectionRect, header + spacing, height);
 
             // Start a scroll view to display the list of save stores
-            _storeScrollPos = EditorGUILayout.BeginScrollView(_storeScrollPos);
+            _trackerScrollPos = EditorGUILayout.BeginScrollView(_trackerScrollPos);
 
             /// If the tracker list is null, create a new tracker list to display the registered save stores
             if (trackerList == null) CreateTrackerList();
@@ -1459,10 +1485,10 @@ namespace Sanctuary.Editor.Core
             var saveables = new List<ISaveableBehaviour>();
 
             // Iterate through all loaded scenes to find and register saveable behaviours
-            for (var i = 0; i < SceneManager.sceneCount; i++)
+            for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
             {
                 // Get all root objects in the current scene
-                var rootObjs = SceneManager.GetSceneAt(i).GetRootGameObjects();
+                var rootObjs = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects();
 
                 // Collect all saveable behaviours from the root objects in the scene, including inactive ones
                 foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(true));
@@ -1484,6 +1510,75 @@ namespace Sanctuary.Editor.Core
         #region Save Slot Options
 
         // This is where I'll handle the configuration setting and possibly any migrations needed
+
+        private void DrawConfigurationHeader()
+        {
+            // Add some space between the edge and the search field
+            GUILayout.Space(3f);
+
+            // Add some space between the edge and the search field
+            EditorGUILayout.BeginHorizontal();
+
+            // Draw the config section header
+            GUILayout.Box(sectionNames[2], _sectionStyle);
+
+            // End the horizontal layout for the config section header
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private void ConfigurationGUI()
+        {
+            // Get the height of the header to account for it in the layout
+            float header = EditorGUIUtility.singleLineHeight * 1.5f;
+
+            // Space for the header and any additional spacing
+            float gap = 25f;
+
+            // Define the spacing between the chunks and data sections
+            float spacing = 3f;
+
+            // Calculate the width for the data section, accounting for the spacing on both sides
+            float width = dataSectionRect.width - (spacing * 6);
+
+            // Calculate the height for the data section, accounting for the header and spacing
+            float height = dataSectionRect.height - (header + gap + spacing);
+
+            // Calculate the y position for the data section, accounting for the header and spacing
+            float y = spacing;
+
+            // Update the serialized object to reflect any changes made in the inspector before drawing the configuration options
+            _serialized.Update();
+
+            // Start an area for the configuration section to display the configuration options for the save slot
+            SaveSlotDrawerHelper.StartConfigurationArea(dataSectionRect, header + (spacing * 2), height - spacing);
+
+            // Start a scroll view for the configuration options to allow scrolling if the content exceeds the available space
+            _configScrollPos = EditorGUILayout.BeginScrollView(_configScrollPos);
+
+            // Draw the configuration options for the save slot
+            EditorGUILayout.BeginVertical();
+
+            // Draw the serializer property field for the save slot configuration
+            y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
+
+            // Draw the storage property field for the save slot configuration
+            y = DrawProperty(_storageProperty, y, width, 5f, 2f);
+
+            // Draw the layout property field for the save slot configuration
+            y = DrawProperty(_layoutProperty, y, width, 5f, 2f);
+
+            // End the vertical layout for the configuration options
+            EditorGUILayout.EndVertical();
+
+            // End the scroll view for the configuration options
+            EditorGUILayout.EndScrollView();
+
+            // End the area for the configuration section
+            GUILayout.EndArea();
+
+            // Apply any modified properties to the serialized object to ensure changes are saved
+            _serialized.ApplyModifiedProperties();
+        }
 
         #endregion
 
@@ -1603,7 +1698,7 @@ namespace Sanctuary.Editor.Core
 
         private void HorizontalLine() => EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
 
-        private void SectionToolbar(float width = -1) => _selectedSectionIndex = Tabs(sectionNames, _selectedSectionIndex, ref searchString, width);
+        private void SectionToolbar(float width = -1) => _selectedSectionIndex = SectionTabs(sectionNames, _selectedSectionIndex, ref searchString, width);
 
         private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, ref searchString, width);
 
@@ -1646,7 +1741,7 @@ namespace Sanctuary.Editor.Core
             return clicked;
         }
 
-        public static int Tabs(string[] options, int selected, ref string searchString, float width = -1)
+        public static int SectionTabs(string[] options, int selected, ref string searchString, float width = -1)
         {
             // Define the colors for the tabs
             const float DarkGray = 0.5f;
@@ -1740,6 +1835,13 @@ namespace Sanctuary.Editor.Core
 
             // Return the selected tab index
             return selected;
+        }
+
+        private static float DrawProperty(SerializedProperty property, float y, float width, float padding, float spacing)
+        {
+            var height = EditorGUI.GetPropertyHeight(property, true);
+            EditorGUI.PropertyField(new Rect(padding, y, width, height), property, true);
+            return y + height + spacing;
         }
 
         private void GetStyles()

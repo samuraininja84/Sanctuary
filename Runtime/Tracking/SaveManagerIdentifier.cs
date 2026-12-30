@@ -9,6 +9,7 @@ namespace Sanctuary.Tracking
         private readonly SaveManager _manager;
         private readonly string _identifier;
         private readonly IdentifierType _identifierType;
+        // Remember to change this into a ISaveableBehaviour if you want to save the sources with the SaveManagerIdentifier
         private readonly HashSet<Object> _sources;
 
         /// <summary>
