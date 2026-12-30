@@ -86,7 +86,6 @@ namespace Sanctuary.Editor.Core
                     break;
                 // When exiting play mode clean up the cache
                 case PlayModeStateChange.ExitingPlayMode:
-                    SaveProvider.ClearAllControllers();
                     SanctuaryEditor.ClearCache();
                     break;
             }

@@ -27,10 +27,6 @@ public class TestTracker : SaveableBehaviour
     public override ShardStoreSource Source { get; set; }
     private SaveManager Manager => Identifier.Manager;
 
-    public const string DefaultFolder = "Save_Data";
-    public const string DefaultSlotIdentifier = "slot";
-    public static string DefaultPath => System.IO.Path.Combine(Application.persistentDataPath, DefaultFolder);
-
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
     public override void Register()
@@ -38,15 +34,19 @@ public class TestTracker : SaveableBehaviour
         // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
         var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
 
+        // Get the default path and slot identifier for saving
+        var defaultPath = SaveableTracking.DefaultPath;
+        var defaultSlotIdentifier = SaveableTracking.DefaultSlotIdentifier;
+
         // Create a save manager for the default path
-        if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(DefaultPath), DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
+        if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(defaultPath), defaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
         else Identifier.ReplaceSources(trackedObjects);
 
         // Unregister the current manager and store source from the SaveableTracking registry
         SaveableTracking.Unregister(Identifier);
 
         // Create a store source for the test slot
-        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, store.Replace(currentShards), PlaytimeMetadata.New.ToBytes());
+        Source = ShardStoreSource.Create(defaultSlotIdentifier + "-" + slotIndex, store.Replace(currentShards), PlaytimeMetadata.New.ToBytes());
 
         // Update the registry with the new store source for the manager
         SaveableTracking.Register(Identifier, Source);

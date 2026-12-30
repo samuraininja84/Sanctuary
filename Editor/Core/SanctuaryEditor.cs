@@ -1305,10 +1305,10 @@ namespace Sanctuary.Editor.Core
                     foreach (var source in id.Sources)
                     {
                         // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                        string sourceName = source != null ? source.name : store.GetType().Name;
+                        string name = source != null ? source.name : store.GetType().Name;
 
                         // Skip source names that do not match the search string, if a search string is provided
-                        if (Filtered(sourceName)) continue;
+                        if (Filtered(name)) continue;
 
                         // Increment the count of valid sources that match the search criteria
                         sourceCount++;

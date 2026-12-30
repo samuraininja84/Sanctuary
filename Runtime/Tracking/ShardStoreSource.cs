@@ -178,6 +178,52 @@ namespace Sanctuary.Tracking
             return this;
         }
 
+        public ShardStoreSource ReplaceShards(ShardStore store)
+        {
+            // If the store is null, throw an exception to indicate that a null store cannot be replaced
+            if (store == null) throw new ArgumentNullException(nameof(store), "Cannot replace with a null ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Add the new shard to the underlying ShardStore associated with this ShardStoreSource
+            _store.Add(store);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public ShardStoreSource ReplaceShards(IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be replaced
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot replace with a null collection of shards in the ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Add each shard in the new collection to the underlying ShardStore associated with this ShardStoreSource
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be added
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+                // Add the shard to the underlying ShardStore associated with this ShardStoreSource
+                _store.Add(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public ShardStoreSource ClearShards()
+        {
+            // Clear all shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
         public bool Contains(SerializableGuid guid) => _store.Contains(guid);
 
         public bool TryGet(SerializableGuid guid, out IDataShard shard) => _store.TryGet(guid, out shard);

@@ -39,4 +39,9 @@
         /// </remarks>
         Scene = 2
     }
+
+    public static class SaveScopeExtensions
+    {
+        public static bool IsValid(this SaveScope scope) => scope == SaveScope.Absolute || scope == SaveScope.Global || scope == SaveScope.Scene;
+    }
 }

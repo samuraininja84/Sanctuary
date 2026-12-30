@@ -6,6 +6,8 @@ namespace Sanctuary.Tracking
 {
     public static class SaveableTracking
     {
+        public const string DefaultSlotIdentifier = "slot";
+        public const string DefaultExtension = ".sav";
         public const string DefaultFolder = "Save_Data";
         public static string DefaultPath => System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, DefaultFolder);
 
@@ -21,25 +23,7 @@ namespace Sanctuary.Tracking
         public static Action OnSaveCompleted = delegate { };
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
-
-        // #if UNITY_EDITOR
-
-        // static SaveableTracking() => UnityEditor.SceneManagement.EditorSceneManager.sceneOpened += OnSceneOpened;
-
-        // private static void OnSceneOpened(UnityEngine.SceneManagement.Scene scene, UnityEditor.SceneManagement.OpenSceneMode mode)
-        // {
-            //// Clear any dead references from the registry before registering new saveable behaviours
-            // ClearDeadReferences();
-
-            //// Find all ISaveableBehaviour instances in the scene and register them
-            // var saveables = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<ISaveableBehaviour>(true));
-
-            //// Register each saveable behaviour with the Sanctuary system
-            // foreach (var saveable in saveables.ToArray()) saveable.Register();
-        // }
-
-        // #endif
-
+        
         public static void Register(SaveManagerIdentifier identifier, ShardStoreSource source)
         {
             if (!registry.ContainsKey(identifier)) registry.Add(identifier, source);
