@@ -1,8 +1,8 @@
 using System;
-using Sanctuary.Attributes;
+using UnityEngine;
 using Sanctuary.Core;
 using Sanctuary.Storage;
-using UnityEngine;
+using Sanctuary.Attributes;
 
 namespace Sanctuary.Configuration.Storage
 {
@@ -22,7 +22,7 @@ namespace Sanctuary.Configuration.Storage
         [SerializeField, SystemPath(isDirectory: true)] private string rootDirectory;
 
         [Tooltip("Appended to every key. Saves land at <root>/<key>.<extension>.")]
-        [SerializeField] private string fileExtension = "save";
+        [SerializeField] private string fileExtension = "sav";
 
         [Tooltip("Every listing deletes the .tmp and stale .bak files crashed writes left behind. Needs Safe Concurrency.")]
         [SerializeField] private bool deleteLeftoversWhenListing;

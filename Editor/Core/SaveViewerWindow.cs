@@ -178,6 +178,31 @@ namespace Sanctuary.Editor.SaveViewer
             ReleaseChain();
         }
 
+        private void OnGUI()
+        {
+            // OnGUI stays synchronous. It runs once per event, many times per frame, so awaiting
+            // here would mean nothing — work is started below and the window repaints when it lands.
+            //
+            // Requests are drained on Layout, the first event of a frame, so any state an operation
+            // changes synchronously is already settled before Repaint counts controls.
+            if (Event.current.type == EventType.Layout) DrainRequests();
+
+            _serialized.Update();
+
+            // A single cursor threaded through the draw calls, each returning where it finished.
+            // This is what replaces EditorGUILayout: no scopes, no options, no allocation.
+            var width = position.width - Padding * 2f;
+            var y = Padding;
+
+            y = DrawConfiguration(y, width);
+            y = DrawStatusBar(y, width);
+            y = DrawSlotList(y, width);
+
+            DrawSelectedHeader(y, width);
+
+            _serialized.ApplyModifiedProperties();
+        }
+
         /// <summary>
         /// Stops any running operation. Always paired with <see cref="ReleaseChain"/> — disposing the
         /// storage out from under a read in flight would surface as an ObjectDisposedException from
@@ -232,31 +257,6 @@ namespace Sanctuary.Editor.SaveViewer
             if (_busy > 0 || _retired.Count == 0) return;
             for (var i = 0; i < _retired.Count; i++) _retired[i].Dispose();
             _retired.Clear();
-        }
-
-        private void OnGUI()
-        {
-            // OnGUI stays synchronous. It runs once per event, many times per frame, so awaiting
-            // here would mean nothing — work is started below and the window repaints when it lands.
-            //
-            // Requests are drained on Layout, the first event of a frame, so any state an operation
-            // changes synchronously is already settled before Repaint counts controls.
-            if (Event.current.type == EventType.Layout) DrainRequests();
-
-            _serialized.Update();
-
-            // A single cursor threaded through the draw calls, each returning where it finished.
-            // This is what replaces EditorGUILayout: no scopes, no options, no allocation.
-            var width = position.width - Padding * 2f;
-            var y = Padding;
-
-            y = DrawConfiguration(y, width);
-            y = DrawStatusBar(y, width);
-            y = DrawSlotList(y, width);
-
-            DrawSelectedHeader(y, width);
-
-            _serialized.ApplyModifiedProperties();
         }
 
         private void DrainRequests()

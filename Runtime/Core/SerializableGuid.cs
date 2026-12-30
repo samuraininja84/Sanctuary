@@ -19,7 +19,7 @@ namespace Sanctuary.Core
 		public readonly ulong Head => head;
 		public readonly ulong Tail => tail;
 		
-		public SerializableGuid(ulong head, ulong tail)
+        public SerializableGuid(ulong head, ulong tail)
 		{
 			this.head = head;
 			this.tail = tail;

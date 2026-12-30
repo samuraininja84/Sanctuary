@@ -22,6 +22,7 @@ namespace Sanctuary.Tracking
     {
         private readonly string _name;
         private readonly ShardStore _store;
+        private readonly SaveOptions _options;
 
         /// <summary>
         /// The name to be used to identify the slot to save to.
@@ -33,32 +34,57 @@ namespace Sanctuary.Tracking
         /// </summary>
         public ShardStore Store => _store;
 
+        /// <summary>
+        /// The options to be used when saving or loading the store source.
+        /// </summary>
+        public SaveOptions Options => _options;
+
         #region Factory Methods
 
-        public static ShardStoreSource Create(string name) => new(name);
-
+        public static ShardStoreSource Create(string name) => new(name, null);
         public static ShardStoreSource Create(string name, ShardStore store) => new(name, store);
+        public static ShardStoreSource Create(string name, ReadOnlyMemory<byte> metadata) => new(name, null, metadata);
+        public static ShardStoreSource Create(string name, string previousName) => new(name, null, previousName);
+        public static ShardStoreSource Create(string name, ShardStore store, SaveOptions options) => new(name, store, options);
+        public static ShardStoreSource Create(string name, ShardStore store, ReadOnlyMemory<byte> metadata) => new(name, store, metadata);
+        public static ShardStoreSource Create(string name, ShardStore store, string previousName) => new(name, store, previousName);
 
         #endregion
 
         #region Constructors
 
-        private ShardStoreSource(string name)
-        {
-            _name = name;
-            _store = new ShardStore();
-        }
-
         private ShardStoreSource(string name, ShardStore store)
         {
             _name = name;
             _store = store ?? new ShardStore();
+            _options = SaveOptions.Default;
+        }
+
+        private ShardStoreSource(string name, ShardStore store, SaveOptions options)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = options;
+        }
+
+        private ShardStoreSource(string name, ShardStore store, ReadOnlyMemory<byte> metadata)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = new SaveOptions(metadata);
+        }
+
+        private ShardStoreSource(string name, ShardStore store, string previousName)
+        {
+            _name = name;
+            _store = store ?? new ShardStore();
+            _options = SaveOptions.Default.WithKeepPreviousAs(previousName);
         }
 
         #endregion
-        
+
         #region Shard Management
-    
+
         public ShardStoreSource AddShard(IDataShard shard)
         {
             // If the shard is null, throw an exception to indicate that a null shard cannot be added
@@ -152,11 +178,79 @@ namespace Sanctuary.Tracking
             return this;
         }
 
+        public ShardStoreSource ReplaceShards(ShardStore store)
+        {
+            // If the store is null, throw an exception to indicate that a null store cannot be replaced
+            if (store == null) throw new ArgumentNullException(nameof(store), "Cannot replace with a null ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Add the new shard to the underlying ShardStore associated with this ShardStoreSource
+            _store.Add(store);
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public ShardStoreSource ReplaceShards(IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be replaced
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot replace with a null collection of shards in the ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Add each shard in the new collection to the underlying ShardStore associated with this ShardStoreSource
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be added
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+                // Add the shard to the underlying ShardStore associated with this ShardStoreSource
+                _store.Add(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
+        public ShardStoreSource ClearShards()
+        {
+            // Clear all shards from the underlying ShardStore associated with this ShardStoreSource
+            _store.Clear();
+
+            // Return the current instance to allow for method chaining
+            return this;
+        }
+
         public bool Contains(SerializableGuid guid) => _store.Contains(guid);
 
         public bool TryGet(SerializableGuid guid, out IDataShard shard) => _store.TryGet(guid, out shard);
 
         public bool TryGet<T>(SerializableGuid guid, out T shard) where T : class, IDataShard => _store.TryGet(guid, out shard);
+
+        #endregion
+
+        #region Metadata Management
+
+        public ShardStoreSource WithMetadata(ReadOnlyMemory<byte> metadata)
+        {
+            // Create a new SaveOptions instance with the provided metadata
+            var newOptions = _options.WithMetadata(metadata);
+
+            // Return a new ShardStoreSource instance with the updated SaveOptions
+            return new ShardStoreSource(_name, _store, newOptions);
+        }
+
+        public ShardStoreSource WithKeepPreviousAs(string previousName)
+        {
+            // Create a new SaveOptions instance with the provided previous name
+            var newOptions = _options.WithKeepPreviousAs(previousName);
+
+            // Return a new ShardStoreSource instance with the updated SaveOptions
+            return new ShardStoreSource(_name, _store, newOptions);
+        }
 
         #endregion
 
@@ -190,7 +284,13 @@ namespace Sanctuary.Tracking
     {
         public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
-            await manager.SaveAsync(source.Name, source.Store, token);
+            await manager.SaveAsync(source.Name, source.Store, source.Options, token);
+            SaveableTracking.OnSaveCompleted.Invoke();
+        }
+
+        public static async TaskType SaveAsync(this SaveManager manager, ShardStoreSource source, SaveOptions options, CancellationToken token = default)
+        {
+            await manager.SaveAsync(source.Name, source.Store, options, token);
             SaveableTracking.OnSaveCompleted.Invoke();
         }
 

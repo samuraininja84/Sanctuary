@@ -77,17 +77,17 @@ namespace Sanctuary.Editor.Core
                 EditorPrefs.SetBool(SanctuaryEditorProcessor.showLocationKey, newShowLocation);
             }
 
-            // Filter Files toggle
-            bool newFilterFiles = DrawToggle("Filter Files", SanctuaryEditorProcessor.filterFiles, "Filter the files displayed.");
+            // Filter Data toggle
+            bool newFilterData = DrawToggle("Filter Data", SanctuaryEditorProcessor.filterData, "Filter the files displayed.");
 
             // Check if the value has changed
-            if (newFilterFiles != SanctuaryEditorProcessor.filterFiles)
+            if (newFilterData != SanctuaryEditorProcessor.filterData)
             {
                 // Update the static field in SanctuaryEditorProcessor
-                SanctuaryEditorProcessor.filterFiles = newFilterFiles;
+                SanctuaryEditorProcessor.filterData = newFilterData;
 
                 // Save the new value to EditorPrefs
-                EditorPrefs.SetBool(SanctuaryEditorProcessor.filterFilesKey, newFilterFiles);
+                EditorPrefs.SetBool(SanctuaryEditorProcessor.filterDataKey, newFilterData);
             }
 
             //// Create a foldout for the evaluated assemblies list
