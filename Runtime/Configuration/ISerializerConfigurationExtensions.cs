@@ -8,10 +8,12 @@ using SerializableGuid = Sanctuary.Core.SerializableGuid;
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
+using MetadataTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.SlotMetadata>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
+using MetadataTask = System.Threading.Tasks.Task<Sanctuary.Core.SlotMetadata>;
 #endif
 
 namespace Sanctuary.Configuration.Serialization
@@ -43,6 +45,13 @@ namespace Sanctuary.Configuration.Serialization
             var shardStore = (await configuration.Manager.LoadAsync(configuration.Name, token)).AsShardStore();
             SaveableTracking.OnLoadCompleted.Invoke();
             return shardStore;
+        }
+
+        public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, string version = null, CancellationToken token = default)
+        {
+            var metadata = await configuration.Manager.ReadMetadataAsync(configuration.Name, version, configuration.VerifyWrites, token);
+            SaveableTracking.OnLoadCompleted.Invoke();
+            return metadata;
         }
 
         public static async TaskType DeleteAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
@@ -303,7 +312,7 @@ namespace Sanctuary.Configuration.Serialization
 
         #region Metadata Management
 
-        public static ISerializerConfiguration WithMetadata(this ISerializerConfiguration configuration, ReadOnlyMemory<byte> metadata)
+        public static ISerializerConfiguration WithMetadata(this ISerializerConfiguration configuration, byte[] metadata)
         {
             // Create a new SaveOptions instance with the provided metadata
             configuration.SetMetadata(metadata);

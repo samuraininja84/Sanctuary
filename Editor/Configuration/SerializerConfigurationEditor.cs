@@ -1,9 +1,9 @@
-﻿using System;
-using UnityEngine;
-using Unity.Collections;
+﻿using Sanctuary.Configuration.Serialization;
+using Sanctuary.Core;
+using System;
 using UnityEditor;
 using UnityEditorInternal;
-using Sanctuary.Configuration.Serialization;
+using UnityEngine;
 
 namespace Sanctuary.Editor.Configuration.Serialization
 {
@@ -11,6 +11,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
     [CustomEditor(typeof(SerializerConfiguration))]
     public class SerializerConfigurationEditor : UnityEditor.Editor
     {
+        private SerializerConfiguration config;
+
         // The SerializedObject and SerializedProperty instances are used to manage the serialized state of the configuration fields in the editor window.
         [NonSerialized] private SerializedProperty script;
         [NonSerialized] private SerializedProperty _nameProperty;
@@ -19,12 +21,19 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _serializerProperty;
         [NonSerialized] private SerializedProperty _migrationProperty;
         [NonSerialized] private SerializedProperty _previousNameProperty;
-        [NonSerialized] private SerializedProperty _metadataProperty;
+        [NonSerialized] private SerializedProperty _versionNameProperty;
+        [NonSerialized] private SerializedProperty _verifyWritesProperty;
         [NonSerialized] private SerializedProperty _sourcesProperty;
+        [NonSerialized] private SerializedProperty _metadataProperty;
+        [NonSerialized] private byte[] _metadata;
+        [NonSerialized] private bool metadataFoldout = true;
         private ReorderableList sourcesList;
 
         private void OnEnable()
         {
+            // Get the target SerializerConfiguration instance
+            config = (SerializerConfiguration)target;
+
             // Find the serialized property for the script field
             script = serializedObject.FindProperty("m_Script");
 
@@ -37,6 +46,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
             // Find the serialized properties for the save options fields
             _previousNameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.previousName));
+            _versionNameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.version));
+            _verifyWritesProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.verifyWrites));
             _metadataProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.metadata));
 
             // Find the serialized property for the sources field
@@ -76,17 +87,35 @@ namespace Sanctuary.Editor.Configuration.Serialization
             // Display the save options fields in the inspector
             EditorGUILayout.LabelField("Save Options Settings", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_previousNameProperty);
+            EditorGUILayout.PropertyField(_versionNameProperty);
+            EditorGUILayout.PropertyField(_verifyWritesProperty);
+
+            // Add some space between the save options fields and the metadata field
+            EditorGUILayout.Space();
 
             // Draw the metadata field in the inspector
-            if (ConvertToMemory(out var memory))
+            if (_metadata != null && _metadata.Length > 0)
             {
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.LabelField("Metadata", EditorStyles.boldLabel);
-                EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.TextArea(FormatMetadata(memory));
-                EditorGUI.EndDisabledGroup();
-                EditorGUILayout.EndHorizontal();
+                // Display the metadata field in the inspector with a foldout to show/hide the metadata content
+                metadataFoldout = EditorGUILayout.Foldout(metadataFoldout, "Metadata");
+                if (metadataFoldout)
+                {
+                    EditorGUI.BeginDisabledGroup(true);
+                    EditorGUILayout.TextArea(FormatMetadata(_metadata));
+                    EditorGUI.EndDisabledGroup();
+                }
             }
+            else
+            {
+                // Display a label indicating that there is no metadata available
+                EditorGUILayout.LabelField("Metadata", EditorStyles.boldLabel);
+
+                // Display a help box if there is no metadata available
+                EditorGUILayout.HelpBox("No metadata available.", MessageType.Info);
+            }
+
+            // Draw a button to try to read the metadata from the SaveManager
+            if (GUILayout.Button("Try Read Metadata")) ReadMetadata();
 
             // Add some space between the save options fields and the sources list
             EditorGUILayout.Space();
@@ -94,6 +123,26 @@ namespace Sanctuary.Editor.Configuration.Serialization
             // Display the sources list in the inspector
             EditorGUILayout.LabelField("Tracked Sources", EditorStyles.boldLabel);
             sourcesList.DoLayoutList();
+
+            // Draw a button to register the configuration with the SaveManager
+            if (GUILayout.Button("Register")) config.Register();
+
+            // Draw a button to unregister the configuration from the SaveManager
+            if (GUILayout.Button("Unregister")) config.Unregister();
+
+            // Draw a button to validate the configuration and display the result in the console
+            if (GUILayout.Button("Validate"))
+            {
+                try
+                {
+                    bool isValid = config.Validate();
+                    Debug.Log($"SerializerConfiguration is valid: {isValid}");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"SerializerConfiguration validation failed: {ex.Message}");
+                }
+            }
 
             // End the change check
             if (EditorGUI.EndChangeCheck())
@@ -105,6 +154,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
         private void CreateSourcesList()
         {
+            // Create a reorderable list for the sources field in the inspector
             sourcesList = new ReorderableList(serializedObject, _sourcesProperty, draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Sources"),
@@ -116,30 +166,55 @@ namespace Sanctuary.Editor.Configuration.Serialization
             };
         }
 
-        private bool ConvertToMemory(out ReadOnlyMemory<byte> memory)
+        public async void ReadMetadata()
         {
-            // If the metadata property is null or empty, return an empty ReadOnlyMemory<byte>
-            if (_metadataProperty == null || _metadataProperty.arraySize == 0)
+            try
             {
-                memory = ReadOnlyMemory<byte>.Empty;
+                // Define a local function to update the _metadataProperty with the given metadata byte array
+                void UpdateMetadataProperty(byte[] metadata)
+                {
+                    _metadataProperty.arraySize = metadata.Length;
+                    for (int i = 0; i < metadata.Length; i++) _metadataProperty.GetArrayElementAtIndex(i).intValue = metadata[i];
+                }
+
+                // Read the metadata from the SaveManager and update the _metadataProperty with the result
+                if (ConvertToMemory(await config.ReadMetadataAsync(), out _metadata)) UpdateMetadataProperty(_metadata);
+                else UpdateMetadataProperty(Array.Empty<byte>());
+            }
+            catch (Exception ex)
+            {
+                // Log an error message if reading the metadata fails
+                Debug.LogError($"Failed to read metadata: {ex.Message}");
+            }
+            finally
+            {
+                // Apply the modified properties to the serialized object to ensure the changes are reflected in the inspector
+                serializedObject.ApplyModifiedProperties();
+            }
+        }
+
+        private bool ConvertToMemory(SlotMetadata metadata, out byte[] memory)
+        {
+            // If the metadata is null or its data is null, return an empty byte array
+            if (metadata.Data == null || metadata.Data == null)
+            {
+                memory = Array.Empty<byte>();
                 return false;
             }
 
             // Convert the metadata data to a formatted string for display
-            var bytes = new byte[_metadataProperty.arraySize];
+            var bytes = new byte[metadata.Data.Length];
+            for (int i = 0; i < metadata.Data.Length; i++) bytes[i] = metadata.Data[i];
 
-            // Loop through the metadata property and convert each element to a byte
-            for (int i = 0; i < _metadataProperty.arraySize; i++) bytes[i] = (byte)_metadataProperty.GetArrayElementAtIndex(i).intValue;
-
-            // Return the metadata data as a ReadOnlyMemory<byte>
-            memory = new ReadOnlyMemory<byte>(bytes);
+            // Return the metadata data as a byte[]
+            memory = bytes;
             return true;
         }
 
-        private string FormatMetadata(ReadOnlyMemory<byte> metadata)
+        private string FormatMetadata(byte[] metadata)
         {
             // Convert the metadata data to a UTF-8 string for display
-            var value = System.Text.Encoding.UTF8.GetString(metadata.Span);
+            var value = System.Text.Encoding.UTF8.GetString(metadata);
 
 #if PERSISTENCE_HAS_NEWTONSOFT
             // Convert the data to a formatted JSON string for display

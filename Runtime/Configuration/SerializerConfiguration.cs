@@ -19,7 +19,9 @@ namespace Sanctuary.Configuration.Serialization
         [SerializeReference, SubclassPicker] internal ISerializerDescriptor serializer;
         [SerializeReference, SubclassPicker] internal IMigrationRegistryDescriptor migrations;
         public string previousName = null;
-        public ReadOnlyMemory<byte> metadata = ReadOnlyMemory<byte>.Empty;
+        public string version = null;
+        public bool verifyWrites = true;
+        public byte[] metadata = Array.Empty<byte>();
         public HashSet<ISaveableBehaviour> sources = new();
 
         private ISaveLayout activeLayout;
@@ -27,6 +29,8 @@ namespace Sanctuary.Configuration.Serialization
         private ShardStore activeStore;
 
         public string Name => currentSlotName;
+        public string Version => version;
+        public bool VerifyWrites => verifyWrites;
         public SaveManager Manager
         {
             get
@@ -35,6 +39,7 @@ namespace Sanctuary.Configuration.Serialization
                 return activeManager;
             }
         }
+
         public ShardStore Store
         {
             get
@@ -46,19 +51,19 @@ namespace Sanctuary.Configuration.Serialization
         public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
         public HashSet<ISaveableBehaviour> Sources => sources;
 
-        public SerializerConfiguration() : this("default", null, null, ReadOnlyMemory<byte>.Empty, null) { }
+        public SerializerConfiguration() : this("default", null, null, Array.Empty<byte>(), null) { }
 
-        public SerializerConfiguration(string name, SaveManager manager, ShardStore store, ReadOnlyMemory<byte> metadata, string previousName)
+        public SerializerConfiguration(string name, SaveManager manager, ShardStore store, byte[] metadata, string previousName)
         {
             currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
-            activeManager = manager ?? Create();
+            activeManager = manager;
             activeStore = store ?? new ShardStore();
             this.metadata = metadata;
             this.previousName = previousName;
             sources = new();
         }
 
-        public void SetMetadata(ReadOnlyMemory<byte> metadata) => this.metadata = metadata;
+        public void SetMetadata(byte[] metadata) => this.metadata = metadata;
 
         public void SetKeepPreviousAs(string previousName) => this.previousName = previousName;
 
@@ -68,15 +73,20 @@ namespace Sanctuary.Configuration.Serialization
         /// <inheritdoc />
         public void Unregister() { }
 
+        public bool Validate()
+        {
+            if (string.IsNullOrWhiteSpace(currentSlotName)) throw new InvalidOperationException("Current slot name cannot be null or whitespace.");
+            if (layout == null) throw new InvalidOperationException("Layout descriptor cannot be null.");
+            if (storage == null) throw new InvalidOperationException("Storage descriptor cannot be null.");
+            if (serializer == null) throw new InvalidOperationException("Serializer descriptor cannot be null.");
+            return true;
+        }
+
         /// <inheritdoc />
         public SaveManager Create()
         {
             // Create a SaveManager instance using the configured serializer, storage, and layout
-            if (serializer == null || storage == null || layout == null)
-            {
-                Debug.LogError("Serializer, Storage, or Layout is not set. Please ensure all are configured before creating the SaveManager.");
-                return null;
-            }
+            if (!Validate()) throw new InvalidOperationException("SerializerConfiguration is not valid. Please ensure all required fields are set.");
 
             // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveManager
             try

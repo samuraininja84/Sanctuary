@@ -7,12 +7,14 @@ namespace Sanctuary.Configuration.Serialization
     public interface ISerializerConfiguration
     {
         public string Name { get; }
+        public string Version { get; }
+        public bool VerifyWrites { get; }
         public SaveManager Manager { get; }
         public ShardStore Store { get; }
         public SaveOptions Options { get; }
         public HashSet<ISaveableBehaviour> Sources { get; }
 
-        public void SetMetadata(ReadOnlyMemory<byte> metadata);
+        public void SetMetadata(byte[] metadata);
 
         public void SetKeepPreviousAs(string previousName);
 

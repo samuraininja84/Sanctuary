@@ -307,6 +307,12 @@ namespace Sanctuary.Tracking
             return shardStore;
         }
 
+        public static async TaskType ReadMetadataAsync(this SaveManager manager, ShardStoreSource source, string version, bool verify, CancellationToken token = default)
+        {
+            await manager.ReadMetadataAsync(source.Name, version, verify, token);
+            SaveableTracking.OnLoadCompleted.Invoke();
+        }
+
         public static async TaskType DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             await manager.DeleteAsync(source.Name, token);
