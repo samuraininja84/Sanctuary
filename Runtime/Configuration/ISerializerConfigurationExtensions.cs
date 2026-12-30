@@ -1,0 +1,326 @@
+using System;
+using System.Threading;
+using System.Collections.Generic;
+using Sanctuary.Tracking;
+using IDataShard = Sanctuary.Core.IDataShard;
+using SerializableGuid = Sanctuary.Core.SerializableGuid;
+#if PERSISTENCE_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
+using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
+#else
+using TaskType = System.Threading.Tasks.Task;
+using BoolTask = System.Threading.Tasks.Task<bool>;
+using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
+#endif
+
+namespace Sanctuary.Configuration.Serialization
+{
+    public static class ISerializerConfigurationExtensions
+    {
+        #region Save Management
+
+        public static async TaskType SaveAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        {
+            await configuration.Manager.SaveAsync(configuration.Name, configuration.Store, configuration.Options, token);
+            SaveableTracking.OnSaveCompleted.Invoke();
+        }
+
+        public static async TaskType SaveAsync(this ISerializerConfiguration configuration, SaveOptions options, CancellationToken token = default)
+        {
+            await configuration.Manager.SaveAsync(configuration.Name, configuration.Store, options, token);
+            SaveableTracking.OnSaveCompleted.Invoke();
+        }
+
+        public static async TaskType LoadAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        {
+            await configuration.Manager.LoadAsync(configuration.Name, token);
+            SaveableTracking.OnLoadCompleted.Invoke();
+        }
+
+        public static async ShardStoreTask LoadAsShardStoreAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        {
+            var shardStore = (await configuration.Manager.LoadAsync(configuration.Name, token)).AsShardStore();
+            SaveableTracking.OnLoadCompleted.Invoke();
+            return shardStore;
+        }
+
+        public static async TaskType DeleteAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        {
+            await configuration.Manager.DeleteAsync(configuration.Name, token);
+            SaveableTracking.OnDeleteCompleted.Invoke();
+        }
+
+        public static async BoolTask ExistsAsync(this ISerializerConfiguration configuration, CancellationToken token = default) => await configuration.Manager.ExistsAsync(configuration.Name, token);
+
+        #endregion
+
+        #region Source Management
+
+        public static ISerializerConfiguration AddSource(this ISerializerConfiguration configuration, ISaveableBehaviour source)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be added to this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot add a source to a ISerializerConfiguration that was created without a source list.");
+
+            // Add the source to the list of sources associated with this ISerializerConfiguration
+            configuration.Sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration AddSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be added to this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot add sources to a ISerializerConfiguration that was created without a source list.");
+
+            // Add the sources to the list of sources associated with this ISerializerConfiguration
+            foreach (var source in sources) configuration.Sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveSource(this ISerializerConfiguration configuration, ISaveableBehaviour source)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove a source from a ISerializerConfiguration that was created without a source list.");
+
+            // Remove the source from the list of sources associated with this ISerializerConfiguration
+            configuration.Sources.Remove(source);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove sources from a ISerializerConfiguration that was created without a source list.");
+
+            // Remove the sources from the list of sources associated with this ISerializerConfiguration
+            foreach (var source in sources) configuration.Sources.Remove(source);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration ReplaceSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be replaced in this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot replace sources in a ISerializerConfiguration that was created without a source list.");
+
+            // Clear the existing sources and add the new sources to the list of sources associated with this ISerializerConfiguration
+            configuration.Sources.Clear();
+
+            // Add the new sources to the list of sources associated with this ISerializerConfiguration
+            foreach (var source in sources) configuration.Sources.Add(source);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration ClearSources(this ISerializerConfiguration configuration)
+        {
+            // If the source list is null, throw an exception to indicate that sources cannot be cleared from this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot clear sources from a ISerializerConfiguration that was created without a source list.");
+
+            // Clear the list of sources associated with this ISerializerConfiguration
+            configuration.Sources.Clear();
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static bool Contains(this ISerializerConfiguration configuration, ISaveableBehaviour source) => configuration.Sources != null && configuration.Sources.Contains(source);
+
+        public static bool ContainsAny(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        {
+            if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
+            if (sources == null || sources.Empty()) return false;
+            foreach (var source in sources) if (configuration.Sources.Contains(source)) return true;
+            return false;
+        }
+
+        public static bool ContainsAll(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        {
+            if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
+            if (sources == null || sources.Empty()) return false;
+            foreach (var source in sources) if (!configuration.Sources.Contains(source)) return false;
+            return true;
+        }
+
+        #endregion
+
+        #region Shard Management
+
+        public static ISerializerConfiguration AddShard(this ISerializerConfiguration configuration, IDataShard shard)
+        {
+            // If the shard is null, throw an exception to indicate that a null shard cannot be added
+            if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+            // Add the shard to the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Add(shard);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration AddShards(this ISerializerConfiguration configuration, IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be added
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot add a null collection of shards to the ShardStore.");
+
+            // Add each shard in the collection to the underlying ShardStore associated with this ISerializerConfiguration
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be added
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+                //  Add the shard to the underlying ShardStore associated with this ISerializerConfiguration
+                configuration.Store.Add(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveShard(this ISerializerConfiguration configuration, IDataShard shard)
+        {
+            // If the shard is null, throw an exception to indicate that a null shard cannot be removed
+            if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot remove a null shard from the ShardStore.");
+
+            // Remove the shard from the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Remove(shard);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveShards(this ISerializerConfiguration configuration, IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be removed
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot remove a null collection of shards from the ShardStore.");
+
+            // Remove each shard in the collection from the underlying ShardStore associated with this ISerializerConfiguration
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be removed
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot remove a null shard from the ShardStore.");
+
+                // Remove the shard from the underlying ShardStore associated with this ISerializerConfiguration
+                configuration.Store.Remove(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveShard(this ISerializerConfiguration configuration, SerializableGuid guid)
+        {
+            // If the shard is null, throw an exception to indicate that a null shard cannot be removed
+            if (guid == null) throw new ArgumentNullException(nameof(guid), "Cannot remove a null shard from the ShardStore.");
+
+            // Remove the shard from the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Remove(guid);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveShards(this ISerializerConfiguration configuration, IEnumerable<SerializableGuid> guids)
+        {
+            // If the guids collection is null, throw an exception to indicate that a null collection cannot be removed
+            if (guids == null) throw new ArgumentNullException(nameof(guids), "Cannot remove a null collection of shards from the ShardStore.");
+
+            // Remove each shard in the collection from the underlying ShardStore associated with this ISerializerConfiguration
+            foreach (var guid in guids)
+            {
+                // If the guid is null, throw an exception to indicate that a null shard cannot be removed
+                if (guid == null) throw new ArgumentNullException(nameof(guid), "Cannot remove a null shard from the ShardStore.");
+
+                // Remove the shard from the underlying ShardStore associated with this ISerializerConfiguration
+                configuration.Store.Remove(guid);
+            }
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration ReplaceShards(this ISerializerConfiguration configuration, ShardStore store)
+        {
+            // If the store is null, throw an exception to indicate that a null store cannot be replaced
+            if (store == null) throw new ArgumentNullException(nameof(store), "Cannot replace with a null ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Clear();
+
+            // Add the new shard to the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Add(store);
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration ReplaceShards(this ISerializerConfiguration configuration, IEnumerable<IDataShard> shards)
+        {
+            // If the shards collection is null, throw an exception to indicate that a null collection cannot be replaced
+            if (shards == null) throw new ArgumentNullException(nameof(shards), "Cannot replace with a null collection of shards in the ShardStore.");
+
+            // Clear all existing shards from the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Clear();
+
+            // Add each shard in the new collection to the underlying ShardStore associated with this ISerializerConfiguration
+            foreach (var shard in shards)
+            {
+                // If the shard is null, throw an exception to indicate that a null shard cannot be added
+                if (shard == null) throw new ArgumentNullException(nameof(shard), "Cannot add a null shard to the ShardStore.");
+
+                // Add the shard to the underlying ShardStore associated with this ISerializerConfiguration
+                configuration.Store.Add(shard);
+            }
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration ClearShards(this ISerializerConfiguration configuration)
+        {
+            // Clear all shards from the underlying ShardStore associated with this ISerializerConfiguration
+            configuration.Store.Clear();
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static bool Contains(this ISerializerConfiguration configuration, SerializableGuid guid) => configuration.Store.Contains(guid);
+
+        public static bool TryGet(this ISerializerConfiguration configuration, SerializableGuid guid, out IDataShard shard) => configuration.Store.TryGet(guid, out shard);
+
+        public static bool TryGet<T>(this ISerializerConfiguration configuration, SerializableGuid guid, out T shard) where T : class, IDataShard => configuration.Store.TryGet(guid, out shard);
+
+        #endregion
+
+        #region Metadata Management
+
+        public static ISerializerConfiguration WithMetadata(this ISerializerConfiguration configuration, ReadOnlyMemory<byte> metadata)
+        {
+            // Create a new SaveOptions instance with the provided metadata
+            configuration.SetMetadata(metadata);
+
+            // Return a new ISerializerConfiguration instance with the updated SaveOptions
+            return configuration;
+        }
+
+        public static ISerializerConfiguration WithKeepPreviousAs(this ISerializerConfiguration configuration, string previousName)
+        {
+            // Create a new SaveOptions instance with the provided previous name
+            configuration.SetKeepPreviousAs(previousName);
+
+            // Return a new ISerializerConfiguration instance with the updated SaveOptions
+            return configuration;
+        }
+
+        #endregion
+    }
+}

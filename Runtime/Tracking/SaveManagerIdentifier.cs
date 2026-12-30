@@ -7,7 +7,7 @@ namespace Sanctuary.Tracking
     public readonly struct SaveManagerIdentifier : IComparable<SaveManagerIdentifier>, IEquatable<SaveManagerIdentifier>
     {
         private readonly SaveManager _manager;
-        private readonly string _identifier;
+        private readonly string _signature;
         private readonly IdentifierType _identifierType;
         // Remember to change this into a ISaveableBehaviour if you want to save the sources with the SaveManagerIdentifier
         private readonly HashSet<Object> _sources;
@@ -18,10 +18,10 @@ namespace Sanctuary.Tracking
         public SaveManager Manager => _manager;
 
         /// <summary>
-        /// The identifier used to match save slots and find the appropriate SaveManager for saving and loading data.
+        /// The signature used to match save slots and find the appropriate SaveManager for saving and loading data.
         /// This can be a prefix, suffix, substring, exact match, or regex pattern depending on the IdentifierType.
         /// </summary>
-        public string Identifier => _identifier;
+        public string Signature => _signature;
 
         /// <summary>
         /// The type of identifier used to match save slots. 
@@ -36,25 +36,25 @@ namespace Sanctuary.Tracking
         /// </summary>
         public HashSet<Object> Sources => _sources;
 
-        public bool Initialized => _manager != null && !string.IsNullOrEmpty(_identifier);
+        public bool Initialized => _manager != null && !string.IsNullOrEmpty(_signature);
 
-        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, Object source = null) => new(manager, identifier, identifierType, source);
+        public static SaveManagerIdentifier Create(SaveManager manager, string signature, IdentifierType identifierType, Object source = null) => new(manager, signature, identifierType, source);
 
-        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, IEnumerable<Object> sources) => new(manager, identifier, identifierType, sources);
+        public static SaveManagerIdentifier Create(SaveManager manager, string signature, IdentifierType identifierType, IEnumerable<Object> sources) => new(manager, signature, identifierType, sources);
 
-        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, Object source)
+        private SaveManagerIdentifier(SaveManager manager, string signature, IdentifierType type, Object source)
         {
             _manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
-            _identifier = id ?? throw new ArgumentNullException(nameof(id), "Identifier cannot be null.");
+            _signature = signature ?? throw new ArgumentNullException(nameof(signature), "Signature cannot be null.");
             _identifierType = type;
             _sources = new();
             if (source != null) _sources.Add(source);
         }
 
-        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, IEnumerable<Object> sources)
+        private SaveManagerIdentifier(SaveManager manager, string signature, IdentifierType type, IEnumerable<Object> sources)
         {
             _manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
-            _identifier = id ?? throw new ArgumentNullException(nameof(id), "Identifier cannot be null.");
+            _signature = signature ?? throw new ArgumentNullException(nameof(signature), "Signature cannot be null.");
             _identifierType = type;
             _sources = new();
             if (sources != null) foreach (var source in sources) _sources.Add(source);
@@ -155,11 +155,11 @@ namespace Sanctuary.Tracking
 
         public bool Matches(string id) => _identifierType switch
         {
-            IdentifierType.Prefix => id.StartsWith(_identifier, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Suffix => id.EndsWith(_identifier, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Contains => id.Contains(_identifier, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Exact => string.Equals(id, _identifier, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Pattern => System.Text.RegularExpressions.Regex.IsMatch(id, _identifier),
+            IdentifierType.Prefix => id.StartsWith(_signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Suffix => id.EndsWith(_signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Contains => id.Contains(_signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Exact => string.Equals(id, _signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Pattern => System.Text.RegularExpressions.Regex.IsMatch(id, _signature),
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -167,15 +167,15 @@ namespace Sanctuary.Tracking
 
         public override bool Equals(object obj) => obj is SaveManagerIdentifier other && Equals(other);
 
-        public bool Equals(SaveManagerIdentifier other) => string.Compare(other._identifier, _identifier, StringComparison.OrdinalIgnoreCase) == 0 && other._identifierType == _identifierType;
+        public bool Equals(SaveManagerIdentifier other) => string.Compare(other._signature, _signature, StringComparison.OrdinalIgnoreCase) == 0 && other._identifierType == _identifierType;
 
-        public override int GetHashCode() => HashCode.Combine(_identifier, _identifierType);
+        public override int GetHashCode() => HashCode.Combine(_signature, _identifierType);
 
         public static bool operator ==(SaveManagerIdentifier left, SaveManagerIdentifier right) => left.Equals(right);
 
         public static bool operator !=(SaveManagerIdentifier left, SaveManagerIdentifier right) => !left.Equals(right);
 
-        public override string ToString() => "Identifier: " + _identifier + " (" + _identifierType.ToString() + ")" + " | " + "Sources: " + (_sources != null ? _sources.Count : 0);
+        public override string ToString() => "Identifier: " + _signature + " (" + _identifierType.ToString() + ")" + " | " + "Sources: " + (_sources != null ? _sources.Count : 0);
 
         /// <summary>
         /// Specifies how an identifier is matched.
