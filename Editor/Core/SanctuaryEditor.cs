@@ -1446,6 +1446,22 @@ namespace Sanctuary.Editor.Core
         // Remember to add a method to clear dead references
         private static void RefreshTrackedBehaviours()
         {
+            //// Clear any dead references from the registry before registering new saveable behaviours
+            //SaveableTracking.ClearDeadReferences();
+
+            //// Collect all loaded scenes
+            //var scenes = Enumerable.Range(0, UnityEngine.SceneManagement.SceneManager.sceneCount).Select(UnityEngine.SceneManagement.SceneManager.GetSceneAt).Where(scene => scene.isLoaded);
+
+            //// Register all ISaveableBehaviour instances found in the loaded scenes
+            //foreach (var scene in scenes)
+            //{
+            //    // Find all ISaveableBehaviour instances in the scene and register them
+            //    var saveables = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<ISaveableBehaviour>(true));
+
+            //    // Register each saveable behaviour with the Sanctuary system
+            //    foreach (var saveable in saveables.ToArray()) saveable.Register();
+            //}
+
             // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
             var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
             var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();

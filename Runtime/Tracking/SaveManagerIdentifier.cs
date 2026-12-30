@@ -37,11 +37,27 @@ namespace Sanctuary.Tracking
 
         public bool Initialized => _manager != null && !string.IsNullOrEmpty(_identifier);
 
-        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, Object source = null) => new(manager, identifier, identifierType, source.ToHashset());
+        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, Object source = null) => new(manager, identifier, identifierType, source);
 
-        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, IEnumerable<Object> sources) => new(manager, identifier, identifierType, sources.ToHashset());
+        public static SaveManagerIdentifier Create(SaveManager manager, string identifier, IdentifierType identifierType, IEnumerable<Object> sources) => new(manager, identifier, identifierType, sources);
 
-        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, IEnumerable<Object> sources) => (_manager, _identifier, _identifierType, _sources) = (manager, id, type, sources.ToHashset() ?? new HashSet<Object>());
+        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, Object source)
+        {
+            _manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
+            _identifier = id ?? throw new ArgumentNullException(nameof(id), "Identifier cannot be null.");
+            _identifierType = type;
+            _sources = new();
+            if (source != null) _sources.Add(source);
+        }
+
+        private SaveManagerIdentifier(SaveManager manager, string id, IdentifierType type, IEnumerable<Object> sources)
+        {
+            _manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
+            _identifier = id ?? throw new ArgumentNullException(nameof(id), "Identifier cannot be null.");
+            _identifierType = type;
+            _sources = new();
+            if (sources != null) foreach (var source in sources) _sources.Add(source);
+        }
 
         public SaveManagerIdentifier AddSource(Object source)
         {
