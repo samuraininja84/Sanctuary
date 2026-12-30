@@ -1178,6 +1178,13 @@ namespace Sanctuary.Editor.Core
             // Draw a button to collect and register all MonoBehaviour classes by the type ISaveableBehaviour
             if (GUILayout.Button(updateContent, _miniButtonStyle, GUILayout.Width(20f))) RefreshTrackedBehaviours();
 
+            // Create clear tracking content
+            var clearContent = EditorGUIUtility.IconContent("d_Grid.EraserTool");
+            clearContent.tooltip = "Clear all registered save stores from the Sanctuary system";
+
+            // Draw a button to clear all registered save stores from the Sanctuary system
+            if (GUILayout.Button(clearContent, _miniButtonStyle, GUILayout.Width(20f))) SaveableTracking.ClearRegistry();
+
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
 
@@ -1293,10 +1300,10 @@ namespace Sanctuary.Editor.Core
                     var manager = id.Manager;
 
                     // If the manager is null, return a single line height for the element
-                    if (manager == null) return EditorGUIUtility.singleLineHeight;
+                    if (manager == null) return 0;
 
-                    // Get the store associated with the identifier from the registry
-                    var store = Registry[id];
+                    // If the store is null, return early to avoid drawing the element
+                    if (!Registry.TryGetValue(id, out var store)) return 0;
 
                     // Get the sources associated with the identifier
                     var sourceCount = 0;
@@ -1353,8 +1360,8 @@ namespace Sanctuary.Editor.Core
 
                     #region Identifier Properties
 
-                    // Get the store associated with the identifier from the registry
-                    var store = Registry[id];
+                    // If the store is null, return early to avoid drawing the element
+                    if (!Registry.TryGetValue(id, out var store)) return;
 
                     // Get the sources associated with the identifier
                     var sources = id.Sources;
@@ -1443,31 +1450,33 @@ namespace Sanctuary.Editor.Core
             };
         }
 
-        // Remember to add a method to clear dead references
         private static void RefreshTrackedBehaviours()
         {
             //// Clear any dead references from the registry before registering new saveable behaviours
             //SaveableTracking.ClearDeadReferences();
 
-            //// Collect all loaded scenes
-            //var scenes = Enumerable.Range(0, UnityEngine.SceneManagement.SceneManager.sceneCount).Select(UnityEngine.SceneManagement.SceneManager.GetSceneAt).Where(scene => scene.isLoaded);
+            // Create a list to hold all saveable behaviours found in the loaded scenes
+            var saveables = new List<ISaveableBehaviour>();
 
-            //// Register all ISaveableBehaviour instances found in the loaded scenes
-            //foreach (var scene in scenes)
-            //{
-            //    // Find all ISaveableBehaviour instances in the scene and register them
-            //    var saveables = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<ISaveableBehaviour>(true));
+            // Iterate through all loaded scenes to find and register saveable behaviours
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                // Get all root objects in the current scene
+                var rootObjs = SceneManager.GetSceneAt(i).GetRootGameObjects();
 
-            //    // Register each saveable behaviour with the Sanctuary system
-            //    foreach (var saveable in saveables.ToArray()) saveable.Register();
-            //}
+                // Collect all saveable behaviours from the root objects in the scene, including inactive ones
+                foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(true));
 
-            // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
-            var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+                // Register each saveable behaviour with the Sanctuary system
+                foreach (var saveable in saveables.ToArray()) saveable.Register();
+            }
 
-            // Register each saveable behaviour with the Sanctuary system
-            foreach (var saveable in saveables.ToArray()) saveable.Register();
+            //// Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            //var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
+            //var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+
+            //// Register each saveable behaviour with the Sanctuary system
+            //foreach (var saveable in saveables.ToArray()) saveable.Register();
         }
 
         #endregion
