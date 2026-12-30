@@ -14,6 +14,39 @@ namespace Sanctuary
     public static class ShardStoreExtensions
     {
         /// <summary>
+        /// Adds a collection of data shards to the shard store.
+        /// </summary>
+        /// <remarks>Supports method chaining.</remarks>
+        /// <param name="store">The shard store to modify.</param>
+        /// <param name="shards">The data shards to add.</param>
+        /// <returns>The modified shard store.</returns>
+        public static ShardStore Add(this ShardStore store, IEnumerable<IDataShard> shards)
+        {
+            // Add each shard from the provided collection to the ShardStore
+            foreach (var shard in shards) store.Add(shard);
+
+            // Return the modified ShardStore to allow for method chaining
+            return store;
+        }
+
+        /// <summary>
+        /// Replaces the contents of a shard store.
+        /// </summary>
+        /// <param name="shards">The shards to add to the shard store.</param>
+        /// <returns>The modified shard store.</returns>
+        public static ShardStore Replace(this ShardStore store, IEnumerable<IDataShard> shards)
+        {
+            // Clear the existing shards in the ShardStore
+            store.Clear();
+
+            // Add each shard from the provided collection to the ShardStore
+            foreach (var shard in shards) store.Add(shard);
+
+            // Return the modified ShardStore to allow for method chaining
+            return store;
+        }
+
+        /// <summary>
         /// Wraps a flat shard list in a queryable <see cref="ShardStore"/>. If the list
         /// already is a ShardStore it is returned as-is, so this is safe to call on a
         /// SaveManager load result without a redundant copy.

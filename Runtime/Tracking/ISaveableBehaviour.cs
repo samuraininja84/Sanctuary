@@ -21,5 +21,17 @@
         /// Unregisters the save handler.
         /// </summary>
         public void Unregister();
+
+        /// <summary>
+        /// Called before the data is saved to the memory. 
+        /// This method can be used to perform any necessary pre-processing or validation of the data before it is saved.
+        /// </summary>
+        public void OnBeforeSave();
+
+        /// <summary>
+        /// Called after the data is loaded from the memory. 
+        /// This method can be used to perform any necessary post-processing or validation of the data after it is loaded.
+        /// </summary>
+        public void OnAfterLoad();
     }
 }

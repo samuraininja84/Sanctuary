@@ -19,6 +19,10 @@ public class TestTracker : SaveableBehaviour
     [Header("Tracked Objects")]
     public List<GameObject> sourceObjects = new();
 
+    [Header("Current Save State")]
+    public List<PlayerShard> currentShards = new();
+    private readonly ShardStore store = new();
+
     public override SaveManagerIdentifier Identifier { get; set; }
     public override ShardStoreSource Source { get; set; }
     private SaveManager Manager => Identifier.Manager;
@@ -41,27 +45,8 @@ public class TestTracker : SaveableBehaviour
         // Unregister the current manager and store source from the SaveableTracking registry
         SaveableTracking.Unregister(Identifier);
 
-        // Create a test shard with some sample data
-        var shards = new List<PlayerShard>();
-
-        // Create a list of sample names for the test shards
-        var names = new List<string> { "Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Heidi", "Ivan", "Judy" };
-
-        // Helper function to shift the name index based on the iteration count and the number of names available so the names are randomized and not repeated in a predictable pattern
-        static int NameShift(int index, int count) => UnityEngine.Random.Range(index, index + count) % count;
-
-        // Update the shard data with random values for level and health for a specified number of iterations
-        for (int i = 0; i < iterations; i++) shards.Add(new PlayerShard(Guid.NewGuid(), names[NameShift(i, names.Count)])
-        {
-            level = UnityEngine.Random.Range(1, 100),
-            health = UnityEngine.Random.Range(5, 100)
-        });
-
-        // Create a new PlaytimeMetadata instance with the current UTC ticks for creation and modification times
-        var metadata = PlaytimeMetadata.New.ToBytes();
-
         // Create a store source for the test slot
-        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, metadata).AddShards(shards);
+        Source = ShardStoreSource.Create(DefaultSlotIdentifier + "-" + slotIndex, store.Replace(currentShards), PlaytimeMetadata.New.ToBytes());
 
         // Update the registry with the new store source for the manager
         SaveableTracking.Register(Identifier, Source);
@@ -70,6 +55,44 @@ public class TestTracker : SaveableBehaviour
     [Sirenix.OdinInspector.Button("Unregister")]
     public override void Unregister() => SaveableTracking.Unregister(Identifier);
 
+    public override void OnBeforeSave()
+    {
+        // Create a test shard with some sample data
+        currentShards = new List<PlayerShard>();
+
+        // Create a list of sample names for the test shards
+        var names = new List<string> { "Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Heidi", "Ivan", "Judy" };
+
+        // Helper function to shift the name index based on the iteration count and the number of names available so the names are randomized and not repeated in a predictable pattern
+        static int Shift(int index, int count) => UnityEngine.Random.Range(index, index + count) % count;
+
+        // Update the shard data with random values for level and health for a specified number of iterations
+        for (int i = 0; i < iterations; i++) currentShards.Add(new PlayerShard(Guid.NewGuid(), names[Shift(i, names.Count)])
+        {
+            level = UnityEngine.Random.Range(1, 100),
+            health = UnityEngine.Random.Range(5, 100)
+        });
+    }
+
+    public override async void OnAfterLoad()
+    {
+        // Check if the Manager is null before proceeding with the load operation
+        if (Manager == null) return;
+
+        // Update the current shards list with the latest data from the store source after loading
+        var store = await Manager.LoadAsShardStoreAsync(Source);
+
+        // Clear the current shards list and populate it with the loaded shards from the store
+        currentShards.Clear();
+
+        // Iterate through the loaded shards and add them to the current shards list
+        foreach (var shard in store)
+        {
+            // If the shard is of type PlayerShard, add it to the current shards list
+            if (shard is PlayerShard playerShard) currentShards.Add(playerShard);
+        }
+    }
+
     [Sirenix.OdinInspector.Button("Clear All")]
     private void Clear() => SaveableTracking.ClearRegistry();
 
@@ -77,6 +100,9 @@ public class TestTracker : SaveableBehaviour
     [Sirenix.OdinInspector.Button("Save")]
     private async void Save()
     {
+        // Run the OnBeforeSave method to prepare the data for saving
+        OnBeforeSave();
+
         // Register the current state of the store source with the save management system before saving
         Register();
 
@@ -85,11 +111,7 @@ public class TestTracker : SaveableBehaviour
     }
 
     [Sirenix.OdinInspector.Button("Load")]
-    private async void Load()
-    {
-        // Register the current state of the store source with the save management system before loading
-        if (Manager != null) await Manager.LoadAsync(Source);
-    }
+    private async void Load() => OnAfterLoad();
 
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete()
