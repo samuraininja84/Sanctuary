@@ -32,6 +32,7 @@ namespace Sanctuary
         /// <summary>
         /// Replaces the contents of a shard store.
         /// </summary>
+        /// <param name="store">The shard store to modify.</param>
         /// <param name="shards">The shards to add to the shard store.</param>
         /// <returns>The modified shard store.</returns>
         public static ShardStore Replace(this ShardStore store, IEnumerable<IDataShard> shards)
