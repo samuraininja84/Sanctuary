@@ -1,11 +1,6 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Sanctuary.Tracking;
-using Sanctuary.Attributes;
-using Sanctuary.Configuration.Layout;
-using Sanctuary.Configuration.Storage;
-using Sanctuary.Serialization;
 
 namespace Sanctuary.Configuration.Serialization
 {
@@ -20,5 +15,26 @@ namespace Sanctuary.Configuration.Serialization
         public void SetMetadata(ReadOnlyMemory<byte> metadata);
 
         public void SetKeepPreviousAs(string previousName);
+
+        /// <summary>
+        /// Registers the current configuration with the SaveManager, allowing it to track associated sources and manage resources.
+        /// </summary>
+        public void Register();
+
+        /// <summary>
+        /// Unregisters the current configuration from the SaveManager, clearing any associated sources and releasing resources.
+        /// </summary>
+        public void Unregister();
+
+        /// <summary>
+        /// Creates a new SaveManager instance based on the current configuration.
+        /// </summary>
+        /// <returns>A new SaveManager instance.</returns>
+        public SaveManager Create();
+
+        /// <summary>
+        /// Releases resources used by the object.
+        /// </summary>
+        public void Dispose();
     }
 }

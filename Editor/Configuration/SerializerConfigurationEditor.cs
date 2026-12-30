@@ -30,10 +30,10 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
             // Find the serialized properties for the configuration fields
             _nameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.currentSlotName));
-            _storageProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.Storage));
-            _layoutProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.Layout));
-            _serializerProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.Serializer));
-            _migrationProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.Migrations));
+            _storageProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.storage));
+            _layoutProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.layout));
+            _serializerProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.serializer));
+            _migrationProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.migrations));
 
             // Find the serialized properties for the save options fields
             _previousNameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.previousName));

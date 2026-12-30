@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Sanctuary.Core;
 using Sanctuary.Tracking;
 using Sanctuary.Attributes;
 using Sanctuary.Serialization;
@@ -10,28 +11,48 @@ using Sanctuary.Configuration.Storage;
 namespace Sanctuary.Configuration.Serialization
 {
     [CreateAssetMenu(fileName = "New SerializerConfiguration", menuName = "Sanctuary/New Serializer Configuration")]
-    public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration
+    public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration, IDisposable
     {
         public string currentSlotName = "default";
-        [SerializeReference, SubclassPicker] internal ISaveLayoutDescriptor Layout;
-        [SerializeReference, SubclassPicker] internal IStorageDescriptor Storage;
-        [SerializeReference, SubclassPicker] internal ISerializerDescriptor Serializer;
-        [SerializeReference, SubclassPicker] internal IMigrationRegistryDescriptor Migrations;
+        [SerializeReference, SubclassPicker] internal ISaveLayoutDescriptor layout;
+        [SerializeReference, SubclassPicker] internal IStorageDescriptor storage;
+        [SerializeReference, SubclassPicker] internal ISerializerDescriptor serializer;
+        [SerializeReference, SubclassPicker] internal IMigrationRegistryDescriptor migrations;
         public string previousName = null;
         public ReadOnlyMemory<byte> metadata = ReadOnlyMemory<byte>.Empty;
         public HashSet<ISaveableBehaviour> sources = new();
 
+        private ISaveLayout activeLayout;
+        private SaveManager activeManager;
+        private ShardStore activeStore;
+
         public string Name => currentSlotName;
-        public SaveManager Manager { get; }
-        public ShardStore Store { get; }
+        public SaveManager Manager
+        {
+            get
+            {
+                activeManager ??= Create();
+                return activeManager;
+            }
+        }
+        public ShardStore Store
+        {
+            get
+            {
+                activeStore ??= new ShardStore();
+                return activeStore;
+            }
+        }
         public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
         public HashSet<ISaveableBehaviour> Sources => sources;
+
+        public SerializerConfiguration() : this("default", null, null, ReadOnlyMemory<byte>.Empty, null) { }
 
         public SerializerConfiguration(string name, SaveManager manager, ShardStore store, ReadOnlyMemory<byte> metadata, string previousName)
         {
             currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
-            Manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
-            Store = store ?? throw new ArgumentNullException(nameof(store), "ShardStore cannot be null.");
+            activeManager = manager ?? Create();
+            activeStore = store ?? new ShardStore();
             this.metadata = metadata;
             this.previousName = previousName;
             sources = new();
@@ -40,5 +61,91 @@ namespace Sanctuary.Configuration.Serialization
         public void SetMetadata(ReadOnlyMemory<byte> metadata) => this.metadata = metadata;
 
         public void SetKeepPreviousAs(string previousName) => this.previousName = previousName;
+
+        /// <inheritdoc />
+        public void Register() { }
+
+        /// <inheritdoc />
+        public void Unregister() { }
+
+        /// <inheritdoc />
+        public SaveManager Create()
+        {
+            // Create a SaveManager instance using the configured serializer, storage, and layout
+            if (serializer == null || storage == null || layout == null)
+            {
+                Debug.LogError("Serializer, Storage, or Layout is not set. Please ensure all are configured before creating the SaveManager.");
+                return null;
+            }
+
+            // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveManager
+            try
+            {
+                // Create the storage instance using the configured storage
+                var builtStorage = storage.Create();
+
+                // Try to create the active layout and handle any exceptions that may occur during the creation process
+                try
+                {
+                    var builtLayout = layout.Create(builtStorage);
+                    if (activeLayout != builtLayout) activeLayout = builtLayout;
+                }
+                catch
+                {
+                    builtStorage.Dispose();
+                    throw;
+                }
+
+                // Create the serializer instance using the configured serializer
+                var builtSerializer = serializer.Create();
+
+                // Create the migration registry instance using the configured migrations
+                var builtMigrations = migrations?.Create();
+
+                // Create a SaveManager instance using the built serializer, storage, and layout
+                return new SaveManagerBuilder()
+                    .WithLayout(activeLayout)
+                    .WithSerializer(builtSerializer)
+                    .WithMigrations(builtMigrations)
+                    .Build();
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.LogWarning("SaveManager creation was canceled by the user.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Failed to create SaveManager: {ex.Message}");
+                return null;
+            }
+            finally
+            {
+                // Register the current configuration with the SaveManager for tracking purposes
+                Register();
+            }
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            // Dispose the active layout if it exists
+            activeLayout?.Dispose();
+            activeLayout = null;
+
+            // Dispose of the active manager if it exists
+            activeManager?.Dispose();
+            activeManager = null;
+
+            // Dispose of the active store if it exists
+            activeStore?.Dispose();
+            activeStore = null;
+
+            // Clear the sources set
+            sources.Clear();
+
+            // Unregister the current configuration from the SaveManager
+            Unregister();
+        }
     }
 }
