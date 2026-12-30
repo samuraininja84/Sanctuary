@@ -8,8 +8,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
 using Sanctuary.Core;
-using Sanctuary.Layout;
-using Sanctuary.Storage;
 using Sanctuary.Tracking;
 using Sanctuary.Attributes;
 using Sanctuary.Serialization;
@@ -17,8 +15,6 @@ using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
-using UnityEditor.SceneManagement;
-
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
@@ -89,13 +85,15 @@ namespace Sanctuary.Editor.Core
         [NonSerialized] private SerializedProperty _storageProperty;
         [NonSerialized] private SerializedProperty _layoutProperty;
         [NonSerialized] private SerializedProperty _serializerProperty;
+        [NonSerialized] private SerializedProperty _migrationProperty;
 
         // Survives domain reloads and editor restarts through the layout file.
         // Only the configuration lives here — see the NonSerialized block for why the rest must not.
         [SerializeReference, SubclassPicker] private IStorageDescriptor _storage;
         [SerializeReference, SubclassPicker] private ISaveLayoutDescriptor _layout;
         [SerializeReference, SubclassPicker] private ISerializerDescriptor _serializer;
-        [SerializeReference, SubclassPicker] private ISaveLayout _activeLayout;
+        [SerializeReference, SubclassPicker] private IMigrationRegistryDescriptor _migrations;
+        [NonSerialized] private ISaveLayout _activeLayout;
         [NonSerialized] private SaveSlotBrowser _browser;
         [NonSerialized] private SaveManager _manager;
 
@@ -191,6 +189,7 @@ namespace Sanctuary.Editor.Core
             _storageProperty = _serialized.FindProperty(nameof(_storage));
             _layoutProperty = _serialized.FindProperty(nameof(_layout));
             _serializerProperty = _serialized.FindProperty(nameof(_serializer));
+            _migrationProperty = _serialized.FindProperty(nameof(_migrations));
 
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
             SaveableTracking.OnSaveCompleted += Refresh;
@@ -1522,8 +1521,6 @@ namespace Sanctuary.Editor.Core
 
         #region Save Slot Options
 
-        // This is where I'll handle the configuration setting and possibly any migrations needed
-
         private void DrawConfigurationHeader()
         {
             // Add some space between the edge and the search field
@@ -1538,7 +1535,8 @@ namespace Sanctuary.Editor.Core
             // End the horizontal layout for the config section header
             EditorGUILayout.EndHorizontal();
         }
-
+        
+        // To Do: Add Import Support for changing storage, layout, or serializer types without losing existing saves
         private void ConfigurationGUI()
         {
             // Get the height of the header to account for it in the layout
@@ -1571,14 +1569,17 @@ namespace Sanctuary.Editor.Core
             // Draw the configuration options for the save slot
             EditorGUILayout.BeginVertical();
 
-            // Draw the serializer property field for the save slot configuration
-            y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
+            // Draw the layout property field for the save slot configuration
+            y = DrawProperty(_layoutProperty, y, width, 5f, 2f);
 
             // Draw the storage property field for the save slot configuration
             y = DrawProperty(_storageProperty, y, width, 5f, 2f);
 
-            // Draw the layout property field for the save slot configuration
-            y = DrawProperty(_layoutProperty, y, width, 5f, 2f);
+            // Draw the serializer property field for the save slot configuration
+            y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
+
+            // Draw the migration property field for the save slot configuration
+            y = DrawProperty(_migrationProperty, y, width, 5f, 2f);
 
             // End the vertical layout for the configuration options
             EditorGUILayout.EndVertical();
@@ -1741,11 +1742,11 @@ namespace Sanctuary.Editor.Core
                 Debug.LogError("Serializer, Storage, or Layout is not set. Please ensure all are configured before creating the SaveManager.");
                 return null;
             }
+
             // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveManager
             try
             {
-                // Create the serializer, storage, and layout instances using the configured settings
-                var builtSerializer = _serializer.Create();
+                // Create the storage instance using the configured storage
                 var builtStorage = _storage.Create();
 
                 // Try to create the active layout and handle any exceptions that may occur during the creation process
@@ -1760,10 +1761,17 @@ namespace Sanctuary.Editor.Core
                     throw;
                 }
 
+                // Create the serializer instance using the configured serializer
+                var builtSerializer = _serializer.Create();
+
+                // Create the migration registry instance using the configured migrations
+                var builtMigrations = _migrations?.Create();
+
                 // Create a SaveManager instance using the built serializer, storage, and layout
                 return new SaveManagerBuilder()
-                    .WithSerializer(builtSerializer)
                     .WithLayout(_activeLayout)
+                    .WithSerializer(builtSerializer)
+                    .WithMigrations(builtMigrations)
                     .Build();
             }
             catch (OperationCanceledException)
@@ -1796,8 +1804,7 @@ namespace Sanctuary.Editor.Core
             return slots;
         }
 
-        // Newest first, because "which save is current" is the question a viewer exists to answer;
-        // name breaks ties so the order is stable when nothing reports a time.
+        // Newest first, because "which save is current" is the question a viewer exists to answer; name breaks ties so the order is stable when nothing reports a time.
         private static readonly Comparison<SaveSlotInfo> ByRecencyThenName = static (left, right) =>
         {
             var byTime = right.ModifiedUtcTicks.CompareTo(left.ModifiedUtcTicks);
@@ -1814,7 +1821,7 @@ namespace Sanctuary.Editor.Core
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = SectionTabs(sectionNames, _selectedSectionIndex, ref searchString, width);
 
-        private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, ref searchString, width);
+        private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, _selectedMetadata.State, ref searchString, width);
 
         private bool Foldout(string label, bool foldout)
         {
@@ -1903,7 +1910,7 @@ namespace Sanctuary.Editor.Core
             return selected;
         }
 
-        public static int DataTabs(string[] options, int selected, ref string searchString, float width = -1)
+        public static int DataTabs(string[] options, int selected, SlotMetadataState state, ref string searchString, float width = -1)
         {
             // Define the colors for the tabs
             const float DarkGray = 0.5f;
@@ -1930,8 +1937,14 @@ namespace Sanctuary.Editor.Core
                 // Set the background color for the tab based on whether it's selected or not
                 GUI.backgroundColor = i == selected ? bgCol : highlightCol;
 
+                // Determine if the current tab is the "Metadata" tab, which will be used to conditionally display a checkmark on the tab label
+                bool isMetadataTab = options[i].Equals(dataNames[1], StringComparison.OrdinalIgnoreCase);
+
+                // If the current tab is the "Metadata" tab and the current slot has metadata, add a checkmark to the tab label
+                string addCheckmark = isMetadataTab && state != SlotMetadataState.None ? " ✔" : string.Empty;
+
                 // Create a button for the tab, and if it's clicked, set it as the selected tab
-                if (GUILayout.Button(options[i], buttonStyle))
+                if (GUILayout.Button(options[i] + addCheckmark, buttonStyle))
                 {
                     // Set the selected tab index to the clicked tab
                     selected = i;
