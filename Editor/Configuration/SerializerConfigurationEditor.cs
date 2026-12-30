@@ -25,9 +25,9 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _verifyWritesProperty;
         [NonSerialized] private SerializedProperty _sourcesProperty;
         [NonSerialized] private SerializedProperty _metadataProperty;
-        [NonSerialized] private byte[] _metadata;
         [NonSerialized] private bool storesFoldout = true;
         [NonSerialized] private bool metadataFoldout = true;
+        [NonSerialized] private byte[] _metadata;
         private ReorderableList sourcesList;
 
         private void OnEnable()
