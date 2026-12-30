@@ -48,6 +48,13 @@ namespace Sanctuary
         }
 
         /// <summary>
+        /// Creates a shard store for the data shard.
+        /// </summary>
+        /// <param name="self">The data shard used to create the shard store.</param>
+        /// <returns>A shard store for the data shard.</returns>
+        public static ShardStore AsShardStore(this IDataShard self) => new(self);
+
+        /// <summary>
         /// Wraps a flat shard list in a queryable <see cref="ShardStore"/>. If the list
         /// already is a ShardStore it is returned as-is, so this is safe to call on a
         /// SaveManager load result without a redundant copy.

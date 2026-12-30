@@ -51,12 +51,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
 
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
 #if PERSISTENCE_HAS_INIT_ARGS
@@ -90,12 +90,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
 
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument> : MonoBehaviour<T1Argument, T2Argument>, ISaveableBehaviour
@@ -122,11 +122,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument>, ISaveableBehaviour
@@ -153,11 +153,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument>, ISaveableBehaviour
@@ -184,11 +184,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument>, ISaveableBehaviour
@@ -215,11 +215,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument>, ISaveableBehaviour
@@ -246,11 +246,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument>, ISaveableBehaviour
@@ -277,11 +277,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument>, ISaveableBehaviour
@@ -308,11 +308,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument>, ISaveableBehaviour
@@ -339,11 +339,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument>, ISaveableBehaviour
@@ -370,11 +370,11 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
-        public virtual void OnBeforeSave() { }
+        public virtual void OnBeforeSave(SaveManager manager) { }
         /// <summary>
         /// Called after the data is loaded from the memory.
         /// </summary>
-        public abstract void OnAfterLoad();
+        public abstract void OnAfterLoad(SaveManager manager);
     }
 #endif
 }

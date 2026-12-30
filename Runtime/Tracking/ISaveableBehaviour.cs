@@ -26,12 +26,14 @@
         /// Called before the data is saved to the memory. 
         /// This method can be used to perform any necessary pre-processing or validation of the data before it is saved.
         /// </summary>
-        public void OnBeforeSave();
+        /// <param name="manager">The save manager that provides context or state required for the save operation. Cannot be null.</param>
+        public void OnBeforeSave(SaveManager manager);
 
         /// <summary>
         /// Called after the data is loaded from the memory. 
         /// This method can be used to perform any necessary post-processing or validation of the data after it is loaded.
         /// </summary>
-        public void OnAfterLoad();
+        /// <param name="manager">The save manager that provides context or state required for the load operation. Cannot be null.</param>
+        public void OnAfterLoad(SaveManager manager);
     }
 }

@@ -41,15 +41,19 @@ namespace Sanctuary
             _index = new Dictionary<SerializableGuid, IDataShard>(capacity);
         }
 
+        public ShardStore(IDataShard shard)
+        {
+            this.shards = new List<IDataShard>(1);
+            _index = new Dictionary<SerializableGuid, IDataShard>(1);
+            if (!Add(shard)) throw new ArgumentException($"Duplicate shard id {shard.Identifier} in source array.", nameof(shard));
+        }
+
         public ShardStore(IReadOnlyList<IDataShard> source)
         {
             var count = source.Count;
             shards = new List<IDataShard>(count);
             _index = new Dictionary<SerializableGuid, IDataShard>(count);
-
-            for (var i = 0; i < count; i++)
-                if (Add(source[i]) == false)
-                    throw new ArgumentException($"Duplicate shard id {source[i].Identifier} in source list.", nameof(source));
+            for (var i = 0; i < count; i++) if (!Add(source[i])) throw new ArgumentException($"Duplicate shard id {source[i].Identifier} in source list.", nameof(source));
         }
 
         public int Count => shards.Count;

@@ -55,7 +55,7 @@ public class TestTracker : SaveableBehaviour
     [Sirenix.OdinInspector.Button("Unregister")]
     public override void Unregister() => SaveableTracking.Unregister(Identifier);
 
-    public override void OnBeforeSave()
+    public override void OnBeforeSave(SaveManager manager)
     {
         // Create a test shard with some sample data
         currentShards = new List<PlayerShard>();
@@ -74,13 +74,13 @@ public class TestTracker : SaveableBehaviour
         });
     }
 
-    public override async void OnAfterLoad()
+    public override async void OnAfterLoad(SaveManager manager)
     {
         // Check if the Manager is null before proceeding with the load operation
-        if (Manager == null) return;
+        if (manager == null) return;
 
         // Update the current shards list with the latest data from the store source after loading
-        var store = await Manager.LoadAsShardStoreAsync(Source);
+        var store = await manager.LoadAsShardStoreAsync(Source);
 
         // Clear the current shards list and populate it with the loaded shards from the store
         currentShards.Clear();
@@ -101,7 +101,7 @@ public class TestTracker : SaveableBehaviour
     private async void Save()
     {
         // Run the OnBeforeSave method to prepare the data for saving
-        OnBeforeSave();
+        OnBeforeSave(Manager);
 
         // Register the current state of the store source with the save management system before saving
         Register();
@@ -111,7 +111,7 @@ public class TestTracker : SaveableBehaviour
     }
 
     [Sirenix.OdinInspector.Button("Load")]
-    private async void Load() => OnAfterLoad();
+    private async void Load() => OnAfterLoad(Manager);
 
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete()

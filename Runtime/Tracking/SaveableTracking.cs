@@ -6,6 +6,9 @@ namespace Sanctuary.Tracking
 {
     public static class SaveableTracking
     {
+        public const string DefaultFolder = "Save_Data";
+        public static string DefaultPath => System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, DefaultFolder);
+
         // Registry to hold the mapping between SaveManager instances and their corresponding ShardStoreSource instances
         public static readonly Dictionary<SaveManagerIdentifier, ShardStoreSource> registry = new();
 
