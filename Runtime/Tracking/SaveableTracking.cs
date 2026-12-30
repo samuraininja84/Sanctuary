@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using Sanctuary.Configuration.Serialization;
 
 namespace Sanctuary.Tracking
 {
@@ -13,27 +14,57 @@ namespace Sanctuary.Tracking
 
         // Registry to hold the mapping between SaveManager instances and their corresponding ShardStoreSource instances
         public static readonly Dictionary<SaveManagerIdentifier, ShardStoreSource> registry = new();
+        public static readonly HashSet<ISerializerConfiguration> newRegistry = new();
 
         // Events for registry changes
         public static Action<SaveManagerIdentifier, ShardStoreSource> OnStoreRegistered = delegate { };
         public static Action<SaveManagerIdentifier> OnStoreUnregistered = delegate { };
+        public static Action<ISerializerConfiguration> OnConfigRegistered = delegate { };
+        public static Action<ISerializerConfiguration> OnConfigUnregistered = delegate { };
         public static Action OnRegistryCleared = delegate { };
 
         // Events for save, load, and delete operations
         public static Action OnSaveCompleted = delegate { };
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
-        
+
         public static void Register(SaveManagerIdentifier identifier, ShardStoreSource source)
         {
-            if (!registry.ContainsKey(identifier)) registry.Add(identifier, source);
-            OnStoreRegistered.Invoke(identifier, source);
+            if (!registry.ContainsKey(identifier))
+            {
+                registry.Add(identifier, source);
+                OnStoreRegistered.Invoke(identifier, source);
+            }
         }
 
         public static void Unregister(SaveManagerIdentifier identifier)
         {
-            if (registry.ContainsKey(identifier)) registry.Remove(identifier);
-            OnStoreUnregistered.Invoke(identifier);
+            // If the identifier is registered in the newRegistry, remove it and invoke the OnStoreUnregistered event
+            if (registry.ContainsKey(identifier))
+            {
+                registry.Remove(identifier);
+                OnStoreUnregistered.Invoke(identifier);
+            }
+        }
+
+        public static void Register(ISerializerConfiguration configuration)
+        {
+            // If the identifier is not already registered in the newRegistry, add it and invoke the OnConfigRegistered event
+            if (!newRegistry.Contains(configuration))
+            {
+                newRegistry.Add(configuration);
+                OnConfigRegistered.Invoke(configuration);
+            }
+        }
+
+        public static void Unregister(ISerializerConfiguration configuration)
+        {
+            // If the identifier is registered in the newRegistry, remove it and invoke the OnStoreUnregistered event
+            if (newRegistry.Contains(configuration))
+            {
+                newRegistry.Remove(configuration);
+                OnConfigUnregistered.Invoke(configuration);
+            }
         }
 
         public static void ClearDeadReferences()

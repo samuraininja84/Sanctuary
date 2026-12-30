@@ -26,6 +26,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _sourcesProperty;
         [NonSerialized] private SerializedProperty _metadataProperty;
         [NonSerialized] private byte[] _metadata;
+        [NonSerialized] private bool sourcesFoldout = true;
         [NonSerialized] private bool metadataFoldout = true;
         private ReorderableList sourcesList;
 
@@ -81,7 +82,32 @@ namespace Sanctuary.Editor.Configuration.Serialization
             EditorGUILayout.PropertyField(_serializerProperty);
             EditorGUILayout.PropertyField(_migrationProperty);
 
-            // Add some space between the configuration fields and the save options fields
+            // Draw a button to validate the configuration and display the result in the console
+            if (GUILayout.Button("Validate"))
+            {
+                try
+                {
+                    bool isValid = config.Validate();
+                    Debug.Log($"SerializerConfiguration is valid: {isValid}");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"SerializerConfiguration validation failed: {ex.Message}");
+                }
+            }
+
+            // Add some space between the configuration fields and the shard store count field
+            EditorGUILayout.Space();
+
+            // Draw a count for the number of shards in the configuration's store
+            sourcesFoldout = EditorGUILayout.Foldout(sourcesFoldout, "Shard Store Count:" + (config.Store?.Count ?? 0));
+            if (sourcesFoldout)
+            {
+                // Draw a button to clear the shard store in the configuration
+                if (GUILayout.Button("Clear Shard Store")) config.Store?.Clear();
+            }
+
+            // Add some space between the shard store count field and the save options fields
             EditorGUILayout.Space();
 
             // Display the save options fields in the inspector
@@ -100,6 +126,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
                 metadataFoldout = EditorGUILayout.Foldout(metadataFoldout, "Metadata");
                 if (metadataFoldout)
                 {
+                    // Display the metadata content in a disabled text area to prevent editing
                     EditorGUI.BeginDisabledGroup(true);
                     EditorGUILayout.TextArea(FormatMetadata(_metadata));
                     EditorGUI.EndDisabledGroup();
@@ -124,25 +151,14 @@ namespace Sanctuary.Editor.Configuration.Serialization
             EditorGUILayout.LabelField("Tracked Sources", EditorStyles.boldLabel);
             sourcesList.DoLayoutList();
 
+            // Draw a label for the registration buttons section
+            EditorGUILayout.LabelField("Configuration Registration", EditorStyles.boldLabel);
+
             // Draw a button to register the configuration with the SaveManager
             if (GUILayout.Button("Register")) config.Register();
 
             // Draw a button to unregister the configuration from the SaveManager
             if (GUILayout.Button("Unregister")) config.Unregister();
-
-            // Draw a button to validate the configuration and display the result in the console
-            if (GUILayout.Button("Validate"))
-            {
-                try
-                {
-                    bool isValid = config.Validate();
-                    Debug.Log($"SerializerConfiguration is valid: {isValid}");
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogError($"SerializerConfiguration validation failed: {ex.Message}");
-                }
-            }
 
             // End the change check
             if (EditorGUI.EndChangeCheck())

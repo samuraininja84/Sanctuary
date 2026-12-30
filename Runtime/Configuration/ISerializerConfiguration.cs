@@ -14,6 +14,12 @@ namespace Sanctuary.Configuration.Serialization
         public SaveOptions Options { get; }
         public HashSet<ISaveableBehaviour> Sources { get; }
 
+        public void SetSlotName(string name);
+
+        public void SetVersion(string version);
+
+        public void SetVerifyWrites(bool verifyWrites);
+
         public void SetMetadata(byte[] metadata);
 
         public void SetKeepPreviousAs(string previousName);

@@ -7,10 +7,12 @@ using Sanctuary.Layout;
 using Sanctuary.Storage;
 using Sanctuary.Tracking;
 using Sanctuary.Serialization;
+using Sanctuary.Configuration.Serialization;
 
 public class TestTracker : SaveableBehaviour
 {
     [Header("Save Management Settings")]
+    public SerializerConfiguration configuration;
     [Range(0, 100)]
     public int slotIndex = 42;
     [Range(1, 100)]
@@ -50,13 +52,35 @@ public class TestTracker : SaveableBehaviour
 
         // Update the registry with the new store source for the manager
         SaveableTracking.Register(Identifier, Source);
+
+        // If a SerializerConfiguration is assigned, add this TestTracker instance as a source to the configuration
+        if (configuration != null)
+        {
+            configuration.SetSlotName(defaultSlotIdentifier + "-" + slotIndex);
+            configuration.AddSource(this);
+            configuration.Register();
+        }
     }
 
     [Sirenix.OdinInspector.Button("Unregister")]
-    public override void Unregister() => SaveableTracking.Unregister(Identifier);
+    public override void Unregister()
+    {
+        // Unregister the current manager and store source from the SaveableTracking registry
+        SaveableTracking.Unregister(Identifier);
+
+        // If a SerializerConfiguration is assigned, remove this TestTracker instance as a source from the configuration
+        if (configuration != null)
+        {
+            configuration.RemoveSource(this);
+            configuration.Unregister();
+        }
+    }
 
     public override void OnBeforeSave(SaveManager manager)
     {
+        // Remove the current shards from the configuration before saving to ensure that the latest data is saved
+        if (configuration != null && currentShards != null && currentShards.Count > 0) configuration.RemoveShards(currentShards);
+
         // Create a test shard with some sample data
         currentShards = new List<PlayerShard>();
 
@@ -72,6 +96,9 @@ public class TestTracker : SaveableBehaviour
             level = UnityEngine.Random.Range(1, 100),
             health = UnityEngine.Random.Range(5, 100)
         });
+
+        // Add the current shards to the configuration after saving to ensure that the latest data is tracked
+        if (configuration != null && currentShards != null && currentShards.Count > 0) configuration.AddShards(currentShards);
     }
 
     public override async void OnAfterLoad(SaveManager manager)

@@ -39,7 +39,6 @@ namespace Sanctuary.Configuration.Serialization
                 return activeManager;
             }
         }
-
         public ShardStore Store
         {
             get
@@ -62,6 +61,12 @@ namespace Sanctuary.Configuration.Serialization
             this.previousName = previousName;
             sources = new();
         }
+
+        public void SetSlotName(string name) => currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
+
+        public void SetVersion(string version) => this.version = version;
+
+        public void SetVerifyWrites(bool verifyWrites) => this.verifyWrites = verifyWrites;
 
         public void SetMetadata(byte[] metadata) => this.metadata = metadata;
 
