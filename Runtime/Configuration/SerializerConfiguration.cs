@@ -2,18 +2,26 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Sanctuary.Tracking;
+using Sanctuary.Attributes;
+using Sanctuary.Serialization;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
 
 namespace Sanctuary.Configuration.Serialization
 {
     [CreateAssetMenu(fileName = "New SerializerConfiguration", menuName = "Sanctuary/New Serializer Configuration")]
     public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration
     {
-        public string slotName = "default";
-        public ReadOnlyMemory<byte> metadata = ReadOnlyMemory<byte>.Empty;
+        public string currentSlotName = "default";
+        [SerializeReference, SubclassPicker] internal ISaveLayoutDescriptor Layout;
+        [SerializeReference, SubclassPicker] internal IStorageDescriptor Storage;
+        [SerializeReference, SubclassPicker] internal ISerializerDescriptor Serializer;
+        [SerializeReference, SubclassPicker] internal IMigrationRegistryDescriptor Migrations;
         public string previousName = null;
+        public ReadOnlyMemory<byte> metadata = ReadOnlyMemory<byte>.Empty;
         public HashSet<ISaveableBehaviour> sources = new();
 
-        public string Name => slotName;
+        public string Name => currentSlotName;
         public SaveManager Manager { get; }
         public ShardStore Store { get; }
         public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
@@ -21,7 +29,7 @@ namespace Sanctuary.Configuration.Serialization
 
         public SerializerConfiguration(string name, SaveManager manager, ShardStore store, ReadOnlyMemory<byte> metadata, string previousName)
         {
-            slotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
+            currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
             Manager = manager ?? throw new ArgumentNullException(nameof(manager), "SaveManager cannot be null.");
             Store = store ?? throw new ArgumentNullException(nameof(store), "ShardStore cannot be null.");
             this.metadata = metadata;

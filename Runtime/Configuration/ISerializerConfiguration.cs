@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using Sanctuary.Tracking;
+using Sanctuary.Attributes;
+using Sanctuary.Configuration.Layout;
+using Sanctuary.Configuration.Storage;
+using Sanctuary.Serialization;
 
 namespace Sanctuary.Configuration.Serialization
 {
