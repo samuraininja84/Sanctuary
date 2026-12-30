@@ -17,6 +17,8 @@ using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
+using UnityEditor.SceneManagement;
+
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
@@ -82,18 +84,20 @@ namespace Sanctuary.Editor.Core
 
         #region Save Management Configuration
 
+        // The SerializedObject and SerializedProperty instances are used to manage the serialized state of the configuration fields in the editor window.
         [NonSerialized] private SerializedObject _serialized;
+        [NonSerialized] private SerializedProperty _storageProperty;
+        [NonSerialized] private SerializedProperty _layoutProperty;
+        [NonSerialized] private SerializedProperty _serializerProperty;
 
         // Survives domain reloads and editor restarts through the layout file.
         // Only the configuration lives here — see the NonSerialized block for why the rest must not.
-        [SerializeReference, SubclassPicker] private IStorageDescriptor storage;
-        [SerializeReference, SubclassPicker] private ISaveLayoutDescriptor layout;
-        [SerializeReference, SubclassPicker] private ISerializerDescriptor serializer;
-
-        [NonSerialized] private SerializedProperty _storageProperty;
-        [NonSerialized] private SerializedProperty _layoutProperty;
-
-        [NonSerialized] private SerializedProperty _serializerProperty;
+        [SerializeReference, SubclassPicker] private IStorageDescriptor _storage;
+        [SerializeReference, SubclassPicker] private ISaveLayoutDescriptor _layout;
+        [SerializeReference, SubclassPicker] private ISerializerDescriptor _serializer;
+        [SerializeReference, SubclassPicker] private ISaveLayout _activeLayout;
+        [NonSerialized] private SaveSlotBrowser _browser;
+        [NonSerialized] private SaveManager _manager;
 
         #endregion
 
@@ -180,10 +184,13 @@ namespace Sanctuary.Editor.Core
 
         private void OnEnable()
         {
+            // Initialize the SerializedObject for this editor window to manage the serialized state of the configuration fields
             _serialized = new SerializedObject(this);
-            _storageProperty = _serialized.FindProperty(nameof(storage));
-            _layoutProperty = _serialized.FindProperty(nameof(layout));
-            _serializerProperty = _serialized.FindProperty(nameof(serializer));
+
+            // Find the serialized properties for the configuration fields
+            _storageProperty = _serialized.FindProperty(nameof(_storage));
+            _layoutProperty = _serialized.FindProperty(nameof(_layout));
+            _serializerProperty = _serialized.FindProperty(nameof(_serializer));
 
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
             SaveableTracking.OnSaveCompleted += Refresh;
@@ -257,8 +264,14 @@ namespace Sanctuary.Editor.Core
             // Refresh the list of save slots from the default path (To be implemented: Add support for custom paths)
             try
             {
+                // Create a SaveSlotBrowser instance to interact with the save slots
+                _browser = CreateBrowser();
+
+                // Create a SaveManager instance to manage the save slots
+                _manager = CreateManager();
+
                 // Refresh the list of save slots from the default path
-                _slots = await RefreshSlots(DefaultPath);
+                _slots = await RefreshSlots(_browser);
 
                 // If the currently selected slot is no longer in the refreshed list, clear the selection, otherwise, reload the selected header and shard store for the selected slot
                 if (_slots == null || !_slots.Any(s => s.Slot == _selectedSlotId))
@@ -1636,14 +1649,17 @@ namespace Sanctuary.Editor.Core
 
         private async TaskType RetrieveSaveSlotInformation()
         {
+            // If the browser or manager is null, return early to avoid attempting to retrieve save slot information
+            if (_browser == null || _manager == null) return;
+
             // Load the selected header for the selected slot
-            _selectedHeader = await GetCurrentHeader(_selectedSlotId, DefaultPath);
+            _selectedHeader = await GetCurrentHeader(_browser, _selectedSlotId);
 
             // Load the selected metadata for the selected slot
-            _selectedMetadata = await GetCurrentMetadata(_selectedSlotId, null, true, DefaultPath);
+            _selectedMetadata = await GetCurrentMetadata(_browser, _selectedSlotId, null, true);
 
             // Load the selected shard store for the selected slot
-            _selectedStore = await LoadCurrentShardStore(_selectedSlotId, DefaultPath);
+            _selectedStore = await LoadCurrentShardStore(_manager, _selectedSlotId);
 
             // Get the identifiers for the selected shard store
             _identifiers = _selectedStore?.Select(s => s.Identifier).ToList() ?? new List<SerializableGuid>();
@@ -1656,39 +1672,137 @@ namespace Sanctuary.Editor.Core
             _currentLocation = null;
         }
 
-        private async ShardStoreTask LoadCurrentShardStore(string slotName, string path, string extension = DefaultExtension)
+        private SaveSlotBrowser CreateBrowser()
         {
-            return await new SaveManagerBuilder()
-                .WithSerializer(new UnityJsonSerializer(true))
-                .WithLayout(new SingleFileSaveLayout(new FileStorage(path, extension)))
-                .Build().LoadAsStoreAsync(slotName);
+            // Create a SaveSlotBrowser instance if it doesn't already exist, using the configured storage and layout
+            if (_storage == null || _layout == null)
+            {
+                Debug.LogError("Storage or Layout is not set. Please ensure both are configured before creating the SaveSlotBrowser.");
+                return null;
+            }
+
+            // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveSlotBrowser
+            try
+            {
+                // Create the storage and layout instances using the configured storage and layout
+                var builtStorage = _storage.Create();
+                _activeLayout = _layout.Create(builtStorage);
+
+                // Try to create the active layout and handle any exceptions that may occur during the creation process
+                try
+                {
+                    _activeLayout = _layout.Create(builtStorage);
+                }
+                catch
+                {
+                    builtStorage.Dispose();
+                    throw;
+                }
+
+                // Check if the active layout implements the ISlotKeyMapper interface, which is required for mapping slot keys to storage locations
+                if (_activeLayout is not ISlotKeyMapper mapper)
+                {
+                    Debug.LogError("The selected layout does not implement ISlotKeyMapper. Please select a layout that implements this interface.");
+                    return null;
+                }
+
+                // Create a SaveSlotBrowser instance using the built storage and the slot key mapper
+                var browser = new SaveSlotBrowser(builtStorage, mapper);
+                if (!browser.CanList)
+                {
+                    Debug.LogError($"{builtStorage.GetType().Name} cannot enumerate its keys, so its slots cannot be listed: it does not implement IListableStorage.");
+                    return null;
+                }
+
+                // Return the created SaveSlotBrowser instance
+                return browser;
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.LogWarning("SaveSlotBrowser creation was canceled by the user.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Failed to create SaveSlotBrowser: {ex.Message}");
+                return null;
+            }
+            finally
+            {
+                Repaint();
+            }
         }
 
-        private async SaveSlotHeaderTask GetCurrentHeader(string slotName, string path, string extension = DefaultExtension)
+        private SaveManager CreateManager()
         {
-            var storage = new FileStorage(path, extension);
-            var layout = new SingleFileSaveLayout(storage);
-            var browser = new SaveSlotBrowser(storage, layout);
-            return await browser.ReadHeaderAsync(slotName);
+            // Create a SaveManager instance using the configured serializer, storage, and layout
+            if (_serializer == null || _storage == null || _layout == null)
+            {
+                Debug.LogError("Serializer, Storage, or Layout is not set. Please ensure all are configured before creating the SaveManager.");
+                return null;
+            }
+            // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveManager
+            try
+            {
+                // Create the serializer, storage, and layout instances using the configured settings
+                var builtSerializer = _serializer.Create();
+                var builtStorage = _storage.Create();
+
+                // Try to create the active layout and handle any exceptions that may occur during the creation process
+                try
+                {
+                    var builtLayout = _layout.Create(builtStorage);
+                    if (_activeLayout != builtLayout) _activeLayout = builtLayout;
+                }
+                catch
+                {
+                    builtStorage.Dispose();
+                    throw;
+                }
+
+                // Create a SaveManager instance using the built serializer, storage, and layout
+                return new SaveManagerBuilder()
+                    .WithSerializer(builtSerializer)
+                    .WithLayout(_activeLayout)
+                    .Build();
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.LogWarning("SaveManager creation was canceled by the user.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Failed to create SaveManager: {ex.Message}");
+                return null;
+            }
+            finally
+            {
+                Repaint();
+            }
         }
 
-        private async MetadataTask GetCurrentMetadata(string slotName, string version, bool verify, string path, string extension = DefaultExtension)
-        {
-            var storage = new FileStorage(path, extension);
-            var layout = new SingleFileSaveLayout(storage);
-            var browser = new SaveSlotBrowser(storage, layout);
-            return await browser.ReadMetadataAsync(slotName, version, verify);
-        }
+        private async ShardStoreTask LoadCurrentShardStore(SaveManager manager, string slotName) => await manager.LoadAsStoreAsync(slotName);
 
-        private async SaveSlotInfoListTask RefreshSlots(string path, string extension = DefaultExtension)
+        private async SaveSlotHeaderTask GetCurrentHeader(SaveSlotBrowser browser, string slotName) => await browser.ReadHeaderAsync(slotName);
+
+        private async MetadataTask GetCurrentMetadata(SaveSlotBrowser browser, string slotName, string version, bool verify) => await browser.ReadMetadataAsync(slotName, version, verify);
+
+        private async SaveSlotInfoListTask RefreshSlots(SaveSlotBrowser browser)
         {
-            var storage = new FileStorage(path, extension);
-            var layout = new SingleFileSaveLayout(storage);
-            var browser = new SaveSlotBrowser(storage, layout);
             var slots = new List<SaveSlotInfo>();
             await browser.PopulateAsync(slots);
+            slots.Sort(ByRecencyThenName);
             return slots;
         }
+
+        // Newest first, because "which save is current" is the question a viewer exists to answer;
+        // name breaks ties so the order is stable when nothing reports a time.
+        private static readonly Comparison<SaveSlotInfo> ByRecencyThenName = static (left, right) =>
+        {
+            var byTime = right.ModifiedUtcTicks.CompareTo(left.ModifiedUtcTicks);
+            return byTime != 0 ? byTime : string.CompareOrdinal(left.Slot, right.Slot);
+        };
 
         #endregion
 
