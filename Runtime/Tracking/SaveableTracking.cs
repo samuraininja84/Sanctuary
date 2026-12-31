@@ -59,6 +59,12 @@ namespace Sanctuary.Tracking
             return configuration != null;
         }
 
+        public static void RemoveAllMissingSources()
+        {
+            // Remove any configurations from the registry that are null or have been destroyed, and invoke the OnConfigUnregistered event for each removed configuration
+            foreach (var configuration in registry) configuration.RemoveMissingSources();
+        }
+
         public static void ClearRegistry()
         {
             registry.Clear();

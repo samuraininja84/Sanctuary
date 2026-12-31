@@ -1,26 +1,32 @@
+using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
-using Sanctuary;
-using Sanctuary.Extensions;
+using Sanctuary.Configuration.Serialization;
 
 namespace Sanctuary.Editor.Core
 {
-    [System.Obsolete("This window is obsolete and will be removed in a future version. To be replaced with a new save data creation window.")]
     public class CreateSaveDataWindow : ScriptableWizard
     {
         private string saveName = "New Save";
         private int selectedIndex = 0;
-        private SaveManager selectedController;
-        private SaveManager[] saveControllers;
+        private ISerializerConfiguration selectedConfiguration;
+        private List<ISerializerConfiguration> registry;
+        private HashSet<string> existingSlotNames;
 
-        public static void Show(SaveManager[] controllers)
+        private void OnEnable() => AssemblyReloadEvents.beforeAssemblyReload += Close;
+
+        private void OnDisable() => AssemblyReloadEvents.beforeAssemblyReload -= Close; 
+        
+        public static void Show(IEnumerable<ISerializerConfiguration> configurations, HashSet<string> existingSlotNames)
         {
             // Create Instance without using GetWindow to avoid immediate rendering
             var window = GetWindow<CreateSaveDataWindow>("Create Save Data");
             window.titleContent = new GUIContent("Create Save Data");
 
-            // Store the save controllers in the window instance for later use
-            window.saveControllers = controllers;
+            // Store the save configurations in the window instance for later use
+            window.registry = configurations.ToList();
+            window.existingSlotNames = existingSlotNames;
 
             // Sets window size limits
             window.minSize = new Vector2(300, 150);
@@ -39,19 +45,19 @@ namespace Sanctuary.Editor.Core
             saveName = EditorGUILayout.TextField(new GUIContent("New Save Name"), saveName);
 
             // Draw an enum popup for selecting the save controller
-            if (saveControllers != null && saveControllers.Length > 0)
+            if (registry != null && registry.Count > 0)
             {
                 // Create an array of strings to hold the names of the save controllers
-                string[] options = new string[saveControllers.Length];
+                string[] options = new string[registry.Count];
 
                 // Populate the options array with the names of the save controllers
-                //for (int i = 0; i < saveControllers.Length; i++) options[i] = saveControllers[i].Name;
+                for (int i = 0; i < registry.Count; i++) options[i] = registry[i].Name + " - " + registry[i].Identifier.ToString();
 
                 // Draw the popup for selecting the save controller
                 selectedIndex = EditorGUILayout.Popup("Save Controller", selectedIndex, options);
 
                 // Update the selected controller based on the selected index
-                selectedController = saveControllers[selectedIndex];
+                selectedConfiguration = registry[selectedIndex];
             }
 
             // Push the button to the bottom of the window
@@ -61,16 +67,27 @@ namespace Sanctuary.Editor.Core
             var isNotEmpty = !string.IsNullOrEmpty(saveName);
 
             // Check if the save name is unique by checking if the selected controller is not null and if it does not already have a slot with the same name
-            var isUnique = true; // selectedController != null && !await selectedController.ExistsAsync(saveName);
+            var isUnique = !existingSlotNames.Contains(saveName);
 
             // If the save name is empty, or matches an existing save name, display a warning message to the user
-            if (!isNotEmpty || !isUnique) EditorGUILayout.HelpBox("Please enter a unique save name.", MessageType.Warning);
+            if (!isNotEmpty || !isUnique)
+            {
+                EditorGUILayout.HelpBox("Please enter a unique save name.", MessageType.Warning);
+                return;
+            }
+
+            // If the save name doesn't match the identifier of the selected controller, display a warning message to the user
+            if (!selectedConfiguration.Identifier.Matches(saveName))
+            {
+                EditorGUILayout.HelpBox($"The save name must match the identifier of the selected controller: {selectedConfiguration.Identifier}.", MessageType.Warning);
+                return;
+            }
 
             // Begin a horizontal layout for the buttons at the bottom of the window
             EditorGUILayout.BeginHorizontal();
 
             // Draw a create button that is only enabled if a save controller is selected
-            EditorGUI.BeginDisabledGroup(selectedController == null || !isNotEmpty || !isUnique);
+            EditorGUI.BeginDisabledGroup(selectedConfiguration == null || !isNotEmpty || !isUnique);
 
             // Draw the create button and call Create when clicked
             if (GUILayout.Button("Create")) Create();
@@ -94,30 +111,33 @@ namespace Sanctuary.Editor.Core
                 var retry = EditorUtility.DisplayDialog("Error", "Save name cannot be empty. Please enter a valid save name.", "Retry", "Cancel");
 
                 // If the user clicks "Retry", return early to avoid proceeding with the creation process
-                if (retry) Show(saveControllers);
+                if (retry) Show(registry, existingSlotNames);
 
                 // Return early to avoid proceeding with the creation process
                 return;
             }
 
             // If no save controllers are available, display an error message and return early
-            if (saveControllers == null || saveControllers.Length == 0)
+            if (registry == null || registry.Count == 0)
             {
                 // Display an error dialog to inform the user that no save controllers are available
                 var retry = EditorUtility.DisplayDialog("Error", "No save controllers available. Please ensure that at least one save controller is registered.", "Retry", "Cancel");
 
                 // If the user clicks "Retry", return early to avoid proceeding with the creation process
-                if (retry) Show(saveControllers);
+                if (retry) Show(registry, existingSlotNames);
 
                 // Return early to avoid proceeding with the creation process
                 return;
             }
 
             // Get the selected save controller based on the selected index
-            selectedController = saveControllers[selectedIndex];
+            selectedConfiguration = registry[selectedIndex];
+
+            // Set the slot name for the selected configuration to the new save name
+            selectedConfiguration.SetSlotName(saveName);
 
             // Save the new save data using the selected controller
-            await selectedController.SaveAsync(saveName, null);
+            await selectedConfiguration.SaveAsync();
 
             // Close the window when the "Create" button is pressed
             Close();

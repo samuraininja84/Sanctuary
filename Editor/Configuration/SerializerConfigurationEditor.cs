@@ -105,7 +105,16 @@ namespace Sanctuary.Editor.Configuration.Serialization
             // Display the sources list in the inspector
             DrawSources();
 
-            // Add some space between the sources list and the registration buttons
+            // Remove some space between the save manager setup buttons and the registration buttons
+            EditorGUILayout.Space(-10);
+
+            // Display the save manager setup buttons in the inspector
+            DrawSaveManagerSetupButtons();
+
+            // Add some space between the save manager setup buttons and the registration buttons
+            EditorGUILayout.Space();
+
+            // Display the registration buttons in the inspector
             DrawRegistrationButtons();
 
             // End the change check
@@ -199,10 +208,10 @@ namespace Sanctuary.Editor.Configuration.Serialization
             sourcesList.DoLayoutList();
         }
 
-        private void DrawRegistrationButtons()
+        private void DrawSaveManagerSetupButtons()
         {
             // Draw a label for the registration buttons section
-            EditorGUILayout.LabelField("Configuration Registration", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Save Manager Setup", EditorStyles.boldLabel);
 
             // Draw a button to validate the configuration and display the result in the console
             if (GUILayout.Button("Validate"))
@@ -245,6 +254,12 @@ namespace Sanctuary.Editor.Configuration.Serialization
                     Debug.LogError($"SerializerConfiguration disposal failed: {ex.Message}");
                 }
             }
+        }
+
+        private void DrawRegistrationButtons()
+        {
+            // Draw a label for the registration buttons section
+            EditorGUILayout.LabelField("Configuration Registration", EditorStyles.boldLabel);
 
             // Draw a button to register the configuration with the SaveManager
             if (GUILayout.Button("Register")) config.Register();
@@ -268,7 +283,10 @@ namespace Sanctuary.Editor.Configuration.Serialization
         private void CreateSourcesList()
         {
             // Update the sources list with the current sources from the configuration to ensure it reflects the latest state
-            var sources = config.Sources != null ? new List<ISaveableBehaviour>(config.Sources) : new List<ISaveableBehaviour>();
+            var sources = new List<ISaveableBehaviour>();
+
+            // If the configuration's sources list is not null, add each source to the sources list to ensure it reflects the latest state
+            if (config.Sources != null) foreach (var source in config.Sources) if (source != null) sources.Add(source);
 
             // Create a reorderable list for the sources field in the inspector
             sourcesList = new ReorderableList(sources, typeof(ISaveableBehaviour), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)

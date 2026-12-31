@@ -206,8 +206,12 @@ namespace Sanctuary.Configuration.Serialization
             // Add the source to the list of sources associated with this ISerializerConfiguration
             configuration.Sources.Add(source);
 
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
+
             // If there is at least one source in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
             if (configuration.Sources.Count > 0) configuration.Register();
+            else configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
@@ -221,8 +225,12 @@ namespace Sanctuary.Configuration.Serialization
             // Add the sources to the list of sources associated with this ISerializerConfiguration
             foreach (var source in sources) configuration.Sources.Add(source);
 
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
+
             // If there is at least one source in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
             if (configuration.Sources.Count > 0) configuration.Register();
+            else configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
@@ -235,6 +243,9 @@ namespace Sanctuary.Configuration.Serialization
 
             // Remove the source list of sources associated with this ISerializerConfiguration
             configuration.Sources.Remove(source);
+
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
 
             // Check if there are no sources left in the configuration, and if so, unregister it 
             if (configuration.Sources.Count == 0) configuration.Unregister();
@@ -250,6 +261,9 @@ namespace Sanctuary.Configuration.Serialization
 
             // Remove the sources list of sources associated with this ISerializerConfiguration
             foreach (var source in sources) configuration.Sources.Remove(source);
+
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
 
             // Check if there are no sources left in the configuration, and if so, unregister it 
             if (configuration.Sources.Count == 0) configuration.Unregister();
@@ -269,9 +283,27 @@ namespace Sanctuary.Configuration.Serialization
             // Add the new sources to the list of sources associated with this ISerializerConfiguration
             foreach (var source in sources) configuration.Sources.Add(source);
 
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
+
             // Check if there are no sources left in the configuration, and if so, unregister it, otherwise register it to ensure that it is tracked for saving and loading 
             if (configuration.Sources.Count == 0) configuration.Unregister();
             else configuration.Register();
+
+            // Return the current instance to allow for method chaining
+            return configuration;
+        }
+
+        public static ISerializerConfiguration RemoveMissingSources(this ISerializerConfiguration configuration)
+        {
+            // If the source list is null, throw an exception to indicate that null sources cannot be removed from this ISerializerConfiguration
+            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove null sources from a ISerializerConfiguration that was created without a source list.");
+
+            // Remove any null sources from the list to ensure that the configuration only contains valid sources
+            configuration.Sources.RemoveWhere(s => s == null);
+
+            // Check if there are no sources left in the configuration, and if so, unregister it 
+            if (configuration.Sources.Count == 0) configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;

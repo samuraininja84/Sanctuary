@@ -33,13 +33,13 @@ namespace Sanctuary.Tracking
         public static bool operator ==(SaveIdentifier left, SaveIdentifier right) => left.Equals(right);
         public static bool operator !=(SaveIdentifier left, SaveIdentifier right) => !left.Equals(right);
 
-        public readonly bool Matches(string id) => identifierType switch
+        public readonly bool Matches(string name) => identifierType switch
         {
-            IdentifierType.Prefix => id.StartsWith(signature, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Suffix => id.EndsWith(signature, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Contains => id.Contains(signature, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Exact => string.Equals(id, signature, StringComparison.OrdinalIgnoreCase),
-            IdentifierType.Pattern => System.Text.RegularExpressions.Regex.IsMatch(id, signature),
+            IdentifierType.Prefix => name.StartsWith(signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Suffix => name.EndsWith(signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Contains => name.Contains(signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Exact => string.Equals(name, signature, StringComparison.OrdinalIgnoreCase),
+            IdentifierType.Pattern => System.Text.RegularExpressions.Regex.IsMatch(name, signature),
             _ => throw new ArgumentOutOfRangeException()
         };
 

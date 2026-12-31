@@ -292,10 +292,10 @@ namespace Sanctuary.Editor.Core
             {
                 // Release the semaphore to allow other refresh operations to proceed
                 refreshLock.Release();
-            }
 
-            // Repaint the window when it gains focus
-            Repaint();
+                // Repaint the window when it gains focus
+                Repaint();
+            }
         }
 
         #region Draw Action Menu 
@@ -1503,31 +1503,31 @@ namespace Sanctuary.Editor.Core
 
         private static void RefreshTrackedBehaviours()
         {
-            //// Clear any dead references from the registry before registering new saveable behaviours
-            //SaveableTracking.ClearDeadReferences();
+            //// Create a list to hold all saveable behaviours found in the loaded scenes
+            //var saveables = new List<ISaveableBehaviour>();
 
-            // Create a list to hold all saveable behaviours found in the loaded scenes
-            var saveables = new List<ISaveableBehaviour>();
+            //// Iterate through all loaded scenes to find and register saveable behaviours
+            //for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            //{
+            //    // Get all root objects in the current scene
+            //    var rootObjs = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects();
 
-            // Iterate through all loaded scenes to find and register saveable behaviours
-            for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
-            {
-                // Get all root objects in the current scene
-                var rootObjs = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects();
+            //    // Collect all saveable behaviours from the root objects in the scene, including inactive ones
+            //    foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(false));
 
-                // Collect all saveable behaviours from the root objects in the scene, including inactive ones
-                foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(true));
+            //    // Register each saveable behaviour with the Sanctuary system
+            //    foreach (var saveable in saveables.ToArray()) saveable.Register();
+            //}
 
-                // Register each saveable behaviour with the Sanctuary system
-                foreach (var saveable in saveables.ToArray()) saveable.Register();
-            }
+            // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
 
-            //// Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
-            //var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
-            //var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+            // Register each saveable behaviour with the Sanctuary system
+            foreach (var saveable in saveables.ToArray()) saveable.Register();
 
-            //// Register each saveable behaviour with the Sanctuary system
-            //foreach (var saveable in saveables.ToArray()) saveable.Register();
+            // Remove all missing sources from the Sanctuary system to ensure that only valid sources are tracked
+            SaveableTracking.RemoveAllMissingSources();
         }
 
         #endregion
@@ -1611,15 +1611,7 @@ namespace Sanctuary.Editor.Core
 
         #region Save Slot Operations
 
-        // Create a new save (To be implemented: Add support for custom paths)
-        public void Create()
-        {
-            //// Open create new save window
-            //CreateSaveDataWindow.Show(saveManagers);
-
-            // Log that the Create method was called and that this operation is not yet implemented
-            Debug.LogError("Create called. This operation is not yet implemented.");
-        }
+        public void Create() => CreateSaveDataWindow.Show(Registry, _slots.Select(slot => slot.Slot).ToHashSet());
 
         private async void Save(ISerializerConfiguration configuration)
         {
@@ -1642,10 +1634,27 @@ namespace Sanctuary.Editor.Core
             Refresh();
         }
 
-        // Delete all saves in the default path (To be implemented: Add support for custom paths)
-        public void DeleteAll()
+        public async void DeleteAll()
         {
-            Debug.LogError("DeleteAll called. This operation is not yet implemented.");
+            // Get the list of slot names from the current slots to iterate through for deletion
+            var slotNames = _slots.Select(slot => slot.Slot).ToList();
+
+            // Iterate through each slot name and attempt to retrieve its configuration for deletion
+            foreach (var slotName in slotNames)
+            {
+                // Attempt to retrieve the configuration for the current slot name from the registry
+                if (TryGetConfig(slotName, out var configuration))
+                {
+                    // Set the slot name for the configuration to ensure the correct slot is targeted for deletion
+                    configuration.SetSlotName(slotName);
+
+                    // Delete the save slot asynchronously and await its completion to ensure proper deletion before proceeding to the next slot
+                    await configuration.DeleteAsync();
+                }
+            }
+
+            // Refresh the list of slots after deleting all save slots to ensure the UI reflects the changes
+            Refresh();
         }
 
         #endregion
