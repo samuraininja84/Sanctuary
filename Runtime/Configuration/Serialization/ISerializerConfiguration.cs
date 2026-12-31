@@ -6,6 +6,7 @@ namespace Sanctuary.Configuration.Serialization
 {
     public interface ISerializerConfiguration
     {
+        public SaveIdentifier Identifier { get; }
         public string Name { get; }
         public string Version { get; }
         public bool VerifyWrites { get; }
@@ -35,6 +36,10 @@ namespace Sanctuary.Configuration.Serialization
         /// </summary>
         /// <returns>A new SaveManager instance.</returns>
         public SaveManager Create();
+
+        public ISerializerConfiguration SetSignature(string signature);
+
+        public ISerializerConfiguration SetIdentifierType(SaveIdentifier.IdentifierType identifierType);
 
         public ISerializerConfiguration SetSlotName(string name);
 

@@ -9,6 +9,12 @@ namespace Sanctuary.Tracking
     public abstract class SaveableBehaviour : MonoBehaviour, ISaveableBehaviour
     {
         /// <summary>
+        /// Gets the name of the object. 
+        /// This is used for identification purposes in the save management system.
+        /// </summary>
+        public virtual string Name => name;
+
+        /// <summary>
         /// Gets or sets the configuration associated with this save manager.
         /// </summary>
         public abstract ISerializerConfiguration Configuration { get; }

@@ -5,6 +5,12 @@ namespace Sanctuary.Tracking
     public interface ISaveableBehaviour
     {
         /// <summary>
+        /// Gets the name associated with this object.
+        /// </summary>
+        /// <remarks>Returns the configuration name when available; otherwise, returns the runtime type name.</remarks>
+        public virtual string Name => Configuration?.Name ?? GetType().Name;
+
+        /// <summary>
         /// Gets or sets the configuration associated with this save manager.
         /// </summary>
         public abstract ISerializerConfiguration Configuration { get; }

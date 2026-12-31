@@ -17,7 +17,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
         // The SerializedObject and SerializedProperty instances are used to manage the serialized state of the configuration fields in the editor window.
         [NonSerialized] private SerializedProperty script;
-        [NonSerialized] private SerializedProperty _identifierProperty;
+        [NonSerialized] private SerializedProperty _signatureProperty;
+        [NonSerialized] private SerializedProperty _identifierTypeProperty;
         [NonSerialized] private SerializedProperty _nameProperty;
         [NonSerialized] private SerializedProperty _storageProperty;
         [NonSerialized] private SerializedProperty _layoutProperty;
@@ -26,7 +27,6 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _previousNameProperty;
         [NonSerialized] private SerializedProperty _versionNameProperty;
         [NonSerialized] private SerializedProperty _verifyWritesProperty;
-        [NonSerialized] private SerializedProperty _sourcesProperty;
         [NonSerialized] private SerializedProperty _metadataProperty;
         [NonSerialized] private bool metadataFoldout = true;
         [NonSerialized] private byte[] _metadata;
@@ -41,7 +41,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
             script = serializedObject.FindProperty("m_Script");
 
             // Find the serialized properties for the configuration fields
-            _identifierProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.identifier));
+            _signatureProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.signature));
+            _identifierTypeProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.identifierType));
             _nameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.currentSlotName));
             _storageProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.storage));
             _layoutProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.layout));
@@ -53,9 +54,6 @@ namespace Sanctuary.Editor.Configuration.Serialization
             _versionNameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.version));
             _verifyWritesProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.verifyWrites));
             _metadataProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.metadata));
-
-            // Find the serialized property for the sources field
-            _sourcesProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.sources));
 
             // Create the reorderable list for the sources field
             CreateSourcesList();
@@ -73,6 +71,12 @@ namespace Sanctuary.Editor.Configuration.Serialization
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.PropertyField(script);
             EditorGUI.EndDisabledGroup();
+
+            // Display the identifier fields in the inspector
+            DrawIndentifierFields();
+
+            // Add some space between the identifier fields and the configuration fields
+            EditorGUILayout.Space();
 
             // Display the configuration fields in the inspector
             DrawConfigurationFields();
@@ -112,11 +116,18 @@ namespace Sanctuary.Editor.Configuration.Serialization
             }
         }
 
+        private void DrawIndentifierFields()
+        {
+            // Display the identifier fields in the inspector
+            EditorGUILayout.LabelField("Identifier Settings", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(_signatureProperty);
+            EditorGUILayout.PropertyField(_identifierTypeProperty);
+        }
+
         private void DrawConfigurationFields()
         {
             // Display the configuration fields in the inspector
             EditorGUILayout.LabelField("Save Manager Settings", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(_identifierProperty);
             EditorGUILayout.PropertyField(_nameProperty);
             EditorGUILayout.PropertyField(_layoutProperty);
             EditorGUILayout.PropertyField(_storageProperty);
@@ -232,7 +243,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
             sourcesList = new ReorderableList(sources, typeof(ISaveableBehaviour), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Sources"),
-                elementHeightCallback = index => EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing,
+                elementHeightCallback = index => EditorGUIUtility.singleLineHeight,
                 drawElementCallback = (rect, index, isActive, isFocused) =>
                 {
                     // Get the serialized property for the current source element in the list
@@ -240,13 +251,14 @@ namespace Sanctuary.Editor.Configuration.Serialization
                     {
                         // Draw the source element in the inspector as a disabled object field to prevent editing
                         EditorGUI.BeginDisabledGroup(true);
-                        EditorGUI.ObjectField(rect, element, typeof(UnityEngine.Object), true);
+                        var elementRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
+                        EditorGUI.ObjectField(elementRect, element, typeof(UnityEngine.Object), true);
                         EditorGUI.EndDisabledGroup();
                     }
                     else
                     {
-                        // If the source element is not a UnityEngine.Object, display a label indicating that it is not a valid source
-                        EditorGUI.LabelField(rect, sources[index].ToString() + " (Not a valid source)");
+                        // If the source element is not a UnityEngine.Object, write its name in the inspector as a label field
+                        EditorGUI.LabelField(rect, sources[index].Name);
                     }
                 }
             };

@@ -15,6 +15,7 @@ using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
+using Sanctuary.Configuration.Serialization;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
@@ -41,7 +42,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
+        private HashSet<ISerializerConfiguration> Registry => SaveableTracking.registry;
 
         #region Save Management Variables
 
@@ -1264,13 +1265,13 @@ namespace Sanctuary.Editor.Core
                 foldouts.Clear();
 
                 // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in Registry)
+                foreach (var value in Registry)
                 {
                     // Get the save manager from the registered stores
-                    var id = kvp.Key;
+                    var manager = value.Manager;
 
                     // Initialize the foldout state for the manager to false (collapsed)
-                    if (id.Manager != null) foldouts[id.Manager] = false;
+                    if (manager != null) foldouts[manager] = false;
                 }
             }
 
@@ -1316,14 +1317,14 @@ namespace Sanctuary.Editor.Core
 
         private void CreateTrackerList()
         {
-            // Get the list of identifiers from the registry keys and convert it to a list
-            var identifiers = Registry.Keys.ToList();
+            // Get the list of configurations from the registry and convert it to a list
+            var configurations = Registry.ToList();
 
             // Define a method to filter identifiers based on the search string
             bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
 
-            // Create a ReorderableList for the identifiers property
-            trackerList = new ReorderableList(identifiers, typeof(SaveIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            // Create a ReorderableList for the configurations property
+            trackerList = new ReorderableList(configurations, typeof(ISerializerConfiguration), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 // Define how the header of the list should be drawn
                 drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
@@ -1331,26 +1332,26 @@ namespace Sanctuary.Editor.Core
                 // Dynamically calculate the height of each element based on its properties
                 elementHeightCallback = index =>
                 {
-                    // Get the identifier at the current index
-                    var id = identifiers.ElementAt(index);
+                    // Get the configuration at the current index
+                    var config = configurations.ElementAt(index);
 
-                    // Get the corresponding identifier object from the registry
-                    var manager = id.Manager;
+                    // Get the corresponding manager object from the configuration
+                    var manager = config.Manager;
 
                     // If the manager is null, return a single line height for the element
                     if (manager == null) return 0;
 
                     // If the store is null, return early to avoid drawing the element
-                    if (!Registry.TryGetValue(id, out var store)) return 0;
+                    if (!Registry.TryGetValue(config, out var store)) return 0;
 
                     // Get the sources associated with the identifier
                     var sourceCount = 0;
 
-                    // Iterate through the sources of the identifier to count how many match the search criteria
-                    foreach (var source in id.Sources)
+                    // Iterate through the sources of the configuration to count how many match the search criteria
+                    foreach (var source in config.Sources)
                     {
                         // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                        string name = source != null ? source.name : store.GetType().Name;
+                        string name = source != null ? source.Name : store.GetType().Name;
 
                         // Skip source names that do not match the search string, if a search string is provided
                         if (Filtered(name)) continue;
@@ -1376,7 +1377,7 @@ namespace Sanctuary.Editor.Core
                 drawElementCallback = (rect, index, isActive, isFocused) =>
                 {
                     // Get the identifier at the current index
-                    var id = identifiers.ElementAt(index);
+                    var id = configurations.ElementAt(index);
 
                     // Get the corresponding identifier object from the registry
                     var manager = id.Manager;
@@ -1447,7 +1448,7 @@ namespace Sanctuary.Editor.Core
                             foreach (var source in sources)
                             {
                                 // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                                string sourceName = source != null ? source.name : store.GetType().Name;
+                                string sourceName = source != null ? source.Name : store.GetType().Name;
 
                                 // If the store name doesn't match the search string, skip displaying it
                                 if (Filtered(sourceName))
@@ -1471,8 +1472,17 @@ namespace Sanctuary.Editor.Core
                                 // Get the rect for the source property, offsetting it based on the foldout state and spacing
                                 var sourceRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, sourceHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
 
-                                // Display the source object of the save store
-                                EditorGUI.ObjectField(sourceRect, source, typeof(UnityEngine.Object), true);
+                                // Draw the source property field, allowing the user to view and interact with the source object of the save store
+                                if (source is UnityEngine.Object obj)
+                                {
+                                    // Display the source object of the save store
+                                    EditorGUI.ObjectField(sourceRect, obj, typeof(UnityEngine.Object), true);
+                                }
+                                else
+                                {
+                                    // Display the source name of the save store if it is not a UnityEngine.Object
+                                    EditorGUI.LabelField(sourceRect, sourceName);
+                                }
 
                                 // Increment the index for the next element in the list
                                 elementIndex++;
@@ -1641,10 +1651,10 @@ namespace Sanctuary.Editor.Core
 
         private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store, out SaveOptions options)
         {
-            var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
-            manager = key != null ? key.Manager : null;
-            store = manager != null ? Registry[key].Store : null;
-            options = manager != null ? Registry[key].Options : default;
+            var key = Registry.FirstOrDefault(kvp => kvp.Identifier.Matches(slotName));
+            manager = key.Manager;
+            store = key.Store;
+            options = key.Options;
             return manager != null && store != null;
         }
 

@@ -43,6 +43,18 @@ namespace Sanctuary.Tracking
             _ => throw new ArgumentOutOfRangeException()
         };
 
+        public SaveIdentifier WithSignature(string signature)
+        {
+            this.signature = signature ?? throw new ArgumentNullException(nameof(signature), "Signature cannot be null.");
+            return this;
+        }
+
+        public SaveIdentifier WithIdentifierType(IdentifierType identifierType)
+        {
+            this.identifierType = identifierType;
+            return this;
+        }
+
         public readonly int CompareTo(SaveIdentifier other) => GetHashCode().CompareTo(other.GetHashCode());
 
         public readonly override bool Equals(object obj) => obj is SaveIdentifier other && Equals(other);

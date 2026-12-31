@@ -13,7 +13,8 @@ namespace Sanctuary.Configuration.Serialization
     [CreateAssetMenu(fileName = "New SerializerConfiguration", menuName = "Sanctuary/New Serializer Configuration")]
     public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration, IDisposable, IEquatable<SerializerConfiguration>
     {
-        public SaveIdentifier identifier;
+        public string signature = "slot";
+        public SaveIdentifier.IdentifierType identifierType = SaveIdentifier.IdentifierType.Prefix;
         public string currentSlotName = "default";
         [SerializeReference, SubclassPicker] internal ISaveLayoutDescriptor layout;
         [SerializeReference, SubclassPicker] internal IStorageDescriptor storage;
@@ -29,6 +30,7 @@ namespace Sanctuary.Configuration.Serialization
         private SaveManager activeManager;
         private ShardStore activeStore;
 
+        public SaveIdentifier Identifier => SaveIdentifier.Create(signature, identifierType);
         public string Name => currentSlotName;
         public string Version => version;
         public bool VerifyWrites => verifyWrites;
@@ -132,6 +134,18 @@ namespace Sanctuary.Configuration.Serialization
             }
         }
 
+        public ISerializerConfiguration SetSignature(string signature)
+        {
+            this.signature = signature ?? throw new ArgumentNullException(nameof(signature), "Signature cannot be null.");
+            return this;
+        }
+
+        public ISerializerConfiguration SetIdentifierType(SaveIdentifier.IdentifierType type)
+        {
+            this.identifierType = type;
+            return this;
+        }
+
         public ISerializerConfiguration SetSlotName(string name)
         {
             currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
@@ -184,6 +198,6 @@ namespace Sanctuary.Configuration.Serialization
             Unregister();
         }
 
-        public bool Equals(SerializerConfiguration other) => other.identifier.Equals(identifier);
+        public bool Equals(SerializerConfiguration other) => other.Identifier.Equals(Identifier);
     }
 }
