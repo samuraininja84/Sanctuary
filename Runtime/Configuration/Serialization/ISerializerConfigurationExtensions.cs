@@ -11,11 +11,13 @@ using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
 using MetadataTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.Core.SlotMetadata>;
+using ShardListTask = Cysharp.Threading.Tasks.UniTask<System.Collections.Generic.IReadOnlyList<Sanctuary.Core.IDataShard>>;
 #else
 using TaskType = System.Threading.Tasks.Task;
 using BoolTask = System.Threading.Tasks.Task<bool>;
 using ShardStoreTask = System.Threading.Tasks.Task<Sanctuary.ShardStore>;
 using MetadataTask = System.Threading.Tasks.Task<Sanctuary.Core.SlotMetadata>;
+using ShardListTask = System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Sanctuary.Core.IDataShard>>;
 #endif
 
 namespace Sanctuary.Configuration.Serialization
@@ -29,6 +31,9 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to save
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
+                // Run the OnBeforeSave method on each source to prepare the data for saving
+                foreach (var source in configuration.Sources) source.OnBeforeSave(configuration);
+
                 // Save the current state of the store source using the save manager with the specified slot name and options
                 await manager.SaveAsync(name, store, configuration.Options, token);
 
@@ -42,6 +47,9 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to save
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
+                // Run the OnBeforeSave method on each source to prepare the data for saving
+                foreach (var source in configuration.Sources) source.OnBeforeSave(configuration);
+
                 // Save the current state of the store source using the save manager with the specified slot name and options
                 await manager.SaveAsync(name, store, options, token);
 
@@ -50,26 +58,44 @@ namespace Sanctuary.Configuration.Serialization
             }
         }
 
-        public static async TaskType LoadAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        public static async ShardListTask LoadAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
             // Validate the ISerializerConfiguration before attempting to load
             if (configuration.TryValidate(out var manager, out var name))
             {
                 // Load the current state of the store source using the save manager with the specified slot name
-                await manager.LoadAsync(name, token);
+                var shards = await manager.LoadAsync(name, token);
+
+                // Replace the current shards in the configuration with the loaded shards to ensure that the latest data is available
+                configuration.ReplaceShards(shards);
+
+                // Run the OnAfterLoad method on each source to process the data after loading
+                foreach (var source in configuration.Sources) source.OnAfterLoad(configuration);
 
                 // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
                 SaveableTracking.OnLoadCompleted.Invoke();
+
+                // Return the loaded shards to the caller
+                return shards;
             }
+
+            // If validation fails, return an empty list of shards to indicate that the load operation could not be completed
+            return new List<IDataShard>();
         }
 
-        public static async ShardStoreTask LoadAsShardStoreAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        public static async ShardStoreTask LoadAsStoreAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
             // Validate the ISerializerConfiguration before attempting to load
             if (configuration.TryValidate(out var manager, out var name))
             {
                 // Load the current state of the store source using the save manager with the specified slot name and return it as a ShardStore
                 var shardStore = (await manager.LoadAsync(name, token)).AsShardStore();
+
+                // Replace the current shards in the configuration with the loaded shards to ensure that the latest data is available
+                configuration.ReplaceShards(shardStore);
+
+                // Run the OnAfterLoad method on each source to process the data after loading
+                foreach (var source in configuration.Sources) source.OnAfterLoad(configuration);
 
                 // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
                 SaveableTracking.OnLoadCompleted.Invoke();
@@ -85,7 +111,17 @@ namespace Sanctuary.Configuration.Serialization
         public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
             // Validate the ISerializerConfiguration before attempting to read metadata
-            if (configuration.TryValidate(out var manager, out var name)) return await manager.ReadMetadataAsync(name, configuration.Version, configuration.VerifyWrites, token);
+            if (configuration.TryValidate(out var manager, out var name))
+            {
+                // Read the metadata for the specified slot name and version using the save manager with the specified verification settings
+                var metadata = await manager.ReadMetadataAsync(name, configuration.Version, configuration.VerifyWrites, token);
+
+                // Update the metadata in the configuration with the read metadata to ensure that the latest information is available
+                configuration.SetMetadata(metadata.ConvertToBytes());
+
+                // Return the read metadata to the caller to allow for further processing or validation
+                return metadata;
+            }
 
             // If validation fails, return default SlotMetadata to indicate that the read operation could not be completed
             return default;
@@ -94,7 +130,17 @@ namespace Sanctuary.Configuration.Serialization
         public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, string version, CancellationToken token = default)
         {
             // Validate the ISerializerConfiguration before attempting to read metadata
-            if (configuration.TryValidate(out var manager, out var name)) return await manager.ReadMetadataAsync(name, version, configuration.VerifyWrites, token);
+            if (configuration.TryValidate(out var manager, out var name))
+            {
+                // Read the metadata for the specified slot name and version using the save manager with the specified verification settings
+                var metadata = await manager.ReadMetadataAsync(name, version, configuration.VerifyWrites, token);
+
+                // Update the metadata in the configuration with the read metadata to ensure that the latest information is available
+                configuration.SetMetadata(metadata.ConvertToBytes());
+
+                // Return the read metadata to the caller to allow for further processing or validation
+                return metadata;
+            }
 
             // If validation fails, return default SlotMetadata to indicate that the read operation could not be completed
             return default;
@@ -107,6 +153,12 @@ namespace Sanctuary.Configuration.Serialization
             {
                 // Delete the save slot using the save manager with the specified slot name
                 await manager.DeleteAsync(name, token);
+
+                // Clear the current shards in the configuration to ensure that no stale data remains after deletion
+                configuration.ClearShards();
+
+                // Run the OnDeleteCompleted method on each source to process any necessary cleanup after deletion
+                foreach (var source in configuration.Sources) source.OnDeleteCompleted(configuration);
 
                 // Invoke the OnDeleteCompleted event to notify subscribers that a delete operation has completed
                 SaveableTracking.OnDeleteCompleted.Invoke();
@@ -410,6 +462,13 @@ namespace Sanctuary.Configuration.Serialization
         #endregion
 
         #region Metadata Management
+
+        public static byte[] ConvertToBytes(this SlotMetadata metadata)
+        {
+            var bytes = new byte[metadata.Data.Length];
+            for (int i = 0; i < metadata.Data.Length; i++) bytes[i] = metadata.Data[i];
+            return bytes;
+        }
 
         public static ISerializerConfiguration WithMetadata(this ISerializerConfiguration configuration, byte[] metadata)
         {

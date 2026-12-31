@@ -367,6 +367,9 @@ namespace Sanctuary.Editor.Core
                         // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
                         if (TryGetConfig(slotID, out var configuration))
                         {
+                            // Set the slot name for the configuration based on the selected save slot ID to ensure that the save/load/delete operations are performed on the correct save slot
+                            configuration.SetSlotName(slotID);
+
                             // Draw the save slot options for the selected save slot
                             DrawSaveSlotOptions(configuration);
                         }

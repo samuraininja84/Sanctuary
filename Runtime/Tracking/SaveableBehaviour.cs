@@ -48,16 +48,15 @@ namespace Sanctuary.Tracking
         /// Unregisters the implementation from the runtime.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
 
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
 #if PERSISTENCE_HAS_INIT_ARGS
@@ -90,312 +89,365 @@ namespace Sanctuary.Tracking
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
 
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
 
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument> : MonoBehaviour<T1Argument, T2Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument>, ISaveableBehaviour
     {
         public abstract ISerializerConfiguration Configuration { get; }
+
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
         }
+
         /// <summary>
         /// Unregisters the object from tracking.
         /// </summary>
         protected virtual void OnDestroy() => Unregister();
+
         /// <summary>
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
+
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
         public virtual void Register() => Configuration?.AddSource(this);
+
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
         public virtual void Unregister() => Configuration?.RemoveSource(this);
-        /// <summary>
-        /// Called before the data is saved to the memory.
-        /// </summary>
-        public virtual void OnBeforeSave(SaveManager manager) { }
-        /// <summary>
-        /// Called after the data is loaded from the memory.
-        /// </summary>
-        public abstract void OnAfterLoad(SaveManager manager);
+
+        /// <inheritdoc />
+        public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
+
+        /// <inheritdoc />
+        public abstract void OnAfterLoad(ISerializerConfiguration configuration);
+
+        /// <inheritdoc />
+        public abstract void OnDeleteCompleted(ISerializerConfiguration configuration);
     }
 #endif
 }
