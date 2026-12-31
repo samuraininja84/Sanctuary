@@ -59,10 +59,10 @@ namespace Sanctuary.Tracking
             return configuration != null;
         }
 
-        public static void RemoveFromAll(this ISaveableBehaviour behaviour)
+        public static void RemoveFromAll(this ISaveableBehaviour source)
         {
             // Iterate through all registered configurations and remove the specified behaviour from each configuration
-            foreach (var configuration in registry) configuration.RemoveSource(behaviour);
+            foreach (var configuration in registry) configuration.RemoveSource(source);
         }
 
         public static void RemoveAllMissingSources()

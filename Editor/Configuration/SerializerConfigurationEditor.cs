@@ -29,6 +29,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _verifyWritesProperty;
         [NonSerialized] private SerializedProperty _metadataProperty;
         [NonSerialized] private bool metadataFoldout = true;
+        [NonSerialized] private bool sourcesFoldout = true;
         [NonSerialized] private byte[] _metadata;
         private ReorderableList sourcesList;
 
@@ -105,9 +106,6 @@ namespace Sanctuary.Editor.Configuration.Serialization
             // Display the sources list in the inspector
             DrawSources();
 
-            // Remove some space between the save manager setup buttons and the registration buttons
-            EditorGUILayout.Space(-10);
-
             // Display the save manager setup buttons in the inspector
             DrawSaveManagerSetupButtons();
 
@@ -170,11 +168,17 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
         private void DrawMetadata()
         {
+            // Display a label indicating that there is no metadata available
+            EditorGUILayout.LabelField("Metadata", EditorStyles.boldLabel);
+
             // Draw the metadata field in the inspector
             if (_metadata != null && _metadata.Length > 0)
             {
+                // Remove some space between the metadata label and the foldout for the metadata content
+                EditorGUILayout.Space(-20);
+
                 // Display the metadata field in the inspector with a foldout to show/hide the metadata content
-                metadataFoldout = EditorGUILayout.Foldout(metadataFoldout, "Metadata");
+                metadataFoldout = EditorGUILayout.Foldout(metadataFoldout, string.Empty);
                 if (metadataFoldout)
                 {
                     // Display the metadata content in a disabled text area to prevent editing
@@ -185,9 +189,6 @@ namespace Sanctuary.Editor.Configuration.Serialization
             }
             else
             {
-                // Display a label indicating that there is no metadata available
-                EditorGUILayout.LabelField("Metadata", EditorStyles.boldLabel);
-
                 // Display a help box if there is no metadata available
                 EditorGUILayout.HelpBox("No metadata available.", MessageType.Info);
             }
@@ -199,13 +200,43 @@ namespace Sanctuary.Editor.Configuration.Serialization
         private void DrawSources()
         {
             // Draw a label for the sources list section in the inspector
-            EditorGUILayout.LabelField("Tracked Sources", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Tracked Sources: " + (config.Sources != null ? config.Sources.Count : 0), EditorStyles.boldLabel);
 
             // If the sources list is null, create it to ensure it can be displayed in the inspector
             if (TryResizeSourcesList()) CreateSourcesList();
 
+            // Remove some space between the sources label and the foldout for the sources list
+            EditorGUILayout.Space(-20);
+
+            // Create a foldout for the sources list to show/hide the sources list in the inspector
+            sourcesFoldout = EditorGUILayout.Foldout(sourcesFoldout, string.Empty);
+
             // Display the sources list in the inspector
-            sourcesList.DoLayoutList();
+            if (sourcesFoldout)
+            {
+                // Display the sources list in the inspector using the ReorderableList's DoLayoutList method to ensure it is displayed correctly
+                sourcesList.DoLayoutList();
+
+                // Remove some space between the save manager setup buttons and the registration buttons
+                EditorGUILayout.Space(-10);
+            }
+
+            // Draw a button to clear missing sources from the configuration's sources list and display the result in the console
+            if (GUILayout.Button("Clear Missing Sources"))
+            {
+                try
+                {
+                    config.RemoveMissingSources();
+                    Debug.Log("Missing sources cleared successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Failed to clear missing sources: {ex.Message}");
+                }
+            }
+
+            // Add some space between the save manager setup buttons and the registration buttons
+            EditorGUILayout.Space();
         }
 
         private void DrawSaveManagerSetupButtons()
