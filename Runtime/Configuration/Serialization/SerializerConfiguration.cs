@@ -43,8 +43,9 @@ namespace Sanctuary.Configuration.Serialization
             }
         }
         public ShardStore Store => activeStore ??= new ShardStore();
-        public SaveOptions Options => SaveOptions.Create(metadata, previousName);
+        public SaveOptions Options => WriteMetadata ? SaveOptions.Create(metadata, previousName) : SaveOptions.Default;
         public HashSet<ISaveableBehaviour> Sources => sources;
+        public bool WriteMetadata => metadata != null && metadata.Length > 0;
         public bool Initialized => activeManager != null && activeStore != null;
 
         public void Initialize()
