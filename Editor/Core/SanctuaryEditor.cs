@@ -8,8 +8,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
 using Sanctuary.Core;
-using Sanctuary.Layout;
-using Sanctuary.Storage;
 using Sanctuary.Tracking;
 using Sanctuary.Attributes;
 using Sanctuary.Serialization;
@@ -17,8 +15,7 @@ using Sanctuary.Editor.Attributes;
 using Sanctuary.Editor.Extensions;
 using Sanctuary.Configuration.Layout;
 using Sanctuary.Configuration.Storage;
-using UnityEditor.SceneManagement;
-
+using Sanctuary.Configuration.Serialization;
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using ShardStoreTask = Cysharp.Threading.Tasks.UniTask<Sanctuary.ShardStore>;
@@ -45,7 +42,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
+        private HashSet<ISerializerConfiguration> Registry => SaveableTracking.registry;
 
         #region Save Management Variables
 
@@ -89,13 +86,15 @@ namespace Sanctuary.Editor.Core
         [NonSerialized] private SerializedProperty _storageProperty;
         [NonSerialized] private SerializedProperty _layoutProperty;
         [NonSerialized] private SerializedProperty _serializerProperty;
+        [NonSerialized] private SerializedProperty _migrationProperty;
 
         // Survives domain reloads and editor restarts through the layout file.
         // Only the configuration lives here — see the NonSerialized block for why the rest must not.
         [SerializeReference, SubclassPicker] private IStorageDescriptor _storage;
         [SerializeReference, SubclassPicker] private ISaveLayoutDescriptor _layout;
         [SerializeReference, SubclassPicker] private ISerializerDescriptor _serializer;
-        [SerializeReference, SubclassPicker] private ISaveLayout _activeLayout;
+        [SerializeReference, SubclassPicker] private IMigrationRegistryDescriptor _migrations;
+        [NonSerialized] private ISaveLayout _activeLayout;
         [NonSerialized] private SaveSlotBrowser _browser;
         [NonSerialized] private SaveManager _manager;
 
@@ -191,6 +190,7 @@ namespace Sanctuary.Editor.Core
             _storageProperty = _serialized.FindProperty(nameof(_storage));
             _layoutProperty = _serialized.FindProperty(nameof(_layout));
             _serializerProperty = _serialized.FindProperty(nameof(_serializer));
+            _migrationProperty = _serialized.FindProperty(nameof(_migrations));
 
             // Subscribe to the OnSaveCompleted and OnDeleteCompleted events to refresh the save slots when a save or delete operation is completed
             SaveableTracking.OnSaveCompleted += Refresh;
@@ -365,15 +365,18 @@ namespace Sanctuary.Editor.Core
                     if (_selectedSlotId == slotID)
                     {
                         // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
-                        if (TryGetSlotInfo(slotID, out var manager, out var store, out var options))
+                        if (TryGetConfig(slotID, out var configuration))
                         {
+                            // Set the slot name for the configuration based on the selected save slot ID to ensure that the save/load/delete operations are performed on the correct save slot
+                            configuration.SetSlotName(slotID);
+
                             // Draw the save slot options for the selected save slot
-                            DrawSaveSlotOptions(manager, slotID, store, options);
+                            DrawSaveSlotOptions(configuration);
                         }
                         else
                         {
                             // Show the help box indicating that the save slot could not be found
-                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
+                            EditorGUILayout.HelpBox($"A configuration for '{slotID}' could not be found in the registry.\nPlease register the configuration in the registry.", MessageType.Warning);
                         }
                     }
                 }
@@ -495,7 +498,7 @@ namespace Sanctuary.Editor.Core
             GUI.contentColor = Color.white;
         }
 
-        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store, SaveOptions options)
+        private void DrawSaveSlotOptions(ISerializerConfiguration configuration)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -519,13 +522,13 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.BeginHorizontal();
 
             // Draw a mini button to overwrite this save
-            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(manager, id, store, options);
+            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(configuration);
 
             // Draw a mini button to load this save
-            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(manager, id);
+            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(configuration);
 
             // Draw a mini button to delete this save
-            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(manager, id);
+            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(configuration);
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -1265,13 +1268,13 @@ namespace Sanctuary.Editor.Core
                 foldouts.Clear();
 
                 // Iterate through the registered stores to initialize the manager foldouts
-                foreach (var kvp in Registry)
+                foreach (var value in Registry)
                 {
                     // Get the save manager from the registered stores
-                    var id = kvp.Key;
+                    var manager = value.Manager;
 
                     // Initialize the foldout state for the manager to false (collapsed)
-                    if (id.Manager != null) foldouts[id.Manager] = false;
+                    if (manager != null) foldouts[manager] = false;
                 }
             }
 
@@ -1317,14 +1320,14 @@ namespace Sanctuary.Editor.Core
 
         private void CreateTrackerList()
         {
-            // Get the list of identifiers from the registry keys and convert it to a list
-            var identifiers = Registry.Keys.ToList();
+            // Get the list of configurations from the registry and convert it to a list
+            var configurations = Registry.ToList();
 
             // Define a method to filter identifiers based on the search string
             bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
 
-            // Create a ReorderableList for the identifiers property
-            trackerList = new ReorderableList(identifiers, typeof(SaveManagerIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            // Create a ReorderableList for the configurations property
+            trackerList = new ReorderableList(configurations, typeof(ISerializerConfiguration), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 // Define how the header of the list should be drawn
                 drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
@@ -1332,26 +1335,26 @@ namespace Sanctuary.Editor.Core
                 // Dynamically calculate the height of each element based on its properties
                 elementHeightCallback = index =>
                 {
-                    // Get the identifier at the current index
-                    var id = identifiers.ElementAt(index);
+                    // Get the configuration at the current index
+                    var config = configurations.ElementAt(index);
 
-                    // Get the corresponding identifier object from the registry
-                    var manager = id.Manager;
+                    // Get the corresponding manager object from the configuration
+                    var manager = config.Manager;
 
                     // If the manager is null, return a single line height for the element
                     if (manager == null) return 0;
 
                     // If the store is null, return early to avoid drawing the element
-                    if (!Registry.TryGetValue(id, out var store)) return 0;
+                    if (!Registry.TryGetValue(config, out var store)) return 0;
 
                     // Get the sources associated with the identifier
                     var sourceCount = 0;
 
-                    // Iterate through the sources of the identifier to count how many match the search criteria
-                    foreach (var source in id.Sources)
+                    // Iterate through the sources of the configuration to count how many match the search criteria
+                    foreach (var source in config.Sources)
                     {
                         // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                        string name = source != null ? source.name : store.GetType().Name;
+                        string name = source != null ? source.Name : store.GetType().Name;
 
                         // Skip source names that do not match the search string, if a search string is provided
                         if (Filtered(name)) continue;
@@ -1377,7 +1380,7 @@ namespace Sanctuary.Editor.Core
                 drawElementCallback = (rect, index, isActive, isFocused) =>
                 {
                     // Get the identifier at the current index
-                    var id = identifiers.ElementAt(index);
+                    var id = configurations.ElementAt(index);
 
                     // Get the corresponding identifier object from the registry
                     var manager = id.Manager;
@@ -1448,7 +1451,7 @@ namespace Sanctuary.Editor.Core
                             foreach (var source in sources)
                             {
                                 // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                                string sourceName = source != null ? source.name : store.GetType().Name;
+                                string sourceName = source != null ? source.Name : store.GetType().Name;
 
                                 // If the store name doesn't match the search string, skip displaying it
                                 if (Filtered(sourceName))
@@ -1472,8 +1475,17 @@ namespace Sanctuary.Editor.Core
                                 // Get the rect for the source property, offsetting it based on the foldout state and spacing
                                 var sourceRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, sourceHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
 
-                                // Display the source object of the save store
-                                EditorGUI.ObjectField(sourceRect, source, typeof(UnityEngine.Object), true);
+                                // Draw the source property field, allowing the user to view and interact with the source object of the save store
+                                if (source is UnityEngine.Object obj)
+                                {
+                                    // Display the source object of the save store
+                                    EditorGUI.ObjectField(sourceRect, obj, typeof(UnityEngine.Object), true);
+                                }
+                                else
+                                {
+                                    // Display the source name of the save store if it is not a UnityEngine.Object
+                                    EditorGUI.LabelField(sourceRect, sourceName);
+                                }
 
                                 // Increment the index for the next element in the list
                                 elementIndex++;
@@ -1522,8 +1534,6 @@ namespace Sanctuary.Editor.Core
 
         #region Save Slot Options
 
-        // This is where I'll handle the configuration setting and possibly any migrations needed
-
         private void DrawConfigurationHeader()
         {
             // Add some space between the edge and the search field
@@ -1538,7 +1548,8 @@ namespace Sanctuary.Editor.Core
             // End the horizontal layout for the config section header
             EditorGUILayout.EndHorizontal();
         }
-
+        
+        // To Do: Add Import Support for changing storage, layout, or serializer types without losing existing saves
         private void ConfigurationGUI()
         {
             // Get the height of the header to account for it in the layout
@@ -1571,14 +1582,17 @@ namespace Sanctuary.Editor.Core
             // Draw the configuration options for the save slot
             EditorGUILayout.BeginVertical();
 
-            // Draw the serializer property field for the save slot configuration
-            y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
+            // Draw the layout property field for the save slot configuration
+            y = DrawProperty(_layoutProperty, y, width, 5f, 2f);
 
             // Draw the storage property field for the save slot configuration
             y = DrawProperty(_storageProperty, y, width, 5f, 2f);
 
-            // Draw the layout property field for the save slot configuration
-            y = DrawProperty(_layoutProperty, y, width, 5f, 2f);
+            // Draw the serializer property field for the save slot configuration
+            y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
+
+            // Draw the migration property field for the save slot configuration
+            y = DrawProperty(_migrationProperty, y, width, 5f, 2f);
 
             // End the vertical layout for the configuration options
             EditorGUILayout.EndVertical();
@@ -1607,24 +1621,24 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("Create called. This operation is not yet implemented.");
         }
 
-        private async void Save(SaveManager manager, string id, ShardStore store, SaveOptions options)
+        private async void Save(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.SaveAsync(id, store, options);
+            if (configuration == null) return;
+            await configuration.SaveAsync();
             Refresh();
         }
 
-        private async void Load(SaveManager manager, string id)
+        private async void Load(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.LoadAsync(id);
+            if (configuration == null) return;
+            await configuration.LoadAsync();
             Repaint();
         }
 
-        private async void Delete(SaveManager manager, string id)
+        private async void Delete(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.DeleteAsync(id);
+            if (configuration == null) return;
+            await configuration.DeleteAsync();
             Refresh();
         }
 
@@ -1638,13 +1652,10 @@ namespace Sanctuary.Editor.Core
 
         #region Slot Helper Methods
 
-        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store, out SaveOptions options)
+        private bool TryGetConfig(string slotName, out ISerializerConfiguration configuration)
         {
-            var key = Registry.FirstOrDefault(kvp => kvp.Key.Matches(slotName)).Key;
-            manager = key != null ? key.Manager : null;
-            store = manager != null ? Registry[key].Store : null;
-            options = manager != null ? Registry[key].Options : default;
-            return manager != null && store != null;
+            configuration = Registry.FirstOrDefault(value => value.Identifier.Matches(slotName));
+            return configuration != null;
         }
 
         private async TaskType RetrieveSaveSlotInformation()
@@ -1741,11 +1752,11 @@ namespace Sanctuary.Editor.Core
                 Debug.LogError("Serializer, Storage, or Layout is not set. Please ensure all are configured before creating the SaveManager.");
                 return null;
             }
+
             // Use a try-catch block to handle any exceptions that may occur during the creation of the SaveManager
             try
             {
-                // Create the serializer, storage, and layout instances using the configured settings
-                var builtSerializer = _serializer.Create();
+                // Create the storage instance using the configured storage
                 var builtStorage = _storage.Create();
 
                 // Try to create the active layout and handle any exceptions that may occur during the creation process
@@ -1760,10 +1771,17 @@ namespace Sanctuary.Editor.Core
                     throw;
                 }
 
+                // Create the serializer instance using the configured serializer
+                var builtSerializer = _serializer.Create();
+
+                // Create the migration registry instance using the configured migrations
+                var builtMigrations = _migrations?.Create();
+
                 // Create a SaveManager instance using the built serializer, storage, and layout
                 return new SaveManagerBuilder()
-                    .WithSerializer(builtSerializer)
                     .WithLayout(_activeLayout)
+                    .WithSerializer(builtSerializer)
+                    .WithMigrations(builtMigrations)
                     .Build();
             }
             catch (OperationCanceledException)
@@ -1796,8 +1814,7 @@ namespace Sanctuary.Editor.Core
             return slots;
         }
 
-        // Newest first, because "which save is current" is the question a viewer exists to answer;
-        // name breaks ties so the order is stable when nothing reports a time.
+        // Newest first, because "which save is current" is the question a viewer exists to answer; name breaks ties so the order is stable when nothing reports a time.
         private static readonly Comparison<SaveSlotInfo> ByRecencyThenName = static (left, right) =>
         {
             var byTime = right.ModifiedUtcTicks.CompareTo(left.ModifiedUtcTicks);
@@ -1814,7 +1831,7 @@ namespace Sanctuary.Editor.Core
 
         private void SectionToolbar(float width = -1) => _selectedSectionIndex = SectionTabs(sectionNames, _selectedSectionIndex, ref searchString, width);
 
-        private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, ref searchString, width);
+        private void DataToolbar(float width = -1) => _selectedDataIndex = DataTabs(dataNames, _selectedDataIndex, _selectedMetadata.State, ref searchString, width);
 
         private bool Foldout(string label, bool foldout)
         {
@@ -1903,7 +1920,7 @@ namespace Sanctuary.Editor.Core
             return selected;
         }
 
-        public static int DataTabs(string[] options, int selected, ref string searchString, float width = -1)
+        public static int DataTabs(string[] options, int selected, SlotMetadataState state, ref string searchString, float width = -1)
         {
             // Define the colors for the tabs
             const float DarkGray = 0.5f;
@@ -1930,8 +1947,14 @@ namespace Sanctuary.Editor.Core
                 // Set the background color for the tab based on whether it's selected or not
                 GUI.backgroundColor = i == selected ? bgCol : highlightCol;
 
+                // Determine if the current tab is the "Metadata" tab, which will be used to conditionally display a checkmark on the tab label
+                bool isMetadataTab = options[i].Equals(dataNames[1], StringComparison.OrdinalIgnoreCase);
+
+                // If the current tab is the "Metadata" tab and the current slot has metadata, add a checkmark to the tab label
+                string addCheckmark = isMetadataTab && state != SlotMetadataState.None ? " ✔" : string.Empty;
+
                 // Create a button for the tab, and if it's clicked, set it as the selected tab
-                if (GUILayout.Button(options[i], buttonStyle))
+                if (GUILayout.Button(options[i] + addCheckmark, buttonStyle))
                 {
                     // Set the selected tab index to the clicked tab
                     selected = i;
@@ -1953,6 +1976,7 @@ namespace Sanctuary.Editor.Core
 
         private static float DrawProperty(SerializedProperty property, float y, float width, float padding, float spacing)
         {
+            if (property == null) return y;
             var height = EditorGUI.GetPropertyHeight(property, true);
             EditorGUI.PropertyField(new Rect(padding, y, width, height), property, true);
             return y + height + spacing;

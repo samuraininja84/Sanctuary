@@ -78,7 +78,7 @@ namespace Sanctuary.Tracking
         {
             _name = name;
             _store = store ?? new ShardStore();
-            _options = SaveOptions.Default.WithKeepPreviousAs(previousName);
+            _options = SaveOptions.Create(keepPreviousAs: previousName);
         }
 
         #endregion
@@ -232,28 +232,6 @@ namespace Sanctuary.Tracking
 
         #endregion
 
-        #region Metadata Management
-
-        public ShardStoreSource WithMetadata(ReadOnlyMemory<byte> metadata)
-        {
-            // Create a new SaveOptions instance with the provided metadata
-            var newOptions = _options.WithMetadata(metadata);
-
-            // Return a new ShardStoreSource instance with the updated SaveOptions
-            return new ShardStoreSource(_name, _store, newOptions);
-        }
-
-        public ShardStoreSource WithKeepPreviousAs(string previousName)
-        {
-            // Create a new SaveOptions instance with the provided previous name
-            var newOptions = _options.WithKeepPreviousAs(previousName);
-
-            // Return a new ShardStoreSource instance with the updated SaveOptions
-            return new ShardStoreSource(_name, _store, newOptions);
-        }
-
-        #endregion
-
         #region Overrides and Operators
 
         public int CompareTo(ShardStoreSource other) => GetHashCode().CompareTo(other.GetHashCode());
@@ -300,11 +278,17 @@ namespace Sanctuary.Tracking
             SaveableTracking.OnLoadCompleted.Invoke();
         }
 
-        public static async ShardStoreTask LoadAsShardStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
+        public static async ShardStoreTask LoadAsStoreAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)
         {
             var shardStore = (await manager.LoadAsync(source.Name, token)).AsShardStore();
             SaveableTracking.OnLoadCompleted.Invoke();
             return shardStore;
+        }
+
+        public static async TaskType ReadMetadataAsync(this SaveManager manager, ShardStoreSource source, string version, bool verify, CancellationToken token = default)
+        {
+            await manager.ReadMetadataAsync(source.Name, version, verify, token);
+            SaveableTracking.OnLoadCompleted.Invoke();
         }
 
         public static async TaskType DeleteAsync(this SaveManager manager, ShardStoreSource source, CancellationToken token = default)

@@ -37,18 +37,12 @@ namespace Sanctuary
 		}
 
 		/// <summary>
-		/// Creates save options with the specified metadata.
+		/// Creates save options with the specified metadata and previous save name.
 		/// </summary>
-		/// <param name="metadata">The metadata to associate with the save operation.</param>
-		/// <returns>A new <see cref="SaveOptions"/> instance configured with the specified metadata.</returns>
-		public SaveOptions WithMetadata(ReadOnlyMemory<byte> metadata) => new(metadata, KeepPreviousAs);
-
-		/// <summary>
-		/// Creates a copy of these save options with the specified keep-previous value.
-		/// </summary>
-		/// <param name="keepPreviousAs">The value indicating what a previously saved file is kept as.</param>
-		/// <returns>A new SaveOptions instance with the specified keep-previous value.</returns>
-		public SaveOptions WithKeepPreviousAs(string keepPreviousAs) => new(Metadata, keepPreviousAs);
+		/// <param name="metadata">The metadata to associate with the save.</param>
+		/// <param name="keepPreviousAs">The name used to retain the previous save, or null to use the default behavior.</param>
+		/// <returns>A SaveOptions instance configured with the specified values.</returns>
+		public static SaveOptions Create(ReadOnlyMemory<byte> metadata = default, string keepPreviousAs = null) => new(metadata, keepPreviousAs);
 
         // Implicit conversion from ReadOnlyMemory<byte> to SaveOptions
         public static implicit operator SaveOptions(ReadOnlyMemory<byte> bytes) => new(metadata: bytes);

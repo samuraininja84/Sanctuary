@@ -7,56 +7,37 @@ using Sanctuary.Layout;
 using Sanctuary.Storage;
 using Sanctuary.Tracking;
 using Sanctuary.Serialization;
+using Sanctuary.Configuration.Serialization;
 
 public class TestTracker : SaveableBehaviour
 {
     [Header("Save Management Settings")]
+    public SerializerConfiguration configuration;
     [Range(0, 100)]
     public int slotIndex = 42;
     [Range(1, 100)]
     public int iterations = 50;
 
-    [Header("Tracked Objects")]
-    public List<GameObject> sourceObjects = new();
-
     [Header("Current Save State")]
     public List<PlayerShard> currentShards = new();
-    private readonly ShardStore store = new();
 
-    public override SaveManagerIdentifier Identifier { get; set; }
-    public override ShardStoreSource Source { get; set; }
-    private SaveManager Manager => Identifier.Manager;
+    public override ISerializerConfiguration Configuration => configuration;
 
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
-    public override void Register()
-    {
-        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
-        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
-
-        // Get the default path and slot identifier for saving
-        var defaultPath = SaveableTracking.DefaultPath;
-        var defaultSlotIdentifier = SaveableTracking.DefaultSlotIdentifier;
-
-        // Create a save manager for the default path
-        if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(defaultPath), defaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
-        else Identifier.ReplaceSources(trackedObjects);
-
-        // Unregister the current manager and store source from the SaveableTracking registry
-        SaveableTracking.Unregister(Identifier);
-
-        // Create a store source for the test slot
-        Source = ShardStoreSource.Create(defaultSlotIdentifier + "-" + slotIndex, store.Replace(currentShards), PlaytimeMetadata.New.ToBytes());
-
-        // Update the registry with the new store source for the manager
-        SaveableTracking.Register(Identifier, Source);
-    }
+    public override void Register() => Configuration?.AddSource(this);
 
     [Sirenix.OdinInspector.Button("Unregister")]
-    public override void Unregister() => SaveableTracking.Unregister(Identifier);
+    public override void Unregister() => Configuration?.RemoveSource(this);
 
-    public override void OnBeforeSave(SaveManager manager)
+    public override void OnBeforeSave(ISerializerConfiguration configuration)
     {
+        // Check if the configuration is null before proceeding with the save operation
+        if (configuration == null) return;
+
+        // Remove the current shards from the configuration before saving to ensure that the latest data is saved
+        if (configuration != null && currentShards != null && currentShards.Count > 0) configuration.RemoveShards(currentShards);
+
         // Create a test shard with some sample data
         currentShards = new List<PlayerShard>();
 
@@ -72,25 +53,34 @@ public class TestTracker : SaveableBehaviour
             level = UnityEngine.Random.Range(1, 100),
             health = UnityEngine.Random.Range(5, 100)
         });
+
+        // Add the current shards to the configuration after saving to ensure that the latest data is tracked
+        if (configuration != null && currentShards != null && currentShards.Count > 0) configuration.AddShards(currentShards);
     }
 
-    public override async void OnAfterLoad(SaveManager manager)
+    public override async void OnAfterLoad(ISerializerConfiguration configuration)
     {
-        // Check if the Manager is null before proceeding with the load operation
-        if (manager == null) return;
-
-        // Update the current shards list with the latest data from the store source after loading
-        var store = await manager.LoadAsShardStoreAsync(Source);
+        // Check if the configuration is null before proceeding with the load operation
+        if (configuration == null) return;
 
         // Clear the current shards list and populate it with the loaded shards from the store
         currentShards.Clear();
 
         // Iterate through the loaded shards and add them to the current shards list
-        foreach (var shard in store)
+        foreach (var shard in configuration.Store)
         {
             // If the shard is of type PlayerShard, add it to the current shards list
             if (shard is PlayerShard playerShard) currentShards.Add(playerShard);
         }
+    }
+
+    public override async void OnDeleteCompleted(ISerializerConfiguration configuration)
+    {
+        // Check if the configuration is null before proceeding with the delete operation
+        if (configuration == null) return;
+
+        // Clear the current shards list after the delete operation is completed
+        currentShards.Clear();
     }
 
     [Sirenix.OdinInspector.Button("Clear All")]
@@ -100,23 +90,27 @@ public class TestTracker : SaveableBehaviour
     [Sirenix.OdinInspector.Button("Save")]
     private async void Save()
     {
-        // Run the OnBeforeSave method to prepare the data for saving
-        OnBeforeSave(Manager);
-
-        // Register the current state of the store source with the save management system before saving
-        Register();
+        // Set the slot name for the configuration based on the default slot identifier and the specified slot index to ensure that the load operation retrieves the correct data
+        Configuration?.SetSlotName(SaveableTracking.DefaultSlotIdentifier + "-" + slotIndex);
 
         // Save the current state of the store source using the save manager
-        if (Manager != null) await Manager.SaveAsync(Source);
+        if (Configuration != null && Configuration.Initialized) await Configuration.SaveAsync();
     }
 
     [Sirenix.OdinInspector.Button("Load")]
-    private async void Load() => OnAfterLoad(Manager);
+    private async void Load()
+    {
+        // Set the slot name for the configuration based on the default slot identifier and the specified slot index to ensure that the load operation retrieves the correct data
+        Configuration?.SetSlotName(SaveableTracking.DefaultSlotIdentifier + "-" + slotIndex);
+
+        // Load the current state of the store source using the save manager
+        if (Configuration != null && Configuration.Initialized) await Configuration.LoadAsync();
+    }
 
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete()
     {
-        if (Manager != null) await Manager.DeleteAsync(Source);
+        if (Configuration != null && Configuration.Initialized) await Configuration.DeleteAsync();
     }
 
     public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()

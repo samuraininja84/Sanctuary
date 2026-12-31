@@ -1,8 +1,8 @@
-using Sanctuary.Buffers;
-using Sanctuary.Core;
 using System;
-using System.Collections.Generic;
 using System.Text;
+using System.Collections.Generic;
+using Sanctuary.Core;
+using Sanctuary.Buffers;
 
 namespace Sanctuary
 {

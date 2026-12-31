@@ -18,17 +18,17 @@ namespace Sanctuary.Samples.Provider
         /// <summary>
         /// The absolute SaveProvider instance.
         /// </summary>
-        private static SaveManagerIdentifier absolute;
+        private static SaveManager absolute;
 
         /// <summary>
         /// The global SaveProvider instance.
         /// </summary>
-        private static SaveManagerIdentifier global;
+        private static SaveManager global;
 
         /// <summary>
         /// The scene SaveProvider instance.
         /// </summary>
-        private static SaveManagerIdentifier scene;
+        private static SaveManager scene;
         
         /// <summary>
         /// Gets the absolute save manager.
@@ -38,13 +38,13 @@ namespace Sanctuary.Samples.Provider
             get
             {
                 // Return existing absolute instance if available
-                if (absolute != null) return absolute.Manager;
+                if (absolute != null) return absolute;
 
                 // Create the absolute SaveManager here
                 ConfigureAs(SaveScope.Absolute, CreateUnitySingleSaveManager(SaveableTracking.DefaultPath));
 
                 // Return the newly created absolute instance
-                return absolute.Manager;
+                return absolute;
             }
         }
 
@@ -57,13 +57,13 @@ namespace Sanctuary.Samples.Provider
             get
             {
                 // Return existing global instance if available
-                if (global != null) return global.Manager;
+                if (global != null) return global;
 
                 // Create the global SaveManager here
                 ConfigureAs(SaveScope.Global, CreateUnitySingleSaveManager(SaveableTracking.DefaultPath));
 
                 // Return the newly created global instance
-                return global.Manager;
+                return global;
             }
         }
 
@@ -76,7 +76,7 @@ namespace Sanctuary.Samples.Provider
             get
             {
                 // Return existing scene instance if available
-                if (scene != null) return scene.Manager;
+                if (scene != null) return scene;
 
                 // Get the scene save path by combining the default save path with the "Scenes" folder
                 var scenePath = System.IO.Path.Combine(SaveableTracking.DefaultPath, "Scenes");
@@ -85,7 +85,7 @@ namespace Sanctuary.Samples.Provider
                 ConfigureAs(SaveScope.Scene, CreateUnitySingleSaveManager(scenePath));
 
                 // Return the newly created scene instance
-                return scene.Manager;
+                return scene;
             }
         }
 
@@ -111,16 +111,9 @@ namespace Sanctuary.Samples.Provider
             var existingManager = scope.ByUnderlyingScope();
 
             // If the existing manager is the same as the source, log a warning and return false
-            if (existingManager.Manager == manager)
+            if (existingManager == manager)
             {
                 Debug.LogWarning($"[Sanctuary]: SaveProvider.ConfigureAs: The provided SaveManager is already configured as {scope}.");
-                return false;
-            }
-
-            // If there is already a SaveManager for the specified scope, log a warning and return false
-            if (existingManager.Initialized)
-            {
-                Debug.LogWarning($"[Sanctuary]: SaveProvider.ConfigureAs: Another SaveManager is already configured as {scope}. Configuration aborted.");
                 return false;
             }
 
@@ -128,13 +121,13 @@ namespace Sanctuary.Samples.Provider
             switch (scope)
             {
                 case SaveScope.Absolute:
-                    absolute = SaveManagerIdentifier.Create(manager, SaveScope.Absolute.ByScopeName(), SaveManagerIdentifier.IdentifierType.Exact);
+                    absolute = manager;
                     return true;
                 case SaveScope.Global:
-                    global = SaveManagerIdentifier.Create(manager, SaveableTracking.DefaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix);
+                    global = manager;
                     return true;
                 case SaveScope.Scene:
-                    scene = SaveManagerIdentifier.Create(manager, SaveScope.Scene.ByScopeName(), SaveManagerIdentifier.IdentifierType.Contains);
+                    scene = manager;
                     return true;
                 default:
                     throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}");
@@ -154,7 +147,7 @@ namespace Sanctuary.Samples.Provider
             var existingManager = scope.ByUnderlyingScope();
 
             // If there is already a SaveManager for the specified scope, log a warning and return false
-            if (existingManager.Initialized)
+            if (existingManager != null)
             {
                 Debug.LogWarning($"[Sanctuary]: SaveProvider.ConfigureAs: Another SaveManager is already configured as {scope}. Configuration aborted.");
                 return false;
@@ -220,7 +213,7 @@ namespace Sanctuary.Samples.Provider
         /// <param name="scope">The save scope.</param>
         /// <returns>The save manager for the specified scope.</returns>
         /// <exception cref="System.ArgumentOutOfRangeException">scope is not a supported save scope.</exception>
-        public static SaveManagerIdentifier ByUnderlyingScope(this SaveScope scope) => scope switch
+        public static SaveManager ByUnderlyingScope(this SaveScope scope) => scope switch
         {
             // Get the SaveManager for the specified scope
             SaveScope.Absolute => absolute,
@@ -257,13 +250,13 @@ namespace Sanctuary.Samples.Provider
             switch (scope)
             {
                 case SaveScope.Absolute:
-                    SaveableTracking.Unregister(absolute);
+                    // SaveableTracking.Unregister(absolute);
                     break;
                 case SaveScope.Global:
-                    SaveableTracking.Unregister(global);
+                    // SaveableTracking.Unregister(global);
                     break;
                 case SaveScope.Scene:
-                    SaveableTracking.Unregister(scene);
+                    // SaveableTracking.Unregister(scene);
                     break;
                 default:
                     throw new System.ArgumentOutOfRangeException(nameof(scope), $"Unsupported Save Scope: {scope}");
@@ -281,8 +274,8 @@ namespace Sanctuary.Samples.Provider
             if (HasStore(scope)) Registry[scope] = source;
             else Registry.Add(scope, source);
 
-            // Register the shard store with the SaveableTracking system for tracking and management
-            SaveableTracking.Register(ByUnderlyingScope(scope), source);
+            //// Register the shard store with the SaveableTracking system for tracking and management
+            //SaveableTracking.Register(ByUnderlyingScope(scope), source);
         }
 
         /// <summary>
@@ -291,8 +284,8 @@ namespace Sanctuary.Samples.Provider
         /// <param name="scope">The save scope whose store is removed.</param>
         public static void Unregister(this SaveScope scope)
         {
-            // Remove the shard store from the SaveableTracking system for tracking and
-            SaveableTracking.Unregister(ByUnderlyingScope(scope));
+            //// Remove the shard store from the SaveableTracking system for tracking and
+            //SaveableTracking.Unregister(ByUnderlyingScope(scope));
 
             // Remove the shard store from the registry if it exists for the specified scope
             if (Registry.ContainsKey(scope)) Registry.Remove(scope);
@@ -525,14 +518,14 @@ namespace Sanctuary.Samples.Provider
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            // Reset absolute instance
-            if (absolute.Initialized) SaveableTracking.Unregister(absolute);
+            //// Reset absolute instance
+            //if (absolute.Initialized) SaveableTracking.Unregister(absolute);
 
-            // Reset global instance
-            if (global.Initialized) SaveableTracking.Unregister(global);
+            //// Reset global instance
+            //if (global.Initialized) SaveableTracking.Unregister(global);
 
-            // Reset scene instance
-            if (scene.Initialized) SaveableTracking.Unregister(scene);
+            //// Reset scene instance
+            //if (scene.Initialized) SaveableTracking.Unregister(scene);
 
             // Reset the registry
             Registry.Clear();

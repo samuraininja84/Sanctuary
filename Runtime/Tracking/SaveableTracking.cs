@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using Sanctuary.Configuration.Serialization;
 
 namespace Sanctuary.Tracking
 {
@@ -12,35 +13,50 @@ namespace Sanctuary.Tracking
         public static string DefaultPath => System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, DefaultFolder);
 
         // Registry to hold the mapping between SaveManager instances and their corresponding ShardStoreSource instances
-        public static readonly Dictionary<SaveManagerIdentifier, ShardStoreSource> registry = new();
+        public static readonly HashSet<ISerializerConfiguration> registry = new();
 
         // Events for registry changes
-        public static Action<SaveManagerIdentifier, ShardStoreSource> OnStoreRegistered = delegate { };
-        public static Action<SaveManagerIdentifier> OnStoreUnregistered = delegate { };
+        public static Action<ISerializerConfiguration> OnConfigRegistered = delegate { };
+        public static Action<ISerializerConfiguration> OnConfigUnregistered = delegate { };
         public static Action OnRegistryCleared = delegate { };
 
         // Events for save, load, and delete operations
         public static Action OnSaveCompleted = delegate { };
         public static Action OnLoadCompleted = delegate { };
         public static Action OnDeleteCompleted = delegate { };
-        
-        public static void Register(SaveManagerIdentifier identifier, ShardStoreSource source)
+
+        public static void Register(ISerializerConfiguration configuration)
         {
-            if (!registry.ContainsKey(identifier)) registry.Add(identifier, source);
-            OnStoreRegistered.Invoke(identifier, source);
+            // If the identifier is not already registered in the newRegistry, add it and invoke the OnConfigRegistered event
+            if (!registry.Contains(configuration))
+            {
+                registry.Add(configuration);
+                OnConfigRegistered.Invoke(configuration);
+            }
         }
 
-        public static void Unregister(SaveManagerIdentifier identifier)
+        public static void Unregister(ISerializerConfiguration configuration)
         {
-            if (registry.ContainsKey(identifier)) registry.Remove(identifier);
-            OnStoreUnregistered.Invoke(identifier);
+            // If the identifier is registered in the newRegistry, remove it and invoke the OnStoreUnregistered event
+            if (registry.Contains(configuration))
+            {
+                registry.Remove(configuration);
+                OnConfigUnregistered.Invoke(configuration);
+            }
         }
 
-        public static void ClearDeadReferences()
+        public static bool TryGetConfiguration(SaveIdentifier identifier, out ISerializerConfiguration configuration) => TryGetConfiguration(identifier.signature, identifier.identifierType, out configuration);
+
+        public static bool TryGetConfiguration(string signature, SaveIdentifier.IdentifierType identifierType, out ISerializerConfiguration configuration)
         {
-            static bool Dead(SaveManagerIdentifier id) => id.Sources == null || id.Sources.Count == 0;
-            var deadReferences = registry.Where(kvp => Dead(kvp.Key)).Select(kvp => kvp.Key).ToList();
-            foreach (var identifier in deadReferences) Unregister(identifier);
+            configuration = registry.FirstOrDefault(value => value.Identifier.signature == signature && value.Identifier.identifierType == identifierType);
+            return configuration != null;
+        }
+
+        public static bool TryGetConfiguration(string slotName, out ISerializerConfiguration configuration)
+        {
+            configuration = registry.FirstOrDefault(value => value.Identifier.Matches(slotName));
+            return configuration != null;
         }
 
         public static void ClearRegistry()
