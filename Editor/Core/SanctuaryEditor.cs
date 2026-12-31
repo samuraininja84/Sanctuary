@@ -1966,6 +1966,7 @@ namespace Sanctuary.Editor.Core
 
         private static float DrawProperty(SerializedProperty property, float y, float width, float padding, float spacing)
         {
+            if (property == null) return y;
             var height = EditorGUI.GetPropertyHeight(property, true);
             EditorGUI.PropertyField(new Rect(padding, y, width, height), property, true);
             return y + height + spacing;

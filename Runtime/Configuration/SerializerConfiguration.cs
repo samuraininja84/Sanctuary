@@ -80,6 +80,7 @@ namespace Sanctuary.Configuration.Serialization
 
         public bool Validate()
         {
+            Debug.Log("Sources: " + (sources != null ? sources.Count.ToString() : "null"));
             if (string.IsNullOrWhiteSpace(currentSlotName)) throw new InvalidOperationException("Current slot name cannot be null or whitespace.");
             if (layout == null) throw new InvalidOperationException("Layout descriptor cannot be null.");
             if (storage == null) throw new InvalidOperationException("Storage descriptor cannot be null.");

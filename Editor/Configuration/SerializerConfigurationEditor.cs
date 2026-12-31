@@ -1,9 +1,11 @@
-﻿using Sanctuary.Configuration.Serialization;
-using Sanctuary.Core;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
+using Sanctuary.Core;
+using Sanctuary.Tracking;
+using Sanctuary.Configuration.Serialization;
 
 namespace Sanctuary.Editor.Configuration.Serialization
 {
@@ -174,7 +176,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
             EditorGUILayout.LabelField("Tracked Sources", EditorStyles.boldLabel);
 
             // If the sources list is null, create it to ensure it can be displayed in the inspector
-            if (sourcesList == null) CreateSourcesList();
+            if (TryResizeSourcesList()) CreateSourcesList();
 
             // Display the sources list in the inspector
             sourcesList.DoLayoutList();
@@ -206,16 +208,43 @@ namespace Sanctuary.Editor.Configuration.Serialization
             if (GUILayout.Button("Unregister")) config.Unregister();
         }
 
+        private bool TryResizeSourcesList()
+        {
+            // If the sources list is null, return true to indicate that resizing is needed
+            if (sourcesList == null) return true;
+
+            // If the configuration's sources list is null or its count does not match the sources list count, return true to indicate that resizing is needed
+            if (config.Sources != null && sourcesList.count != config.Sources.Count) return true;
+
+            // Return false to indicate that the sources list does not need to be resized
+            return false;
+        }
+
         private void CreateSourcesList()
         {
+            // Update the sources list with the current sources from the configuration to ensure it reflects the latest state
+            var sources = config.Sources != null ? new List<ISaveableBehaviour>(config.Sources) : new List<ISaveableBehaviour>();
+
             // Create a reorderable list for the sources field in the inspector
-            sourcesList = new ReorderableList(serializedObject, _sourcesProperty, draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            sourcesList = new ReorderableList(sources, typeof(ISaveableBehaviour), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Sources"),
+                elementHeightCallback = index => EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing,
                 drawElementCallback = (rect, index, isActive, isFocused) =>
                 {
-                    SerializedProperty element = _sourcesProperty.GetArrayElementAtIndex(index);
-                    EditorGUI.PropertyField(rect, element);
+                    // Get the serialized property for the current source element in the list
+                    if (sources[index] is UnityEngine.Object element)
+                    {
+                        // Draw the source element in the inspector as a disabled object field to prevent editing
+                        EditorGUI.BeginDisabledGroup(true);
+                        EditorGUI.ObjectField(rect, element, typeof(UnityEngine.Object), true);
+                        EditorGUI.EndDisabledGroup();
+                    }
+                    else
+                    {
+                        // If the source element is not a UnityEngine.Object, display a label indicating that it is not a valid source
+                        EditorGUI.LabelField(rect, sources[index].ToString() + " (Not a valid source)");
+                    }
                 }
             };
         }
