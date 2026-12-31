@@ -221,6 +221,20 @@ namespace Sanctuary.Editor.Configuration.Serialization
                 EditorGUILayout.Space(-10);
             }
 
+            // Draw a button to clear the sources list and display the result in the console
+            if (GUILayout.Button("Clear Sources"))
+            {
+                try
+                {
+                    config.ClearSources();
+                    Debug.Log("Sources cleared successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Failed to clear sources: {ex.Message}");
+                }
+            }
+
             // Draw a button to clear missing sources from the configuration's sources list and display the result in the console
             if (GUILayout.Button("Clear Missing Sources"))
             {
