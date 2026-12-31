@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using Sanctuary.Tracking;
 using IDataShard = Sanctuary.Core.IDataShard;
 using SerializableGuid = Sanctuary.Core.SerializableGuid;
+using System.Linq;
+
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
@@ -146,7 +148,7 @@ namespace Sanctuary.Configuration.Serialization
         public static bool ContainsAny(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
         {
             if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
-            if (sources == null || sources.Empty()) return false;
+            if (sources == null || !sources.Any()) return false;
             foreach (var source in sources) if (configuration.Sources.Contains(source)) return true;
             return false;
         }
@@ -154,7 +156,7 @@ namespace Sanctuary.Configuration.Serialization
         public static bool ContainsAll(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
         {
             if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
-            if (sources == null || sources.Empty()) return false;
+            if (sources == null || !sources.Any()) return false;
             foreach (var source in sources) if (!configuration.Sources.Contains(source)) return false;
             return true;
         }

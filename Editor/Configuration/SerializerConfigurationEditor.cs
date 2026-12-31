@@ -17,6 +17,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
 
         // The SerializedObject and SerializedProperty instances are used to manage the serialized state of the configuration fields in the editor window.
         [NonSerialized] private SerializedProperty script;
+        [NonSerialized] private SerializedProperty _identifierProperty;
         [NonSerialized] private SerializedProperty _nameProperty;
         [NonSerialized] private SerializedProperty _storageProperty;
         [NonSerialized] private SerializedProperty _layoutProperty;
@@ -40,6 +41,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
             script = serializedObject.FindProperty("m_Script");
 
             // Find the serialized properties for the configuration fields
+            _identifierProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.identifier));
             _nameProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.currentSlotName));
             _storageProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.storage));
             _layoutProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.layout));
@@ -114,6 +116,7 @@ namespace Sanctuary.Editor.Configuration.Serialization
         {
             // Display the configuration fields in the inspector
             EditorGUILayout.LabelField("Save Manager Settings", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(_identifierProperty);
             EditorGUILayout.PropertyField(_nameProperty);
             EditorGUILayout.PropertyField(_layoutProperty);
             EditorGUILayout.PropertyField(_storageProperty);

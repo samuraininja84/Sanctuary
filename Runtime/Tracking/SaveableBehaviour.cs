@@ -1,5 +1,5 @@
 ﻿using UnityEngine;
-
+using Sanctuary.Configuration.Serialization;
 #if PERSISTENCE_HAS_INIT_ARGS
 using Sisus.Init;
 #endif
@@ -9,14 +9,9 @@ namespace Sanctuary.Tracking
     public abstract class SaveableBehaviour : MonoBehaviour, ISaveableBehaviour
     {
         /// <summary>
-        /// Gets or sets the identifier associated with this save manager.
+        /// Gets or sets the configuration associated with this save manager.
         /// </summary>
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-
-        /// <summary>
-        /// Gets or sets the shard store source.
-        /// </summary>
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
 
         /// <summary>
         /// This method is called when the script is loaded or a value is changed in the inspector (Called in the editor only).
@@ -46,7 +41,7 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Unregisters the implementation from the runtime.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         
         /// <summary>
         /// Called before the data is saved to the memory.
@@ -62,8 +57,7 @@ namespace Sanctuary.Tracking
 #if PERSISTENCE_HAS_INIT_ARGS
     public abstract class SaveableBehaviour<T1Argument> : MonoBehaviour<T1Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
 
         protected virtual void OnValidate()
         {
@@ -83,9 +77,9 @@ namespace Sanctuary.Tracking
         public abstract void Register();
 
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
 
         /// <summary>
         /// Called before the data is saved to the memory.
@@ -100,8 +94,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument> : MonoBehaviour<T1Argument, T2Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -116,9 +109,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -131,8 +124,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -147,9 +139,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -162,8 +154,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -178,9 +169,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -193,8 +184,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -209,9 +199,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -224,8 +214,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -240,9 +229,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -255,8 +244,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -271,9 +259,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -286,8 +274,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -302,9 +289,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -317,8 +304,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -333,9 +319,9 @@ namespace Sanctuary.Tracking
         protected override void OnReset() => Register();
         public abstract void Register();
         /// <summary>
-        /// Unregisters the saveable tracked by this identifier.
+        /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -348,8 +334,7 @@ namespace Sanctuary.Tracking
 
     public abstract class SaveableBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument> : MonoBehaviour<T1Argument, T2Argument, T3Argument, T4Argument, T5Argument, T6Argument, T7Argument, T8Argument, T9Argument, T10Argument>, ISaveableBehaviour
     {
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
         protected virtual void OnValidate()
         {
             if (SaveableBehaviourSettings.AllowOnValidateSetUp) Register();
@@ -366,7 +351,7 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Unregisters the saveable tracked by this identifier.
         /// </summary>
-        public virtual void Unregister() => SaveableTracking.Unregister(Identifier);
+        public virtual void Unregister() => Configuration.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>

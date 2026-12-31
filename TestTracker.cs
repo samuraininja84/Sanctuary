@@ -18,62 +18,30 @@ public class TestTracker : SaveableBehaviour
     [Range(1, 100)]
     public int iterations = 50;
 
-    [Header("Tracked Objects")]
-    public List<GameObject> sourceObjects = new();
-
     [Header("Current Save State")]
     public List<PlayerShard> currentShards = new();
     private readonly ShardStore store = new();
 
-    public override SaveManagerIdentifier Identifier { get; set; }
-    public override ShardStoreSource Source { get; set; }
-    private SaveManager Manager => Identifier.Manager;
+    public override ISerializerConfiguration Configuration => configuration;
+    private SaveManager Manager => Configuration.Manager;
 
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
     public override void Register()
     {
-        // Create a list of tracked objects from the source objects and add this TestTracker instance to the list
-        var trackedObjects = new List<UnityEngine.Object>(sourceObjects) { this };
-
-        // Get the default path and slot identifier for saving
-        var defaultPath = SaveableTracking.DefaultPath;
-        var defaultSlotIdentifier = SaveableTracking.DefaultSlotIdentifier;
-
-        // Create a save manager for the default path
-        if (!Identifier.Initialized) Identifier = SaveManagerIdentifier.Create(CreateUnitySaveManager(defaultPath), defaultSlotIdentifier, SaveManagerIdentifier.IdentifierType.Prefix, trackedObjects);
-        else Identifier.ReplaceSources(trackedObjects);
-
-        // Unregister the current manager and store source from the SaveableTracking registry
-        SaveableTracking.Unregister(Identifier);
-
-        // Create a store source for the test slot
-        Source = ShardStoreSource.Create(defaultSlotIdentifier + "-" + slotIndex, store.Replace(currentShards), PlaytimeMetadata.New.ToBytes());
-
-        // Update the registry with the new store source for the manager
-        SaveableTracking.Register(Identifier, Source);
-
         // If a SerializerConfiguration is assigned, add this TestTracker instance as a source to the configuration
         if (configuration != null)
         {
-            configuration.SetSlotName(defaultSlotIdentifier + "-" + slotIndex);
+            configuration.SetSlotName(SaveableTracking.DefaultSlotIdentifier + "-" + slotIndex);
             configuration.AddSource(this);
-            configuration.Register();
         }
     }
 
     [Sirenix.OdinInspector.Button("Unregister")]
     public override void Unregister()
     {
-        // Unregister the current manager and store source from the SaveableTracking registry
-        SaveableTracking.Unregister(Identifier);
-
         // If a SerializerConfiguration is assigned, remove this TestTracker instance as a source from the configuration
-        if (configuration != null)
-        {
-            configuration.RemoveSource(this);
-            configuration.Unregister();
-        }
+        Configuration?.RemoveSource(this);
     }
 
     public override void OnBeforeSave(SaveManager manager)

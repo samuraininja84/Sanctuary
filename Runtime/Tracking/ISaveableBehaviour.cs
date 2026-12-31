@@ -1,16 +1,13 @@
-﻿namespace Sanctuary.Tracking
+﻿using Sanctuary.Configuration.Serialization;
+
+namespace Sanctuary.Tracking
 {
     public interface ISaveableBehaviour
     {
         /// <summary>
-        /// Gets or sets the identifier associated with this save manager.
+        /// Gets or sets the configuration associated with this save manager.
         /// </summary>
-        public abstract SaveManagerIdentifier Identifier { get; set; }
-
-        /// <summary>
-        /// Gets or sets the shard store source.
-        /// </summary>
-        public abstract ShardStoreSource Source { get; set; }
+        public abstract ISerializerConfiguration Configuration { get; }
 
         /// <summary>
         /// Registers the save handler.

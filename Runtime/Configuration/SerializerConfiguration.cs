@@ -11,8 +11,9 @@ using Sanctuary.Configuration.Storage;
 namespace Sanctuary.Configuration.Serialization
 {
     [CreateAssetMenu(fileName = "New SerializerConfiguration", menuName = "Sanctuary/New Serializer Configuration")]
-    public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration, IDisposable
+    public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration, IDisposable, IEquatable<SerializerConfiguration>
     {
+        public SaveIdentifier identifier;
         public string currentSlotName = "default";
         [SerializeReference, SubclassPicker] internal ISaveLayoutDescriptor layout;
         [SerializeReference, SubclassPicker] internal IStorageDescriptor storage;
@@ -73,10 +74,10 @@ namespace Sanctuary.Configuration.Serialization
         public void SetKeepPreviousAs(string previousName) => this.previousName = previousName;
 
         /// <inheritdoc />
-        public void Register() { }
+        public void Register() => SaveableTracking.Register(this);
 
         /// <inheritdoc />
-        public void Unregister() { }
+        public void Unregister() => SaveableTracking.Unregister(this);
 
         public bool Validate()
         {
@@ -163,5 +164,7 @@ namespace Sanctuary.Configuration.Serialization
             // Unregister the current configuration from the SaveManager
             Unregister();
         }
+
+        public bool Equals(SerializerConfiguration other) => other.identifier.Equals(identifier);
     }
 }

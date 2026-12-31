@@ -41,7 +41,7 @@ namespace Sanctuary.Editor.Core
     {
         private const string MenuPath = "Window/Sanctuary/";
 
-        private Dictionary<SaveManagerIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
+        private Dictionary<SaveIdentifier, ShardStoreSource> Registry => SaveableTracking.registry;
 
         #region Save Management Variables
 
@@ -1323,7 +1323,7 @@ namespace Sanctuary.Editor.Core
             bool Filtered(string name) => !string.IsNullOrEmpty(searchString) && !name.ToLower().Contains(searchString.ToLower());
 
             // Create a ReorderableList for the identifiers property
-            trackerList = new ReorderableList(identifiers, typeof(SaveManagerIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            trackerList = new ReorderableList(identifiers, typeof(SaveIdentifier), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 // Define how the header of the list should be drawn
                 drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
