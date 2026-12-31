@@ -1,11 +1,11 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Collections.Generic;
+using Sanctuary.Core;
 using Sanctuary.Tracking;
 using IDataShard = Sanctuary.Core.IDataShard;
 using SerializableGuid = Sanctuary.Core.SerializableGuid;
-using System.Linq;
-
 #if PERSISTENCE_HAS_UNITASK
 using TaskType = Cysharp.Threading.Tasks.UniTask;
 using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
@@ -26,43 +26,112 @@ namespace Sanctuary.Configuration.Serialization
 
         public static async TaskType SaveAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
-            await configuration.Manager.SaveAsync(configuration.Name, configuration.Store, configuration.Options, token);
-            SaveableTracking.OnSaveCompleted.Invoke();
+            // Validate the ISerializerConfiguration before attempting to save
+            if (configuration.TryValidate(out var manager, out var name, out var store))
+            {
+                // Save the current state of the store source using the save manager with the specified slot name and options
+                await manager.SaveAsync(name, store, configuration.Options, token);
+
+                // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
+                SaveableTracking.OnSaveCompleted.Invoke();
+            }
         }
 
         public static async TaskType SaveAsync(this ISerializerConfiguration configuration, SaveOptions options, CancellationToken token = default)
         {
-            await configuration.Manager.SaveAsync(configuration.Name, configuration.Store, options, token);
-            SaveableTracking.OnSaveCompleted.Invoke();
+            // Validate the ISerializerConfiguration before attempting to save
+            if (configuration.TryValidate(out var manager, out var name, out var store))
+            {
+                // Save the current state of the store source using the save manager with the specified slot name and options
+                await manager.SaveAsync(name, store, options, token);
+
+                // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
+                SaveableTracking.OnSaveCompleted.Invoke();
+            }
         }
 
         public static async TaskType LoadAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
-            await configuration.Manager.LoadAsync(configuration.Name, token);
-            SaveableTracking.OnLoadCompleted.Invoke();
+            // Validate the ISerializerConfiguration before attempting to load
+            if (configuration.TryValidate(out var manager, out var name))
+            {
+                // Load the current state of the store source using the save manager with the specified slot name
+                await manager.LoadAsync(name, token);
+
+                // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
+                SaveableTracking.OnLoadCompleted.Invoke();
+            }
         }
 
         public static async ShardStoreTask LoadAsShardStoreAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
-            var shardStore = (await configuration.Manager.LoadAsync(configuration.Name, token)).AsShardStore();
-            SaveableTracking.OnLoadCompleted.Invoke();
-            return shardStore;
+            // Validate the ISerializerConfiguration before attempting to load
+            if (configuration.TryValidate(out var manager, out var name))
+            {
+                // Load the current state of the store source using the save manager with the specified slot name and return it as a ShardStore
+                var shardStore = (await manager.LoadAsync(name, token)).AsShardStore();
+
+                // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
+                SaveableTracking.OnLoadCompleted.Invoke();
+
+                // Return the loaded ShardStore to the caller
+                return shardStore;
+            }
+
+            // If validation fails, return an empty ShardStore to indicate that the load operation could not be completed
+            return new ShardStore();
         }
 
         public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, string version = null, CancellationToken token = default)
         {
-            var metadata = await configuration.Manager.ReadMetadataAsync(configuration.Name, version, configuration.VerifyWrites, token);
-            SaveableTracking.OnLoadCompleted.Invoke();
-            return metadata;
+            // Validate the ISerializerConfiguration before attempting to read metadata
+            if (configuration.TryValidate(out var manager, out var name)) return await manager.ReadMetadataAsync(name, version, configuration.VerifyWrites, token);
+
+            // If validation fails, return default SlotMetadata to indicate that the read operation could not be completed
+            return default;
         }
 
         public static async TaskType DeleteAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
         {
-            await configuration.Manager.DeleteAsync(configuration.Name, token);
-            SaveableTracking.OnDeleteCompleted.Invoke();
+            // Validate the ISerializerConfiguration before attempting to delete
+            if (configuration.TryValidate(out var manager, out var name))
+            {
+                // Delete the save slot using the save manager with the specified slot name
+                await manager.DeleteAsync(name, token);
+
+                // Invoke the OnDeleteCompleted event to notify subscribers that a delete operation has completed
+                SaveableTracking.OnDeleteCompleted.Invoke();
+            }
         }
 
         public static async BoolTask ExistsAsync(this ISerializerConfiguration configuration, CancellationToken token = default) => await configuration.Manager.ExistsAsync(configuration.Name, token);
+
+        private static bool TryValidate(this ISerializerConfiguration configuration, out SaveManager manager, out string name)
+        {
+            // If the configuration is null, throw an exception to indicate that a null configuration cannot be validated
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration), "Cannot validate a null ISerializerConfiguration.");
+
+            // Validate that the ISerializerConfiguration has a valid SaveManager and ShardStore instance
+            manager = configuration.Manager ?? throw new InvalidOperationException("Cannot validate a ISerializerConfiguration with a null SaveManager. Ensure that the ISerializerConfiguration has a valid SaveManager instance.");
+            name = configuration.Name ?? throw new InvalidOperationException("Cannot validate a ISerializerConfiguration with a null or empty slot name. Ensure that the ISerializerConfiguration has a valid slot name.");
+
+            // If both the SaveManager and ShardStore are valid, return true
+            return true;
+        }
+
+        private static bool TryValidate(this ISerializerConfiguration configuration, out SaveManager manager, out string name, out ShardStore store)
+        {
+            // If the configuration is null, throw an exception to indicate that a null configuration cannot be validated
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration), "Cannot validate a null ISerializerConfiguration.");
+
+            // Validate that the ISerializerConfiguration has a valid SaveManager and ShardStore instance
+            manager = configuration.Manager ?? throw new InvalidOperationException("Cannot validate a ISerializerConfiguration with a null SaveManager. Ensure that the ISerializerConfiguration has a valid SaveManager instance.");
+            name = configuration.Name ?? throw new InvalidOperationException("Cannot validate a ISerializerConfiguration with a null or empty slot name. Ensure that the ISerializerConfiguration has a valid slot name.");
+            store = configuration.Store ?? throw new InvalidOperationException("Cannot validate a ISerializerConfiguration with a null ShardStore. Ensure that the ISerializerConfiguration has a valid ShardStore instance.");
+
+            // If both the SaveManager and ShardStore are valid, return true
+            return true;
+        }
 
         #endregion
 

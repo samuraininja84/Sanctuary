@@ -127,7 +127,10 @@ namespace Sanctuary.Editor.Configuration.Serialization
         private void DrawConfigurationFields()
         {
             // Display the configuration fields in the inspector
+            var storedColor = GUI.color;
+            GUI.color = config.Initialized ? Color.green : Color.red;
             EditorGUILayout.LabelField("Save Manager Settings", EditorStyles.boldLabel);
+            GUI.color = storedColor;
             EditorGUILayout.PropertyField(_nameProperty);
             EditorGUILayout.PropertyField(_layoutProperty);
             EditorGUILayout.PropertyField(_storageProperty);
@@ -226,6 +229,20 @@ namespace Sanctuary.Editor.Configuration.Serialization
                 catch (Exception ex)
                 {
                     Debug.LogError($"SerializerConfiguration initialization failed: {ex.Message}");
+                }
+            }
+
+            // Draw a button to dispose the configuration and display the result in the console
+            if (GUILayout.Button("Dispose"))
+            {
+                try
+                {
+                    config.Dispose();
+                    Debug.Log("SerializerConfiguration disposed successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"SerializerConfiguration disposal failed: {ex.Message}");
                 }
             }
 
