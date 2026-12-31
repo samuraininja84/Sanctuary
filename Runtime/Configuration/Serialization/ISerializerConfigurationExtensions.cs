@@ -30,7 +30,7 @@ namespace Sanctuary.Configuration.Serialization
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
                 // Save the current state of the store source using the save manager with the specified slot name and options
-                await manager.SaveAsync(name, store, configuration.Options, token);
+                await manager.SaveAsync(name, store, token);
 
                 // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
                 SaveableTracking.OnSaveCompleted.Invoke();

@@ -28,7 +28,7 @@ namespace Sanctuary.Configuration.Serialization
 
         private ISaveLayout activeLayout;
         private SaveManager activeManager;
-        private ShardStore activeStore;
+        private ShardStore activeStore = new();
 
         public SaveIdentifier Identifier => SaveIdentifier.Create(signature, identifierType);
         public string Name => currentSlotName;
@@ -42,35 +42,15 @@ namespace Sanctuary.Configuration.Serialization
                 return activeManager;
             }
         }
-        public ShardStore Store
-        {
-            get
-            {
-                activeStore ??= new ShardStore();
-                return activeStore;
-            }
-        }
+        public ShardStore Store => activeStore ??= new ShardStore();
         public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
         public HashSet<ISaveableBehaviour> Sources => sources;
         public bool Initialized => activeManager != null && activeStore != null;
-
-        public SerializerConfiguration() : this("default", null, null, Array.Empty<byte>(), null) { }
-
-        public SerializerConfiguration(string name, SaveManager manager, ShardStore store, byte[] metadata, string previousName)
-        {
-            currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
-            activeManager = manager;
-            activeStore = store ?? new ShardStore();
-            this.metadata = metadata;
-            this.previousName = previousName;
-            sources = new();
-        }
 
         public void Initialize()
         {
             if (Initialized) return;
             activeManager ??= Create();
-            activeStore ??= new ShardStore();
         }
 
         /// <inheritdoc />
@@ -206,7 +186,7 @@ namespace Sanctuary.Configuration.Serialization
 
             // Dispose of the active store if it exists
             activeStore?.Dispose();
-            activeStore = null;
+            activeStore = new();
 
             // Clear the sources set
             sources.Clear();
