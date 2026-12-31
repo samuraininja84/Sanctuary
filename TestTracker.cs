@@ -20,7 +20,6 @@ public class TestTracker : SaveableBehaviour
 
     [Header("Current Save State")]
     public List<PlayerShard> currentShards = new();
-    private readonly ShardStore store = new();
 
     public override ISerializerConfiguration Configuration => configuration;
     private SaveManager Manager => configuration.Manager;

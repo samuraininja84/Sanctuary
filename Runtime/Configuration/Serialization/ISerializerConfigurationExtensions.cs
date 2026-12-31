@@ -30,7 +30,7 @@ namespace Sanctuary.Configuration.Serialization
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
                 // Save the current state of the store source using the save manager with the specified slot name and options
-                await manager.SaveAsync(name, store, token);
+                await manager.SaveAsync(name, store, configuration.Options, token);
 
                 // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
                 SaveableTracking.OnSaveCompleted.Invoke();
@@ -82,7 +82,16 @@ namespace Sanctuary.Configuration.Serialization
             return new ShardStore();
         }
 
-        public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, string version = null, CancellationToken token = default)
+        public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, CancellationToken token = default)
+        {
+            // Validate the ISerializerConfiguration before attempting to read metadata
+            if (configuration.TryValidate(out var manager, out var name)) return await manager.ReadMetadataAsync(name, configuration.Version, configuration.VerifyWrites, token);
+
+            // If validation fails, return default SlotMetadata to indicate that the read operation could not be completed
+            return default;
+        }
+
+        public static async MetadataTask ReadMetadataAsync(this ISerializerConfiguration configuration, string version, CancellationToken token = default)
         {
             // Validate the ISerializerConfiguration before attempting to read metadata
             if (configuration.TryValidate(out var manager, out var name)) return await manager.ReadMetadataAsync(name, version, configuration.VerifyWrites, token);

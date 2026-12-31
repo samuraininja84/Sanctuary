@@ -78,7 +78,7 @@ namespace Sanctuary.Tracking
         {
             _name = name;
             _store = store ?? new ShardStore();
-            _options = SaveOptions.Default.WithKeepPreviousAs(previousName);
+            _options = SaveOptions.Create(keepPreviousAs: previousName);
         }
 
         #endregion
@@ -229,28 +229,6 @@ namespace Sanctuary.Tracking
         public bool TryGet(SerializableGuid guid, out IDataShard shard) => _store.TryGet(guid, out shard);
 
         public bool TryGet<T>(SerializableGuid guid, out T shard) where T : class, IDataShard => _store.TryGet(guid, out shard);
-
-        #endregion
-
-        #region Metadata Management
-
-        public ShardStoreSource WithMetadata(ReadOnlyMemory<byte> metadata)
-        {
-            // Create a new SaveOptions instance with the provided metadata
-            var newOptions = _options.WithMetadata(metadata);
-
-            // Return a new ShardStoreSource instance with the updated SaveOptions
-            return new ShardStoreSource(_name, _store, newOptions);
-        }
-
-        public ShardStoreSource WithKeepPreviousAs(string previousName)
-        {
-            // Create a new SaveOptions instance with the provided previous name
-            var newOptions = _options.WithKeepPreviousAs(previousName);
-
-            // Return a new ShardStoreSource instance with the updated SaveOptions
-            return new ShardStoreSource(_name, _store, newOptions);
-        }
 
         #endregion
 

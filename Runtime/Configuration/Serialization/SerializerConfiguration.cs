@@ -32,7 +32,7 @@ namespace Sanctuary.Configuration.Serialization
 
         public SaveIdentifier Identifier => SaveIdentifier.Create(signature, identifierType);
         public string Name => currentSlotName;
-        public string Version => version;
+        public string Version => !string.IsNullOrEmpty(version) ? version : null;
         public bool VerifyWrites => verifyWrites;
         public SaveManager Manager
         {
@@ -43,7 +43,7 @@ namespace Sanctuary.Configuration.Serialization
             }
         }
         public ShardStore Store => activeStore ??= new ShardStore();
-        public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
+        public SaveOptions Options => SaveOptions.Create(metadata, previousName);
         public HashSet<ISaveableBehaviour> Sources => sources;
         public bool Initialized => activeManager != null && activeStore != null;
 
