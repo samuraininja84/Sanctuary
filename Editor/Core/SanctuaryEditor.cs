@@ -1503,28 +1503,28 @@ namespace Sanctuary.Editor.Core
 
         private static void RefreshTrackedBehaviours()
         {
-            //// Create a list to hold all saveable behaviours found in the loaded scenes
-            //var saveables = new List<ISaveableBehaviour>();
+            // Create a list to hold all saveable behaviours found in the loaded scenes
+            var saveables = new List<ISaveableBehaviour>();
 
-            //// Iterate through all loaded scenes to find and register saveable behaviours
-            //for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
-            //{
-            //    // Get all root objects in the current scene
-            //    var rootObjs = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects();
+            // Iterate through all loaded scenes to find and register saveable behaviours
+            for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            {
+                // Get all root objects in the current scene
+                var rootObjs = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects();
 
-            //    // Collect all saveable behaviours from the root objects in the scene, including inactive ones
-            //    foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(false));
+                // Collect all saveable behaviours from the root objects in the scene, including inactive ones
+                foreach (var root in rootObjs) saveables.AddRange(root.GetComponentsInChildren<ISaveableBehaviour>(false));
 
-            //    // Register each saveable behaviour with the Sanctuary system
-            //    foreach (var saveable in saveables.ToArray()) saveable.Register();
-            //}
+                // Register each saveable behaviour with the Sanctuary system
+                foreach (var saveable in saveables.ToArray()) saveable.Register();
+            }
 
-            // Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
-            var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
+            //// Collect and register all MonoBehaviour classes by the type ISaveableBehaviour
+            //var (inactiveObjects, sortMode) = (FindObjectsInactive.Include, FindObjectsSortMode.None);
+            //var saveables = FindObjectsByType<MonoBehaviour>(inactiveObjects, sortMode).OfType<ISaveableBehaviour>();
 
-            // Register each saveable behaviour with the Sanctuary system
-            foreach (var saveable in saveables.ToArray()) saveable.Register();
+            //// Register each saveable behaviour with the Sanctuary system
+            //foreach (var saveable in saveables.ToArray()) saveable.Register();
 
             // Remove all missing sources from the Sanctuary system to ensure that only valid sources are tracked
             SaveableTracking.RemoveAllMissingSources();

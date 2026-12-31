@@ -238,6 +238,8 @@ namespace Sanctuary.Configuration.Serialization
 
         public static ISerializerConfiguration RemoveSource(this ISerializerConfiguration configuration, ISaveableBehaviour source)
         {
+            UnityEngine.Debug.Log($"Removing source: {source?.GetType().Name ?? "null"} from configuration: {configuration?.GetType().Name ?? "null"}");
+
             // If the source list is null, throw an exception to indicate that sources cannot be removed from this ISerializerConfiguration
             if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove a source from a ISerializerConfiguration that was created without a source list.");
 

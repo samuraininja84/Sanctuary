@@ -59,6 +59,12 @@ namespace Sanctuary.Tracking
             return configuration != null;
         }
 
+        public static void RemoveFromAll(this ISaveableBehaviour behaviour)
+        {
+            // Iterate through all registered configurations and remove the specified behaviour from each configuration
+            foreach (var configuration in registry) configuration.RemoveSource(behaviour);
+        }
+
         public static void RemoveAllMissingSources()
         {
             // Remove any configurations from the registry that are null or have been destroyed, and invoke the OnConfigUnregistered event for each removed configuration
