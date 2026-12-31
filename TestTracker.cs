@@ -27,27 +27,22 @@ public class TestTracker : SaveableBehaviour
 
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
-    public override void Register()
-    {
-        // If a SerializerConfiguration is assigned, add this TestTracker instance as a source to the configuration
-        if (configuration != null)
-        {
-            configuration.SetSlotName(SaveableTracking.DefaultSlotIdentifier + "-" + slotIndex);
-            configuration.AddSource(this);
-        }
-    }
+    public override void Register() => Configuration?.AddSource(this);
 
     [Sirenix.OdinInspector.Button("Unregister")]
-    public override void Unregister()
-    {
-        // If a SerializerConfiguration is assigned, remove this TestTracker instance as a source from the configuration
-        Configuration?.RemoveSource(this);
-    }
+    public override void Unregister() => Configuration?.RemoveSource(this);
 
     public override void OnBeforeSave(SaveManager manager)
     {
         // Remove the current shards from the configuration before saving to ensure that the latest data is saved
-        if (configuration != null && currentShards != null && currentShards.Count > 0) configuration.RemoveShards(currentShards);
+        if (configuration != null) 
+        {
+            // Set the slot name for the configuration based on the default slot identifier and the specified slot index to ensure that the save data is organized correctly
+            configuration.SetSlotName(SaveableTracking.DefaultSlotIdentifier + "-" + slotIndex);
+
+            // Remove the current shards from the configuration before saving to ensure that the latest data is saved
+            if (currentShards != null && currentShards.Count > 0) configuration.RemoveShards(currentShards);
+        }
 
         // Create a test shard with some sample data
         currentShards = new List<PlayerShard>();
@@ -75,7 +70,7 @@ public class TestTracker : SaveableBehaviour
         if (manager == null) return;
 
         // Update the current shards list with the latest data from the store source after loading
-        var store = await manager.LoadAsShardStoreAsync(Source);
+        var store = await Configuration.LoadAsShardStoreAsync();
 
         // Clear the current shards list and populate it with the loaded shards from the store
         currentShards.Clear();
@@ -102,7 +97,7 @@ public class TestTracker : SaveableBehaviour
         Register();
 
         // Save the current state of the store source using the save manager
-        if (Manager != null) await Manager.SaveAsync(Source);
+        if (Manager != null) await Configuration.SaveAsync();
     }
 
     [Sirenix.OdinInspector.Button("Load")]
@@ -111,7 +106,7 @@ public class TestTracker : SaveableBehaviour
     [Sirenix.OdinInspector.Button("Delete")]
     private async void Delete()
     {
-        if (Manager != null) await Manager.DeleteAsync(Source);
+        if (Manager != null) await Configuration.DeleteAsync();
     }
 
     public SaveManager CreateUnitySaveManager(string path) => new SaveManagerBuilder()

@@ -14,16 +14,6 @@ namespace Sanctuary.Configuration.Serialization
         public SaveOptions Options { get; }
         public HashSet<ISaveableBehaviour> Sources { get; }
 
-        public void SetSlotName(string name);
-
-        public void SetVersion(string version);
-
-        public void SetVerifyWrites(bool verifyWrites);
-
-        public void SetMetadata(byte[] metadata);
-
-        public void SetKeepPreviousAs(string previousName);
-
         /// <summary>
         /// Registers the current configuration with the SaveManager, allowing it to track associated sources and manage resources.
         /// </summary>
@@ -35,10 +25,26 @@ namespace Sanctuary.Configuration.Serialization
         public void Unregister();
 
         /// <summary>
+        /// Determines whether the object is valid.
+        /// </summary>
+        /// <returns>true if the object is valid; otherwise, false.</returns>
+        public bool Validate();
+
+        /// <summary>
         /// Creates a new SaveManager instance based on the current configuration.
         /// </summary>
         /// <returns>A new SaveManager instance.</returns>
         public SaveManager Create();
+
+        public ISerializerConfiguration SetSlotName(string name);
+
+        public ISerializerConfiguration SetVersion(string version);
+
+        public ISerializerConfiguration SetVerifyWrites(bool verifyWrites);
+
+        public ISerializerConfiguration SetMetadata(byte[] metadata);
+
+        public ISerializerConfiguration SetKeepPreviousAs(string previousName);
 
         /// <summary>
         /// Releases resources used by the object.

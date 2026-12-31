@@ -63,16 +63,6 @@ namespace Sanctuary.Configuration.Serialization
             sources = new();
         }
 
-        public void SetSlotName(string name) => currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
-
-        public void SetVersion(string version) => this.version = version;
-
-        public void SetVerifyWrites(bool verifyWrites) => this.verifyWrites = verifyWrites;
-
-        public void SetMetadata(byte[] metadata) => this.metadata = metadata;
-
-        public void SetKeepPreviousAs(string previousName) => this.previousName = previousName;
-
         /// <inheritdoc />
         public void Register() => SaveableTracking.Register(this);
 
@@ -81,7 +71,6 @@ namespace Sanctuary.Configuration.Serialization
 
         public bool Validate()
         {
-            Debug.Log("Sources: " + (sources != null ? sources.Count.ToString() : "null"));
             if (string.IsNullOrWhiteSpace(currentSlotName)) throw new InvalidOperationException("Current slot name cannot be null or whitespace.");
             if (layout == null) throw new InvalidOperationException("Layout descriptor cannot be null.");
             if (storage == null) throw new InvalidOperationException("Storage descriptor cannot be null.");
@@ -141,6 +130,36 @@ namespace Sanctuary.Configuration.Serialization
                 // Register the current configuration with the SaveManager for tracking purposes
                 Register();
             }
+        }
+
+        public ISerializerConfiguration SetSlotName(string name)
+        {
+            currentSlotName = name ?? throw new ArgumentNullException(nameof(name), "Name cannot be null.");
+            return this;
+        }
+
+        public ISerializerConfiguration SetVersion(string version)
+        {
+            this.version = version;
+            return this;
+        }
+
+        public ISerializerConfiguration SetVerifyWrites(bool verifyWrites)
+        {
+            this.verifyWrites = verifyWrites;
+            return this;
+        }
+
+        public ISerializerConfiguration SetMetadata(byte[] metadata)
+        {
+            this.metadata = metadata;
+            return this;
+        }
+
+        public ISerializerConfiguration SetKeepPreviousAs(string previousName)
+        {
+            this.previousName = previousName;
+            return this;
         }
 
         /// <inheritdoc />

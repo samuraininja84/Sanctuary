@@ -36,12 +36,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public abstract void Register();
+        public virtual void Register() => Configuration?.AddSource(this);
 
         /// <summary>
         /// Unregisters the implementation from the runtime.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         
         /// <summary>
         /// Called before the data is saved to the memory.
@@ -74,12 +74,15 @@ namespace Sanctuary.Tracking
         /// </summary>
         protected override void OnReset() => Register();
 
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
 
         /// <summary>
         /// Called before the data is saved to the memory.
@@ -107,11 +110,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -137,11 +143,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -167,11 +176,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -197,11 +209,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -227,11 +242,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -257,11 +275,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -287,11 +308,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -317,11 +341,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
@@ -347,11 +374,14 @@ namespace Sanctuary.Tracking
         /// Handles registration of the implementation with the runtime when the script instance is being reset.
         /// </summary>
         protected override void OnReset() => Register();
-        public abstract void Register();
+        /// <summary>
+        /// Registers the implementation with the runtime.
+        /// </summary>
+        public virtual void Register() => Configuration?.AddSource(this);
         /// <summary>
         /// Unregisters the saveable tracked by this identifier.
         /// </summary>
-        public virtual void Unregister() => Configuration.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveSource(this);
         /// <summary>
         /// Called before the data is saved to the memory.
         /// </summary>
