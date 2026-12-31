@@ -52,6 +52,7 @@ namespace Sanctuary.Configuration.Serialization
         }
         public SaveOptions Options => Options.WithMetadata(metadata).WithKeepPreviousAs(previousName);
         public HashSet<ISaveableBehaviour> Sources => sources;
+        public bool Initialized => activeManager != null && activeStore != null;
 
         public SerializerConfiguration() : this("default", null, null, Array.Empty<byte>(), null) { }
 
@@ -63,6 +64,13 @@ namespace Sanctuary.Configuration.Serialization
             this.metadata = metadata;
             this.previousName = previousName;
             sources = new();
+        }
+
+        public void Initialize()
+        {
+            if (Initialized) return;
+            activeManager ??= Create();
+            activeStore ??= new ShardStore();
         }
 
         /// <inheritdoc />
@@ -107,15 +115,21 @@ namespace Sanctuary.Configuration.Serialization
                 // Create the serializer instance using the configured serializer
                 var builtSerializer = serializer.Create();
 
-                // Create the migration registry instance using the configured migrations
-                var builtMigrations = migrations?.Create();
+                // Create a SaveManagerBuilder instance and configure it with the built layout and serializer
+                var builder = new SaveManagerBuilder().WithLayout(activeLayout).WithSerializer(builtSerializer);
+
+                // If migrations are provided, create the migration registry instance and add it to the builder
+                if (migrations != null)
+                {
+                    // Create the migration registry instance using the configured migrations
+                    var builtMigrations = migrations?.Create();
+
+                    // If migrations are provided, add them to the builder
+                    if (builtMigrations != null) builder.WithMigrations(builtMigrations);
+                }
 
                 // Create a SaveManager instance using the built serializer, storage, and layout
-                return new SaveManagerBuilder()
-                    .WithLayout(activeLayout)
-                    .WithSerializer(builtSerializer)
-                    .WithMigrations(builtMigrations)
-                    .Build();
+                return builder.Build();
             }
             catch (OperationCanceledException)
             {
@@ -179,6 +193,9 @@ namespace Sanctuary.Configuration.Serialization
         /// <inheritdoc />
         public void Dispose()
         {
+            // If the configuration is not initialized, there is nothing to dispose of
+            if (!Initialized) return;
+
             // Dispose the active layout if it exists
             activeLayout?.Dispose();
             activeLayout = null;
@@ -193,9 +210,6 @@ namespace Sanctuary.Configuration.Serialization
 
             // Clear the sources set
             sources.Clear();
-
-            // Unregister the current configuration from the SaveManager
-            Unregister();
         }
 
         public bool Equals(SerializerConfiguration other) => other.Identifier.Equals(Identifier);

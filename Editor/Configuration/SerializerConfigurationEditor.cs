@@ -215,6 +215,20 @@ namespace Sanctuary.Editor.Configuration.Serialization
                 }
             }
 
+            // Draw a button to intialialize the configuration and display the result in the console
+            if (GUILayout.Button("Initialize"))
+            {
+                try
+                {
+                    config.Initialize();
+                    Debug.Log("SerializerConfiguration initialized successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"SerializerConfiguration initialization failed: {ex.Message}");
+                }
+            }
+
             // Draw a button to register the configuration with the SaveManager
             if (GUILayout.Button("Register")) config.Register();
 

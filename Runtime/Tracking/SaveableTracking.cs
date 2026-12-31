@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Sanctuary.Configuration.Serialization;
 
@@ -42,6 +43,20 @@ namespace Sanctuary.Tracking
                 registry.Remove(configuration);
                 OnConfigUnregistered.Invoke(configuration);
             }
+        }
+
+        public static bool TryGetConfiguration(SaveIdentifier identifier, out ISerializerConfiguration configuration) => TryGetConfiguration(identifier.signature, identifier.identifierType, out configuration);
+
+        public static bool TryGetConfiguration(string signature, SaveIdentifier.IdentifierType identifierType, out ISerializerConfiguration configuration)
+        {
+            configuration = registry.FirstOrDefault(value => value.Identifier.signature == signature && value.Identifier.identifierType == identifierType);
+            return configuration != null;
+        }
+
+        public static bool TryGetConfiguration(string slotName, out ISerializerConfiguration configuration)
+        {
+            configuration = registry.FirstOrDefault(value => value.Identifier.Matches(slotName));
+            return configuration != null;
         }
 
         public static void ClearRegistry()

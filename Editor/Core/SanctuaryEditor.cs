@@ -365,15 +365,15 @@ namespace Sanctuary.Editor.Core
                     if (_selectedSlotId == slotID)
                     {
                         // If the save slot is selected, attempt to retrieve the corresponding SaveManager and ShardStore from the registry
-                        if (TryGetSlotInfo(slotID, out var manager, out var store, out var options))
+                        if (TryGetConfig(slotID, out var configuration))
                         {
                             // Draw the save slot options for the selected save slot
-                            DrawSaveSlotOptions(manager, slotID, store, options);
+                            DrawSaveSlotOptions(configuration);
                         }
                         else
                         {
                             // Show the help box indicating that the save slot could not be found
-                            EditorGUILayout.HelpBox($"'{slotID}' could not be found in the registry.\nPlease register the save manager in the registry.", MessageType.Warning);
+                            EditorGUILayout.HelpBox($"A configuration for '{slotID}' could not be found in the registry.\nPlease register the configuration in the registry.", MessageType.Warning);
                         }
                     }
                 }
@@ -495,7 +495,7 @@ namespace Sanctuary.Editor.Core
             GUI.contentColor = Color.white;
         }
 
-        private void DrawSaveSlotOptions(SaveManager manager, string id, ShardStore store, SaveOptions options)
+        private void DrawSaveSlotOptions(ISerializerConfiguration configuration)
         {
             // If has no save hide the save slot options
             if (!HasSaves) showingSaveSlotOptions = false;
@@ -519,13 +519,13 @@ namespace Sanctuary.Editor.Core
             EditorGUILayout.BeginHorizontal();
 
             // Draw a mini button to overwrite this save
-            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(manager, id, store, options);
+            if (GUILayout.Button(overwriteContent, _miniButtonStyle)) Save(configuration);
 
             // Draw a mini button to load this save
-            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(manager, id);
+            if (GUILayout.Button(loadContent, _miniButtonStyle)) Load(configuration);
 
             // Draw a mini button to delete this save
-            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(manager, id);
+            if (GUILayout.Button(deleteContent, _miniButtonStyle)) Delete(configuration);
 
             // End the horizontal layout
             EditorGUILayout.EndHorizontal();
@@ -1618,24 +1618,24 @@ namespace Sanctuary.Editor.Core
             Debug.LogError("Create called. This operation is not yet implemented.");
         }
 
-        private async void Save(SaveManager manager, string id, ShardStore store, SaveOptions options)
+        private async void Save(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.SaveAsync(id, store, options);
+            if (configuration == null) return;
+            await configuration.SaveAsync();
             Refresh();
         }
 
-        private async void Load(SaveManager manager, string id)
+        private async void Load(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.LoadAsync(id);
+            if (configuration == null) return;
+            await configuration.LoadAsync();
             Repaint();
         }
 
-        private async void Delete(SaveManager manager, string id)
+        private async void Delete(ISerializerConfiguration configuration)
         {
-            if (manager == null) return;
-            await manager.DeleteAsync(id);
+            if (configuration == null) return;
+            await configuration.DeleteAsync();
             Refresh();
         }
 
@@ -1649,13 +1649,10 @@ namespace Sanctuary.Editor.Core
 
         #region Slot Helper Methods
 
-        private bool TryGetSlotInfo(string slotName, out SaveManager manager, out ShardStore store, out SaveOptions options)
+        private bool TryGetConfig(string slotName, out ISerializerConfiguration configuration)
         {
-            var key = Registry.FirstOrDefault(kvp => kvp.Identifier.Matches(slotName));
-            manager = key.Manager;
-            store = key.Store;
-            options = key.Options;
-            return manager != null && store != null;
+            configuration = Registry.FirstOrDefault(value => value.Identifier.Matches(slotName));
+            return configuration != null;
         }
 
         private async TaskType RetrieveSaveSlotInformation()

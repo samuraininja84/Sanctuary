@@ -14,6 +14,12 @@ namespace Sanctuary.Configuration.Serialization
         public ShardStore Store { get; }
         public SaveOptions Options { get; }
         public HashSet<ISaveableBehaviour> Sources { get; }
+        public bool Initialized { get; }
+
+        /// <summary>
+        /// Initializes the instance.
+        /// </summary>
+        public void Initialize();
 
         /// <summary>
         /// Registers the current configuration with the SaveManager, allowing it to track associated sources and manage resources.
