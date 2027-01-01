@@ -5,6 +5,12 @@ namespace Sanctuary.Configuration.Serialization
 {
     public interface ISerializerConfiguration
     {
+        /// <summary>
+        /// Gets the source object associated with this configuration, typically a ScriptableObject or MonoBehaviour instance.
+        /// </summary>
+        /// <remarks>Can be null, only used for tracking purposes.</remarks>
+        UnityEngine.Object Source { get; } 
+
         SaveIdentifier Identifier { get; }
         string Name { get; }
         string Version { get; }
@@ -12,7 +18,7 @@ namespace Sanctuary.Configuration.Serialization
         SaveManager Manager { get; }
         ShardStore Store { get; }
         SaveOptions Options { get; }
-        HashSet<ISaveableBehaviour> Sources { get; }
+        HashSet<ISaveableBehaviour> Listeners { get; }
         bool Initialized { get; }
 
         /// <summary>

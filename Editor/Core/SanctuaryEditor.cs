@@ -172,7 +172,7 @@ namespace Sanctuary.Editor.Core
             SanctuaryEditor window = GetWindow<SanctuaryEditor>("Sanctuary");
 
             // Find the icon texture
-            Texture icon = EditorGUIUtility.FindTexture("Assets/Plugins/Sanctuary/Editor/EditorResources/SanctuaryWindow.png");
+            Texture icon = EditorGUIUtility.FindTexture("Assets/Plugins/Sanctuary/Editor/EditorRelisteners/SanctuaryWindow.png");
 
             // Set the window icon
             window.titleContent = new GUIContent("Sanctuary", icon);
@@ -1330,7 +1330,7 @@ namespace Sanctuary.Editor.Core
             trackerList = new ReorderableList(configurations, typeof(ISerializerConfiguration), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 // Define how the header of the list should be drawn
-                drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Sources"),
+                drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Tracked Configurations"),
 
                 // Dynamically calculate the height of each element based on its properties
                 elementHeightCallback = index =>
@@ -1347,33 +1347,33 @@ namespace Sanctuary.Editor.Core
                     // If the store is null, return early to avoid drawing the element
                     if (!Registry.TryGetValue(config, out var store)) return 0;
 
-                    // Get the sources associated with the identifier
-                    var sourceCount = 0;
+                    // Get the listeners associated with the identifier
+                    var listenerCount = 0;
 
-                    // Iterate through the sources of the configuration to count how many match the search criteria
-                    foreach (var source in config.Sources)
+                    // Iterate through the listeners of the configuration to count how many match the search criteria
+                    foreach (var listener in config.Listeners)
                     {
-                        // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                        string name = source != null ? source.Name : store.GetType().Name;
+                        // Create a string that combines the listener object's name (if it exists) and the type of the save store for display
+                        string name = listener != null ? listener.Name : store.GetType().Name;
 
-                        // Skip source names that do not match the search string, if a search string is provided
+                        // Skip listener names that do not match the search string, if a search string is provided
                         if (Filtered(name)) continue;
 
-                        // Increment the count of valid sources that match the search criteria
-                        sourceCount++;
+                        // Increment the count of valid listeners that match the search criteria
+                        listenerCount++;
                     }
 
                     // Determine if the identifier is folded (collapsed) in the UI, which will set the height to a single line
                     bool unfolded = foldouts[manager];
 
-                    // Get the count of sources associated with the identifier
-                    int validSourceCount = Mathf.Max(1, sourceCount);
+                    // Get the count of listeners associated with the identifier
+                    int validListenerCount = Mathf.Max(1, listenerCount);
 
                     // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
                     float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
-                    // If the identifier is closed and has no sources, return a single line height for the element
-                    return height * (unfolded ? validSourceCount + 1 : 1);
+                    // If the identifier is closed and has no listeners, return a single line height for the element
+                    return height * (unfolded ? validListenerCount + 1 : 1);
                 },
 
                 // Define how each element in the list should be drawn
@@ -1388,44 +1388,67 @@ namespace Sanctuary.Editor.Core
                     // If the manager is null, return early to avoid drawing the element
                     if (manager == null) return;
 
+                    // If the store is null, return early to avoid drawing the element
+                    if (!Registry.Contains(id)) return;
+
+                    #region Rect and Layout Calculations
+
                     // Adjust the rect for better spacing
                     rect.y += 2;
-
-                    // Calculate the indent for the foldout properties, which will be used to offset the property fields when the identifier is folded
-                    int indent = 20;
-
-                    // Calculate the width for the property fields, accounting for the indent and some additional spacing
-                    float width = rect.width - indent - 3f;
 
                     // Calculate the height offset for the property fields, which will be used to position the fields below the foldout
                     float height = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
+                    // Calculate the indent for the foldout properties, which will be used to offset the property fields when the identifier is folded
+                    int indent = 20;
+
+                    // Define the spacing between the foldout and the property fields, which will be used to position the fields below the foldout
+                    float spacing = 3f;
+
+                    // Initialize a button width for the select content and foldout properties, which will be used to position the buttons and foldout in the UI
+                    int buttonWidth = 25;
+
+                    // Calculate the width for the property fields, accounting for the indent and some additional spacing
+                    float width = rect.width - indent - spacing;
+
+                    // Check if the identifier has a source, which will determine the configuration display and interaction in the UI
+                    var hasSource = id.Source != null;
+
+                    // If the identifier has a source, reduce the width of the property fields to account for the select button, which will be displayed next to the identifier properties
+                    var foldoutWidth = hasSource ? width - buttonWidth : width;
+
+                    #endregion
+
                     #region Identifier Properties
 
-                    // If the store is null, return early to avoid drawing the element
-                    if (!Registry.TryGetValue(id, out var store)) return;
-
-                    // Get the sources associated with the identifier
-                    var sources = id.Sources;
-
                     // Create a string that combines the manager's name and its type for display (May sort by scene name as well, if needed)
-                    string trackerItemName = store.Name + " (" + manager.GetType().Name + ")" + " | " + id.ToString();
+                    string trackerItemName = id.Name + " (" + manager.GetType().Name + ")" + " | " + id.ToString();
 
                     // Get the rects for each property field, offsetting them based on the foldout state and spacing
-                    var idRect = new Rect(rect.x + indent, rect.y, width, EditorGUIUtility.singleLineHeight);
+                    var idRect = new Rect(rect.x + indent, rect.y, foldoutWidth, EditorGUIUtility.singleLineHeight);
 
                     // Draw the properties
                     EditorGUI.LabelField(idRect, trackerItemName);
+
+                    // Check if the identifier has a source, which will determine whether to display the select button for the Configuration object
+                    if (hasSource)
+                    {
+                        // Get the rect for the select button, offsetting it based on the foldout state and spacing
+                        var selectRect = new Rect(rect.x + (rect.width - buttonWidth), rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+                        // Draw a button for selecting the Configuration object, which will allow the user to select the configuration associated with the identifier
+                        var selectContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Select")), "Select the Configuration object");
+
+                        // Draw the select button for the Configuration object, allowing the user to select the configuration associated with the identifier
+                        if (GUI.Button(selectRect, selectContent, _miniButtonStyle)) Selection.activeObject = id.Source;
+                    }
 
                     #endregion
 
                     #region Foldout Properties
 
-                    // Adjust this value for the width of the buttons
-                    int buttonWidth = 25;
-
                     // Create a rect for the foldout, positioned to the left of the property fields
-                    var foldoutRect = new Rect(rect.x, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
+                    var foldoutRect = new Rect(rect.x, rect.y, foldoutWidth, EditorGUIUtility.singleLineHeight);
 
                     // Draw a foldout for the identifier properties, allowing the user to expand or collapse the identifier details
                     foldouts[manager] = EditorGUI.Foldout(foldoutRect, foldouts[manager], string.Empty);
@@ -1433,28 +1456,31 @@ namespace Sanctuary.Editor.Core
                     // Draw the foldout properties if the identifier is unfolded
                     if (foldouts[manager])
                     {
-                        // If there are no sources associated with the save store, display a message indicating that there are no sources for the current save store
-                        if (sources.Count == 0)
-                        {
-                            // Get the rect for the source property, offsetting it based on the foldout state and spacing
-                            var sourceRect = new Rect(rect.x + indent, rect.y + height, width, EditorGUIUtility.singleLineHeight);
+                        // Get the listeners associated with the identifier
+                        var listeners = id.Listeners;
 
-                            // Display a message indicating that there are no sources for the current save store
-                            EditorGUI.LabelField(sourceRect, "Source: N/A | Type: " + store.GetType().Name);
+                        // If there are no listeners associated with the save store, display a message indicating that there are no listeners for the current save store
+                        if (listeners.Count == 0)
+                        {
+                            // Get the rect for the listener property, offsetting it based on the foldout state and spacing
+                            var listenerRect = new Rect(rect.x + indent, rect.y + height, width, EditorGUIUtility.singleLineHeight);
+
+                            // Display a message indicating that there are no listeners for the current save store
+                            EditorGUI.LabelField(listenerRect, "Listener: N/A | Type: " + id.GetType().Name);
                         }
                         else
                         {
                             // Initialize an index variable to keep track of the current save store being displayed
                             int elementIndex = 0, positionIndex = 0;
 
-                            // Iterate through the sources of the save store and display them
-                            foreach (var source in sources)
+                            // Iterate through the listeners of the save store and display them
+                            foreach (var listener in listeners)
                             {
-                                // Create a string that combines the source object's name (if it exists) and the type of the save store for display
-                                string sourceName = source != null ? source.Name : store.GetType().Name;
+                                // Create a string that combines the listener object's name (if it exists) and the type of the save store for display
+                                string listenerName = listener != null ? listener.Name : id.GetType().Name;
 
                                 // If the store name doesn't match the search string, skip displaying it
-                                if (Filtered(sourceName))
+                                if (Filtered(listenerName))
                                 {
                                     // Increment the index for the next save store
                                     elementIndex++;
@@ -1463,28 +1489,28 @@ namespace Sanctuary.Editor.Core
                                     continue;
                                 }
 
-                                // Calculate the y position for the source property, offsetting it based on the foldout state and spacing
-                                var sourceHeight = rect.y + ((positionIndex + 1) * height);
+                                // Calculate the y position for the listener property, offsetting it based on the foldout state and spacing
+                                var listenerHeight = rect.y + ((positionIndex + 1) * height);
 
-                                // Get the rect for the source label, offsetting it based on the foldout state and spacing
-                                var elementRect = new Rect(rect.x + indent, sourceHeight, EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+                                // Get the rect for the listener label, offsetting it based on the foldout state and spacing
+                                var elementRect = new Rect(rect.x + indent, listenerHeight, EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
 
-                                // Draw a label for the element index, which indicates the position of the source in the list
+                                // Draw a label for the element index, which indicates the position of the listener in the list
                                 EditorGUI.LabelField(elementRect, "Element " + elementIndex);
 
-                                // Get the rect for the source property, offsetting it based on the foldout state and spacing
-                                var sourceRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, sourceHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
+                                // Get the rect for the listener property, offsetting it based on the foldout state and spacing
+                                var listenerRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, listenerHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
 
-                                // Draw the source property field, allowing the user to view and interact with the source object of the save store
-                                if (source is UnityEngine.Object obj)
+                                // Draw the listener property field, allowing the user to view and interact with the listener object of the save store
+                                if (listener is UnityEngine.Object obj)
                                 {
-                                    // Display the source object of the save store
-                                    EditorGUI.ObjectField(sourceRect, obj, typeof(UnityEngine.Object), true);
+                                    // Display the listener object of the save store
+                                    EditorGUI.ObjectField(listenerRect, obj, typeof(UnityEngine.Object), true);
                                 }
                                 else
                                 {
-                                    // Display the source name of the save store if it is not a UnityEngine.Object
-                                    EditorGUI.LabelField(sourceRect, sourceName);
+                                    // Display the listener name of the save store if it is not a UnityEngine.Object
+                                    EditorGUI.LabelField(listenerRect, listenerName);
                                 }
 
                                 // Increment the index for the next element in the list
@@ -1526,8 +1552,8 @@ namespace Sanctuary.Editor.Core
             //// Register each saveable behaviour with the Sanctuary system
             //foreach (var saveable in saveables.ToArray()) saveable.Register();
 
-            // Remove all missing sources from the Sanctuary system to ensure that only valid sources are tracked
-            SaveableTracking.RemoveAllMissingSources();
+            // Remove all missing listeners from the Sanctuary system to ensure that only valid listeners are tracked
+            SaveableTracking.RemoveAllMissing();
         }
 
         #endregion
@@ -1990,6 +2016,8 @@ namespace Sanctuary.Editor.Core
             EditorGUI.PropertyField(new Rect(padding, y, width, height), property, true);
             return y + height + spacing;
         }
+
+        private static string ToImagePath(string iconName) => IconPathExtensions.ToImagePath(iconName);
 
         private void GetStyles()
         {

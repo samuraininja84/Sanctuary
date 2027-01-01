@@ -25,10 +25,10 @@ public class TestTracker : SaveableBehaviour
 
     [Sirenix.OdinInspector.Title("Save Management")]
     [Sirenix.OdinInspector.Button("Register")]
-    public override void Register() => Configuration?.AddSource(this);
+    public override void Register() => Configuration?.AddListener(this);
 
     [Sirenix.OdinInspector.Button("Unregister")]
-    public override void Unregister() => Configuration?.RemoveSource(this);
+    public override void Unregister() => Configuration?.RemoveListener(this);
 
     public override void OnBeforeSave(ISerializerConfiguration configuration)
     {

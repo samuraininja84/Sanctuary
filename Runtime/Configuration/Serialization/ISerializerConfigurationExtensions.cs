@@ -31,10 +31,10 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to save
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
-                // Run the OnBeforeSave method on each source to prepare the data for saving
-                foreach (var source in configuration.Sources) source.OnBeforeSave(configuration);
+                // Run the OnBeforeSave method on each listener to prepare the data for saving
+                foreach (var listener in configuration.Listeners) listener.OnBeforeSave(configuration);
 
-                // Save the current state of the store source using the save manager with the specified slot name and options
+                // Save the current state of the store listener using the save manager with the specified slot name and options
                 await manager.SaveAsync(name, store, configuration.Options, token);
 
                 // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
@@ -47,10 +47,10 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to save
             if (configuration.TryValidate(out var manager, out var name, out var store))
             {
-                // Run the OnBeforeSave method on each source to prepare the data for saving
-                foreach (var source in configuration.Sources) source.OnBeforeSave(configuration);
+                // Run the OnBeforeSave method on each listener to prepare the data for saving
+                foreach (var listener in configuration.Listeners) listener.OnBeforeSave(configuration);
 
-                // Save the current state of the store source using the save manager with the specified slot name and options
+                // Save the current state of the store listener using the save manager with the specified slot name and options
                 await manager.SaveAsync(name, store, options, token);
 
                 // Invoke the OnSaveCompleted event to notify subscribers that a save operation has completed
@@ -63,14 +63,14 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to load
             if (configuration.TryValidate(out var manager, out var name))
             {
-                // Load the current state of the store source using the save manager with the specified slot name
+                // Load the current state of the store listener using the save manager with the specified slot name
                 var shards = await manager.LoadAsync(name, token);
 
                 // Replace the current shards in the configuration with the loaded shards to ensure that the latest data is available
                 configuration.ReplaceShards(shards);
 
-                // Run the OnAfterLoad method on each source to process the data after loading
-                foreach (var source in configuration.Sources) source.OnAfterLoad(configuration);
+                // Run the OnAfterLoad method on each listener to process the data after loading
+                foreach (var listener in configuration.Listeners) listener.OnAfterLoad(configuration);
 
                 // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
                 SaveableTracking.OnLoadCompleted.Invoke();
@@ -88,14 +88,14 @@ namespace Sanctuary.Configuration.Serialization
             // Validate the ISerializerConfiguration before attempting to load
             if (configuration.TryValidate(out var manager, out var name))
             {
-                // Load the current state of the store source using the save manager with the specified slot name and return it as a ShardStore
+                // Load the current state of the store listener using the save manager with the specified slot name and return it as a ShardStore
                 var shardStore = (await manager.LoadAsync(name, token)).AsShardStore();
 
                 // Replace the current shards in the configuration with the loaded shards to ensure that the latest data is available
                 configuration.ReplaceShards(shardStore);
 
-                // Run the OnAfterLoad method on each source to process the data after loading
-                foreach (var source in configuration.Sources) source.OnAfterLoad(configuration);
+                // Run the OnAfterLoad method on each listener to process the data after loading
+                foreach (var listener in configuration.Listeners) listener.OnAfterLoad(configuration);
 
                 // Invoke the OnLoadCompleted event to notify subscribers that a load operation has completed
                 SaveableTracking.OnLoadCompleted.Invoke();
@@ -157,8 +157,8 @@ namespace Sanctuary.Configuration.Serialization
                 // Clear the current shards in the configuration to ensure that no stale data remains after deletion
                 configuration.ClearShards();
 
-                // Run the OnDeleteCompleted method on each source to process any necessary cleanup after deletion
-                foreach (var source in configuration.Sources) source.OnDeleteCompleted(configuration);
+                // Run the OnDeleteCompleted method on each listener to process any necessary cleanup after deletion
+                foreach (var listener in configuration.Listeners) listener.OnDeleteCompleted(configuration);
 
                 // Invoke the OnDeleteCompleted event to notify subscribers that a delete operation has completed
                 SaveableTracking.OnDeleteCompleted.Invoke();
@@ -196,149 +196,149 @@ namespace Sanctuary.Configuration.Serialization
 
         #endregion
 
-        #region Source Management
+        #region Listener Management
 
-        public static ISerializerConfiguration AddSource(this ISerializerConfiguration configuration, ISaveableBehaviour source)
+        public static ISerializerConfiguration AddListener(this ISerializerConfiguration configuration, ISaveableBehaviour listener)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be added to this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot add a source to a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be added to this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot add a listener to a ISerializerConfiguration that was created without a listener list.");
 
-            // Add the source to the list of sources associated with this ISerializerConfiguration
-            configuration.Sources.Add(source);
+            // Add the listener to the list of listeners associated with this ISerializerConfiguration
+            configuration.Listeners.Add(listener);
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // If there is at least one source in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
-            if (configuration.Sources.Count > 0) configuration.Register();
+            // If there is at least one listener in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
+            if (configuration.Listeners.Count > 0) configuration.Register();
             else configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration AddSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        public static ISerializerConfiguration AddListeners(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> listeners)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be added to this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot add sources to a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be added to this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot add listeners to a ISerializerConfiguration that was created without a listener list.");
 
-            // Add the sources to the list of sources associated with this ISerializerConfiguration
-            foreach (var source in sources) configuration.Sources.Add(source);
+            // Add the listeners to the list of listeners associated with this ISerializerConfiguration
+            foreach (var listener in listeners) configuration.Listeners.Add(listener);
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // If there is at least one source in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
-            if (configuration.Sources.Count > 0) configuration.Register();
+            // If there is at least one listener in the configuration, register it with the SaveManager to ensure that it is tracked for saving and loading
+            if (configuration.Listeners.Count > 0) configuration.Register();
             else configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration RemoveSource(this ISerializerConfiguration configuration, ISaveableBehaviour source)
+        public static ISerializerConfiguration RemoveListener(this ISerializerConfiguration configuration, ISaveableBehaviour listener)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove a source from a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be removed from this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot remove a listener from a ISerializerConfiguration that was created without a listener list.");
 
-            // Remove the source list of sources associated with this ISerializerConfiguration
-            configuration.Sources.Remove(source);
+            // Remove the listener list of listeners associated with this ISerializerConfiguration
+            configuration.Listeners.Remove(listener);
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // Check if there are no sources left in the configuration, and if so, unregister it 
-            if (configuration.Sources.Count == 0) configuration.Unregister();
+            // Check if there are no listeners left in the configuration, and if so, unregister it 
+            if (configuration.Listeners.Count == 0) configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration RemoveSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        public static ISerializerConfiguration RemoveListener(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> listeners)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be removed from this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove sources from a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be removed from this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot remove listeners from a ISerializerConfiguration that was created without a listener list.");
 
-            // Remove the sources list of sources associated with this ISerializerConfiguration
-            foreach (var source in sources) configuration.Sources.Remove(source);
+            // Remove the listeners list of listeners associated with this ISerializerConfiguration
+            foreach (var listener in listeners) configuration.Listeners.Remove(listener);
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // Check if there are no sources left in the configuration, and if so, unregister it 
-            if (configuration.Sources.Count == 0) configuration.Unregister();
+            // Check if there are no listeners left in the configuration, and if so, unregister it 
+            if (configuration.Listeners.Count == 0) configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration ReplaceSources(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        public static ISerializerConfiguration ReplaceListeners(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> listeners)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be replaced in this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot replace sources in a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be replaced in this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot replace listeners in a ISerializerConfiguration that was created without a listener list.");
 
-            // Clear the existing sources and add the new sources to the list of sources associated with this ISerializerConfiguration
-            configuration.Sources.Clear();
+            // Clear the existing listeners and add the new listeners to the list of listeners associated with this ISerializerConfiguration
+            configuration.Listeners.Clear();
 
-            // Add the new sources to the list of sources associated with this ISerializerConfiguration
-            foreach (var source in sources) configuration.Sources.Add(source);
+            // Add the new listeners to the list of listeners associated with this ISerializerConfiguration
+            foreach (var listener in listeners) configuration.Listeners.Add(listener);
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // Check if there are no sources left in the configuration, and if so, unregister it, otherwise register it to ensure that it is tracked for saving and loading 
-            if (configuration.Sources.Count == 0) configuration.Unregister();
+            // Check if there are no listeners left in the configuration, and if so, unregister it, otherwise register it to ensure that it is tracked for saving and loading 
+            if (configuration.Listeners.Count == 0) configuration.Unregister();
             else configuration.Register();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration RemoveMissingSources(this ISerializerConfiguration configuration)
+        public static ISerializerConfiguration RemoveMissingListeners(this ISerializerConfiguration configuration)
         {
-            // If the source list is null, throw an exception to indicate that null sources cannot be removed from this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot remove null sources from a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that null listeners cannot be removed from this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot remove null listeners from a ISerializerConfiguration that was created without a listener list.");
 
-            // Remove any null sources from the list to ensure that the configuration only contains valid sources
-            configuration.Sources.RemoveWhere(s => s == null);
+            // Remove any null listeners from the list to ensure that the configuration only contains valid listeners
+            configuration.Listeners.RemoveWhere(s => s == null);
 
-            // Check if there are no sources left in the configuration, and if so, unregister it 
-            if (configuration.Sources.Count == 0) configuration.Unregister();
+            // Check if there are no listeners left in the configuration, and if so, unregister it 
+            if (configuration.Listeners.Count == 0) configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static ISerializerConfiguration ClearSources(this ISerializerConfiguration configuration)
+        public static ISerializerConfiguration ClearListeners(this ISerializerConfiguration configuration)
         {
-            // If the source list is null, throw an exception to indicate that sources cannot be cleared from this ISerializerConfiguration
-            if (configuration.Sources == null) throw new InvalidOperationException("Cannot clear sources from a ISerializerConfiguration that was created without a source list.");
+            // If the listener list is null, throw an exception to indicate that listeners cannot be cleared from this ISerializerConfiguration
+            if (configuration.Listeners == null) throw new InvalidOperationException("Cannot clear listeners from a ISerializerConfiguration that was created without a listener list.");
 
-            // Clear the list of sources associated with this ISerializerConfiguration
-            configuration.Sources.Clear();
+            // Clear the list of listeners associated with this ISerializerConfiguration
+            configuration.Listeners.Clear();
 
-            // When there are no sources left in the configuration, unregister it 
+            // When there are no listeners left in the configuration, unregister it 
             configuration.Unregister();
 
             // Return the current instance to allow for method chaining
             return configuration;
         }
 
-        public static bool Contains(this ISerializerConfiguration configuration, ISaveableBehaviour source) => configuration.Sources != null && configuration.Sources.Contains(source);
+        public static bool Contains(this ISerializerConfiguration configuration, ISaveableBehaviour listener) => configuration.Listeners != null && configuration.Listeners.Contains(listener);
 
-        public static bool ContainsAny(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        public static bool ContainsAny(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> listeners)
         {
-            if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
-            if (sources == null || !sources.Any()) return false;
-            foreach (var source in sources) if (configuration.Sources.Contains(source)) return true;
+            if (configuration.Listeners == null || configuration.Listeners.Count == 0) return false;
+            if (listeners == null || !listeners.Any()) return false;
+            foreach (var listener in listeners) if (configuration.Listeners.Contains(listener)) return true;
             return false;
         }
 
-        public static bool ContainsAll(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> sources)
+        public static bool ContainsAll(this ISerializerConfiguration configuration, IEnumerable<ISaveableBehaviour> listeners)
         {
-            if (configuration.Sources == null || configuration.Sources.Count == 0) return false;
-            if (sources == null || !sources.Any()) return false;
-            foreach (var source in sources) if (!configuration.Sources.Contains(source)) return false;
+            if (configuration.Listeners == null || configuration.Listeners.Count == 0) return false;
+            if (listeners == null || !listeners.Any()) return false;
+            foreach (var listener in listeners) if (!configuration.Listeners.Contains(listener)) return false;
             return true;
         }
 

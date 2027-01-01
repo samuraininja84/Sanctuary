@@ -42,12 +42,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the implementation from the runtime.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -82,12 +82,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -121,12 +121,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -160,12 +160,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -199,12 +199,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -238,12 +238,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -277,12 +277,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -316,12 +316,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -355,12 +355,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -394,12 +394,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }
@@ -433,12 +433,12 @@ namespace Sanctuary.Tracking
         /// <summary>
         /// Registers the implementation with the runtime.
         /// </summary>
-        public virtual void Register() => Configuration?.AddSource(this);
+        public virtual void Register() => Configuration?.AddListener(this);
 
         /// <summary>
         /// Unregisters the saveable tracked by this configuration.
         /// </summary>
-        public virtual void Unregister() => Configuration?.RemoveSource(this);
+        public virtual void Unregister() => Configuration?.RemoveListener(this);
 
         /// <inheritdoc />
         public virtual void OnBeforeSave(ISerializerConfiguration configuration) { }

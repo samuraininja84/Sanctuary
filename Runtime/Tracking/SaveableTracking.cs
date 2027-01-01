@@ -62,13 +62,13 @@ namespace Sanctuary.Tracking
         public static void RemoveFromAll(this ISaveableBehaviour source)
         {
             // Iterate through all registered configurations and remove the specified behaviour from each configuration
-            foreach (var configuration in registry) configuration.RemoveSource(source);
+            foreach (var configuration in registry) configuration.RemoveListener(source);
         }
 
-        public static void RemoveAllMissingSources()
+        public static void RemoveAllMissing()
         {
             // Remove any configurations from the registry that are null or have been destroyed, and invoke the OnConfigUnregistered event for each removed configuration
-            foreach (var configuration in registry) configuration.RemoveMissingSources();
+            foreach (var configuration in registry) configuration.RemoveMissingListeners();
         }
 
         public static void ClearRegistry()

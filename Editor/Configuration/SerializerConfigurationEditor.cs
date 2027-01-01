@@ -29,9 +29,9 @@ namespace Sanctuary.Editor.Configuration.Serialization
         [NonSerialized] private SerializedProperty _verifyWritesProperty;
         [NonSerialized] private SerializedProperty _metadataProperty;
         [NonSerialized] private bool metadataFoldout = true;
-        [NonSerialized] private bool sourcesFoldout = true;
+        [NonSerialized] private bool listenerFoldout = true;
         [NonSerialized] private byte[] _metadata;
-        private ReorderableList sourcesList;
+        private ReorderableList listenerList;
 
         private void OnEnable()
         {
@@ -56,8 +56,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
             _verifyWritesProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.verifyWrites));
             _metadataProperty = serializedObject.FindProperty(nameof(SerializerConfiguration.metadata));
 
-            // Create the reorderable list for the sources field
-            CreateSourcesList();
+            // Create the reorderable list for the listeners field
+            CreateListenerList();
         }
 
         public override void OnInspectorGUI()
@@ -100,11 +100,11 @@ namespace Sanctuary.Editor.Configuration.Serialization
             // Display the metadata field in the inspector
             DrawMetadata();
 
-            // Add some space between the metadata field and the sources list in the inspector
+            // Add some space between the metadata field and the listeners list in the inspector
             EditorGUILayout.Space();
 
-            // Display the sources list in the inspector
-            DrawSources();
+            // Display the listeners list in the inspector
+            DrawListeners();
 
             // Display the save manager setup buttons in the inspector
             DrawSaveManagerSetupButtons();
@@ -197,55 +197,55 @@ namespace Sanctuary.Editor.Configuration.Serialization
             if (GUILayout.Button("Try Read Metadata")) ReadMetadata();
         }
 
-        private void DrawSources()
+        private void DrawListeners()
         {
-            // Draw a label for the sources list section in the inspector
-            EditorGUILayout.LabelField("Tracked Sources: " + (config.Sources != null ? config.Sources.Count : 0), EditorStyles.boldLabel);
+            // Draw a label for the listeners list section in the inspector
+            EditorGUILayout.LabelField("Tracked Listeners: " + (config.Listeners != null ? config.Listeners.Count : 0), EditorStyles.boldLabel);
 
-            // If the sources list is null, create it to ensure it can be displayed in the inspector
-            if (TryResizeSourcesList()) CreateSourcesList();
+            // If the listeners list is null, create it to ensure it can be displayed in the inspector
+            if (TryResizeListenerList()) CreateListenerList();
 
-            // Remove some space between the sources label and the foldout for the sources list
+            // Remove some space between the listeners label and the foldout for the listeners list
             EditorGUILayout.Space(-20);
 
-            // Create a foldout for the sources list to show/hide the sources list in the inspector
-            sourcesFoldout = EditorGUILayout.Foldout(sourcesFoldout, string.Empty);
+            // Create a foldout for the listeners list to show/hide the listeners list in the inspector
+            listenerFoldout = EditorGUILayout.Foldout(listenerFoldout, string.Empty);
 
-            // Display the sources list in the inspector
-            if (sourcesFoldout)
+            // Display the listeners list in the inspector
+            if (listenerFoldout)
             {
-                // Display the sources list in the inspector using the ReorderableList's DoLayoutList method to ensure it is displayed correctly
-                sourcesList.DoLayoutList();
+                // Display the listeners list in the inspector using the ReorderableList's DoLayoutList method to ensure it is displayed correctly
+                listenerList.DoLayoutList();
 
                 // Remove some space between the save manager setup buttons and the registration buttons
                 EditorGUILayout.Space(-10);
             }
 
-            // Draw a button to clear the sources list and display the result in the console
-            if (GUILayout.Button("Clear Sources"))
+            // Draw a button to clear missing listeners from the configuration's listeners list and display the result in the console
+            if (GUILayout.Button("Clear Missing Listeners"))
             {
                 try
                 {
-                    config.ClearSources();
+                    config.RemoveMissingListeners();
+                    Debug.Log("Missing listeners cleared successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Failed to clear missing listeners: {ex.Message}");
+                }
+            }
+
+            // Draw a button to clear the listeners list and display the result in the console
+            if (GUILayout.Button("Clear All Listeners"))
+            {
+                try
+                {
+                    config.ClearListeners();
                     Debug.Log("Sources cleared successfully.");
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Failed to clear sources: {ex.Message}");
-                }
-            }
-
-            // Draw a button to clear missing sources from the configuration's sources list and display the result in the console
-            if (GUILayout.Button("Clear Missing Sources"))
-            {
-                try
-                {
-                    config.RemoveMissingSources();
-                    Debug.Log("Missing sources cleared successfully.");
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogError($"Failed to clear missing sources: {ex.Message}");
+                    Debug.LogError($"Failed to clear listeners: {ex.Message}");
                 }
             }
 
@@ -313,37 +313,37 @@ namespace Sanctuary.Editor.Configuration.Serialization
             if (GUILayout.Button("Unregister")) config.Unregister();
         }
 
-        private bool TryResizeSourcesList()
+        private bool TryResizeListenerList()
         {
-            // If the sources list is null, return true to indicate that resizing is needed
-            if (sourcesList == null) return true;
+            // If the listeners list is null, return true to indicate that resizing is needed
+            if (listenerList == null) return true;
 
-            // If the configuration's sources list is null or its count does not match the sources list count, return true to indicate that resizing is needed
-            if (config.Sources != null && sourcesList.count != config.Sources.Count) return true;
+            // If the configuration's listeners list is null or its count does not match the listeners list count, return true to indicate that resizing is needed
+            if (config.Listeners != null && listenerList.count != config.Listeners.Count) return true;
 
-            // Return false to indicate that the sources list does not need to be resized
+            // Return false to indicate that the listeners list does not need to be resized
             return false;
         }
 
-        private void CreateSourcesList()
+        private void CreateListenerList()
         {
-            // Update the sources list with the current sources from the configuration to ensure it reflects the latest state
-            var sources = new List<ISaveableBehaviour>();
+            // Update the listeners list with the current listeners from the configuration to ensure it reflects the latest state
+            var listeners = new List<ISaveableBehaviour>();
 
-            // If the configuration's sources list is not null, add each source to the sources list to ensure it reflects the latest state
-            if (config.Sources != null) foreach (var source in config.Sources) if (source != null) sources.Add(source);
+            // If the configuration's listeners list is not null, add each listener to the listeners list to ensure it reflects the latest state
+            if (config.Listeners != null) foreach (var listener in config.Listeners) if (listener != null) listeners.Add(listener);
 
-            // Create a reorderable list for the sources field in the inspector
-            sourcesList = new ReorderableList(sources, typeof(ISaveableBehaviour), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
+            // Create a reorderable list for the listeners field in the inspector
+            listenerList = new ReorderableList(listeners, typeof(ISaveableBehaviour), draggable: false, displayHeader: true, displayAddButton: false, displayRemoveButton: false)
             {
                 drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Sources"),
                 elementHeightCallback = index => EditorGUIUtility.singleLineHeight,
                 drawElementCallback = (rect, index, isActive, isFocused) =>
                 {
-                    // Get the serialized property for the current source element in the list
-                    if (sources[index] is UnityEngine.Object element)
+                    // Get the serialized property for the current listener element in the list
+                    if (listeners[index] is UnityEngine.Object element)
                     {
-                        // Draw the source element in the inspector as a disabled object field to prevent editing
+                        // Draw the listener element in the inspector as a disabled object field to prevent editing
                         EditorGUI.BeginDisabledGroup(true);
                         var elementRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
                         EditorGUI.ObjectField(elementRect, element, typeof(UnityEngine.Object), true);
@@ -351,8 +351,8 @@ namespace Sanctuary.Editor.Configuration.Serialization
                     }
                     else
                     {
-                        // If the source element is not a UnityEngine.Object, write its name in the inspector as a label field
-                        EditorGUI.LabelField(rect, sources[index].Name);
+                        // If the listener element is not a UnityEngine.Object, write its name in the inspector as a label field
+                        EditorGUI.LabelField(rect, listeners[index].Name);
                     }
                 }
             };

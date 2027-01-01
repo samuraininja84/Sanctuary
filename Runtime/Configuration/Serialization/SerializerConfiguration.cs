@@ -13,6 +13,8 @@ namespace Sanctuary.Configuration.Serialization
     [CreateAssetMenu(fileName = "New SerializerConfiguration", menuName = "Sanctuary/New Serializer Configuration")]
     public sealed class SerializerConfiguration : ScriptableObject, ISerializerConfiguration, IDisposable, IEquatable<SerializerConfiguration>
     {
+        public UnityEngine.Object Source => this;
+
         public string signature = "slot";
         public SaveIdentifier.IdentifierType identifierType = SaveIdentifier.IdentifierType.Prefix;
         public string currentSlotName = "default";
@@ -44,7 +46,7 @@ namespace Sanctuary.Configuration.Serialization
         }
         public ShardStore Store => activeStore ??= new ShardStore();
         public SaveOptions Options => WriteMetadata ? SaveOptions.Create(metadata, previousName) : SaveOptions.Default;
-        public HashSet<ISaveableBehaviour> Sources => sources;
+        public HashSet<ISaveableBehaviour> Listeners => sources;
         public bool WriteMetadata => metadata != null && metadata.Length > 0;
         public bool Initialized => activeManager != null && activeStore != null;
 
