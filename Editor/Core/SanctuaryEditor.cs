@@ -160,8 +160,6 @@ namespace Sanctuary.Editor.Core
         private bool HasSaves => _slots != null && _slots.Count > 0;
         private bool ShowLocation => SanctuaryEditorProcessor.showLocationWhenNamed;
         private bool FilterData => SanctuaryEditorProcessor.filterData;
-        private static string DefaultPath => Path.Combine(Application.persistentDataPath, "Save_Data");
-        private const string DefaultExtension = ".sav";
 
         #endregion
 
@@ -433,9 +431,6 @@ namespace Sanctuary.Editor.Core
 
         private void DrawSaveSlotActions()
         {
-            // Disable GUI if there are no existing saves
-            GUI.enabled = HasSaves;
-
             // Draw a horizontal line to separate the save slots from the buttons
             HorizontalLine();
 
@@ -465,6 +460,9 @@ namespace Sanctuary.Editor.Core
                 _slotsScrollPos.y = float.MaxValue;
             }
 
+            // Disable GUI if there are no existing saves
+            EditorGUI.BeginDisabledGroup(HasSaves);
+
             // Create Delete All Saves Content
             GUIContent deleteAllSavesContent = EditorGUIUtility.IconContent("d_Grid.EraserTool");
             deleteAllSavesContent.tooltip = "Delete All Save Files";
@@ -481,7 +479,7 @@ namespace Sanctuary.Editor.Core
             }
 
             // Re-enable GUI
-            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
 
             // Create Refresh Slots Content
             GUIContent refreshSlotsContent = EditorGUIUtility.IconContent("d_Refresh");
@@ -1436,11 +1434,8 @@ namespace Sanctuary.Editor.Core
                         // Get the rect for the select button, offsetting it based on the foldout state and spacing
                         var selectRect = new Rect(rect.x + (rect.width - buttonWidth), rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
 
-                        // Draw a button for selecting the Configuration object, which will allow the user to select the configuration associated with the identifier
-                        var selectContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Select")), "Select the Configuration object");
-
                         // Draw the select button for the Configuration object, allowing the user to select the configuration associated with the identifier
-                        if (GUI.Button(selectRect, selectContent, _miniButtonStyle)) Selection.activeObject = id.Source;
+                        if (DrawSelectButton(selectRect, id.Source, "Select the Configuration object", _miniButtonStyle)) Selection.activeObject = id.Source;
                     }
 
                     #endregion
@@ -1502,10 +1497,21 @@ namespace Sanctuary.Editor.Core
                                 var listenerRect = new Rect(rect.x + indent + EditorGUIUtility.labelWidth, listenerHeight, width - EditorGUIUtility.labelWidth, EditorGUIUtility.singleLineHeight);
 
                                 // Draw the listener property field, allowing the user to view and interact with the listener object of the save store
-                                if (listener is UnityEngine.Object obj)
+                                if (listener is UnityEngine.Object listenerObj)
                                 {
+                                    // Adjust the width of the listener property field to account for the select button, which will be displayed next to the listener property
+                                    listenerRect.width -= buttonWidth;
+
                                     // Display the listener object of the save store
-                                    EditorGUI.ObjectField(listenerRect, obj, typeof(UnityEngine.Object), true);
+                                    EditorGUI.BeginDisabledGroup(true);
+                                    EditorGUI.ObjectField(listenerRect, listenerObj, typeof(UnityEngine.Object), true);
+                                    EditorGUI.EndDisabledGroup();
+
+                                    // Leave space for the select button if the listener is a UnityEngine.Object, which will allow the user to select the listener object in the Unity Editor
+                                    var selectRect = new Rect(rect.x + (rect.width - buttonWidth), listenerHeight, buttonWidth, EditorGUIUtility.singleLineHeight);
+
+                                    // Draw the select button for the Listener object, allowing the user to select the listener object in the Unity Editor
+                                    if (DrawSelectButton(selectRect, listenerObj, "Select the Listener object", _miniButtonStyle)) Selection.activeObject = listenerObj;
                                 }
                                 else
                                 {
@@ -1558,7 +1564,7 @@ namespace Sanctuary.Editor.Core
 
         #endregion
 
-        #region Save Slot Options
+        #region Save Slot Configuration
 
         private void DrawConfigurationHeader()
         {
@@ -1617,8 +1623,14 @@ namespace Sanctuary.Editor.Core
             // Draw the serializer property field for the save slot configuration
             y = DrawProperty(_serializerProperty, y, width, 5f, 2f);
 
+            // Disable the migration property field
+            EditorGUI.BeginDisabledGroup(true);
+
             // Draw the migration property field for the save slot configuration
             y = DrawProperty(_migrationProperty, y, width, 5f, 2f);
+
+            // Re-enable the migration property field
+            EditorGUI.EndDisabledGroup();
 
             // End the vertical layout for the configuration options
             EditorGUILayout.EndVertical();
@@ -1907,7 +1919,25 @@ namespace Sanctuary.Editor.Core
             return clicked;
         }
 
-        public static int SectionTabs(string[] options, int selected, ref string searchString, float width = -1)
+        private static bool DrawSelectButton(Rect rect, UnityEngine.Object obj, string tooltip, GUIStyle style)
+        {
+            // Get the texture for the select button from the Unity Editor's built-in resources, using a custom method to convert the icon name to a path
+            var selectContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Select")), tooltip);
+
+            // Create a style for the select button based on the mini button style
+            var selectStyle = new GUIStyle(style) { padding = new RectOffset(0, 2, 0, 2) };
+
+            // Create a button for selecting the object
+            var clicked = GUI.Button(rect, selectContent, selectStyle);
+
+            // If the button was clicked and the object is not null, select the object in the Unity Editor
+            if (clicked && obj != null) Selection.activeObject = obj;
+
+            // Return true if the button was clicked
+            return clicked;
+        }
+
+        private static int SectionTabs(string[] options, int selected, ref string searchString, float width = -1)
         {
             // Define the colors for the tabs
             const float DarkGray = 0.5f;
@@ -1955,7 +1985,7 @@ namespace Sanctuary.Editor.Core
             return selected;
         }
 
-        public static int DataTabs(string[] options, int selected, SlotMetadataState state, ref string searchString, float width = -1)
+        private static int DataTabs(string[] options, int selected, SlotMetadataState state, ref string searchString, float width = -1)
         {
             // Define the colors for the tabs
             const float DarkGray = 0.5f;
@@ -2011,9 +2041,16 @@ namespace Sanctuary.Editor.Core
 
         private static float DrawProperty(SerializedProperty property, float y, float width, float padding, float spacing)
         {
+            // If the property is null, return the current y position without making any changes
             if (property == null) return y;
+
+            // Get the height of the property field to determine how much vertical space it will occupy in the layout
             var height = EditorGUI.GetPropertyHeight(property, true);
-            EditorGUI.PropertyField(new Rect(padding, y, width, height), property, true);
+
+            // Draw the property field at the specified position, with the specified width and height, and apply the specified padding to the left and right sides of the field
+            EditorGUI.PropertyField(new Rect(padding, y, width, height), property);
+
+            // Return the new y position after drawing the property field, accounting for its height and the specified spacing
             return y + height + spacing;
         }
 
